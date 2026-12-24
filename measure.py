@@ -40,6 +40,7 @@ CORPORA = {
 BINARY_DIRS = ["/usr/bin", "/usr/lib/x86_64-linux-gnu"]
 TEXT_DIR = "/usr/lib/python3.10"
 PE_DIR = "/tmp/pew"
+PUBLIC_DIR = os.path.join(ROOT, "corpus", "public")
 CHUNK = 150
 
 
@@ -149,13 +150,19 @@ def main():
     binaries = sample_files(BINARY_DIRS, step=9, limit=200, predicate=is_elf)
     texts = sample_files([TEXT_DIR], step=1, limit=200, predicate=is_python, recursive=True)
     pe = sample_files([PE_DIR], step=1, limit=200, predicate=is_pe, recursive=True)
+    # The public source corpus is the part of the benign set anyone can
+    # re-derive: corpus/public holds a deterministic sample of six pinned
+    # releases, and provenance.json carries the archive URL and the file's own
+    # sha256 for every one of them.
+    public = sample_files([PUBLIC_DIR], step=2, limit=300, predicate=lambda p: True, recursive=True)
     benign = (
         [(p, "binary") for p in binaries]
         + [(p, "text") for p in texts]
         + [(p, "pe") for p in pe]
+        + [(p, "public") for p in public]
     )
     manifest = [{"path": p, "kind": k, "sha256": sha256(p)} for p, k in benign]
-    print(f"benign files: {len(benign)}", file=sys.stderr)
+    print(f"benign files: {len(benign)} (public source: {len(public)})", file=sys.stderr)
 
     # 4. scan: chunks of valid rule files, one namespace per file
     matches = {}  # rule name -> list of benign paths

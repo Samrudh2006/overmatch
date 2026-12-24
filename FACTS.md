@@ -66,15 +66,16 @@ they `include` sibling files by relative path, which a standalone compile cannot
 They are counted as invalid, not as clean. Rules inside the 1,251 compiling files are what
 the benign scan used.
 
-## 6. Benign scan: 26 rules fired on ordinary files
+## 6. Benign scan: 27 rules fired on ordinary files
 
-The benign set is 499 files, all hashed in `results/measurement.json`:
+The benign set is 799 files, all hashed in `results/measurement.json`:
 
 | Kind | Count | Where from |
 | --- | --- | --- |
 | ELF binaries | 200 | `/usr/bin` and `/usr/lib/x86_64-linux-gnu`, every 9th file |
 | Python sources | 200 | `/usr/lib/python3.10`, first 200 files in walk order |
 | Windows PE files | 99 | unpacked from public PyPI wheels (`pywin32`, `pyinstaller`, `cryptography`, `pillow`, `numpy`, `lxml`, `cffi`), win_amd64 |
+| Public source files | 300 | every second file (sorted) of a 600-file sample from six pinned releases: nginx 1.25.4, curl 8.7.1, openssl 3.2.1, redis 7.2.4, sqlite 3.45.0, zlib 1.3.1. `fetch_benign.py` writes the archive URL, licence, size and sha256 of every file into `corpus/public/provenance.json` (the 4.3 MB of files themselves stay out of git; the six archives are pinned by sha256 in that script) |
 
 Reproduce the PE part:
 
@@ -84,7 +85,10 @@ python3 -m pip download --only-binary :all: --no-deps --platform win_amd64 \
 cd /tmp/pew && for w in *.whl; do unzip -q "$w" -d "x_${w%.whl}"; done
 ```
 
-Result: **26 of 18,537 rules (0.1%) matched at least one benign file**. Two of them score
+The public part is in the repository already; `python3 fetch_benign.py` re-derives it
+from the six pinned archives and rewrites the provenance file.
+
+Result: **27 of 18,537 rules (0.1%) matched at least one benign file**. Two of them score
 high:
 
 | Rule | Corpus | Score | Benign files it matched |
@@ -93,11 +97,15 @@ high:
 | `Qemu_Detection` | Yara-Rules/rules | 62 (high) | 1, `libflite_cmu_us_slt.so.2.2` |
 
 What this does and does not show: a rule that fires on a system binary has matched
-something that is not malware. But 499 files is far too few to estimate a false-positive
-rate, and most rules in these corpora target Windows malware, so a low count here is
-expected rather than reassuring. The honest reading is that a small benign set can catch a
-broad rule, not that the other 18,511 rules are safe. That is why the tool ships the scan
-instead of a percentage.
+something that is not malware. But the set is still underpowered, and the growth is the
+evidence: going from 499 to 799 ordinary files - a 60% increase, 300 of them public source
+files with provenance - added **one** matching rule, 26 to 27. The positive class is 27
+rules out of 18,537, which is not enough to fit a threshold on and not enough to hold a
+split out, so no rule-level score is calibrated from it. What the set is good for is the
+existence proof: these 27 rules fire on files that are not malware, and a scanner that
+ships them unflagged is wrong about them. Most rules in these corpora target Windows
+malware, so a low count is expected rather than reassuring, and the other 18,510 rules are
+not called safe by this measurement.
 
 ## 7. The generic-literal check, tested against the benign set
 

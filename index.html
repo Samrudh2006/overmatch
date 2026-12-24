@@ -1,8 +1,12 @@
 <!DOCTYPE html>
+<!-- numbers read from results/measurement.json at e46b16b55540, the current head of main -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f1f2f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1113" media="(prefers-color-scheme: dark)">
+<script>try{if(localStorage.getItem("theme")==="dark")document.documentElement.setAttribute("data-theme","dark");}catch(e){}</script>
 <title>overmatch - lint YARA rules for overmatching</title>
 <meta name="description" content="overmatch reads YARA rules and reports the properties that make them match benign files: short literals, generic strings, wildcard-heavy hex, unbounded regexes, missing size guards. Measured on 18,537 public rules.">
 <meta property="og:title" content="overmatch - lint YARA rules for overmatching">
@@ -20,11 +24,13 @@
 </style>
 </head>
 <body>
+<a class="sys-skip" href="#main">Skip to content</a>
 <div class="wrap">
 
   <header class="top">
     <div class="wordmark">overmatch<span>.</span></div>
     <div class="tagline">a linter for YARA rules that fire too easily</div>
+    <button class="searchbtn" id="sys-search-open" aria-label="Search the page">/</button><button class="sys-theme" id="sys-theme" aria-label="Toggle dark mode">&#9681;</button>
     <nav class="top-links">
       <a href="#tool">use now</a>
       <a href="FACTS.md">facts</a>
@@ -43,6 +49,7 @@
     Every finding carries a severity, a weight and a fix. It reads rule source, so it works on a rule you have not compiled yet.
   </p>
 
+<div class="scoreline"><div><b>18,537<small> rules</small></b><i>linted from 1,322 rule files, 1,251 compiled</i><span>two pinned public corpora</span></div><div><b>10,142<small> flagged</small></b><i>54.7% of 18,537 rules</i><span>at least one overmatching property</span></div><div><b>26<small> of 18,537 rules</small></b><i>fired on 499 benign files</i><span>0.1% of the corpus; a small benign set, not a rate</span></div></div>
   <div class="actions" style="padding:0 0 26px">
     <a class="btn-primary" href="#tool" style="font:600 13px/1 var(--sans);padding:12px 18px;background:var(--hot);color:#fbfbfc;border-radius:2px;text-decoration:none">Use now</a>
     <a href="https://github.com/Samrudh2006/overmatch" style="font:600 13px/1 var(--sans);padding:12px 18px;border:1px solid var(--line2);border-radius:2px;text-decoration:none;color:var(--fg)">Read the source</a>
@@ -182,6 +189,24 @@ python3 overmatch.py rules/ --benign /path/to/clean/files</pre>
     s.classList.add('mo');
     io.observe(s);
   }
+})();
+</script>
+<div class="syssearch" id="syssearch" role="dialog" aria-label="Search this page">
+  <div class="box"><input id="syssearch-input" type="search" placeholder="Search sections and findings" aria-label="Search">
+  <ul id="syssearch-list"></ul><p style="font:11px/1.4 var(--mono);color:var(--muted);margin:8px 0 0">Enter opens the first match. Esc closes.</p></div>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, t=document.getElementById("sys-theme");
+  t.addEventListener("click",function(){var d=root.getAttribute("data-theme")==="dark";if(d){root.removeAttribute("data-theme")}else{root.setAttribute("data-theme","dark")}try{localStorage.setItem("theme",d?"light":"dark")}catch(e){}});
+  var dlg=document.getElementById("syssearch"), inp=document.getElementById("syssearch-input"), list=document.getElementById("syssearch-list");
+  var items=[].map.call(document.querySelectorAll("section[id] h2, h1"),function(h){return {t:h.textContent.trim(), id:(h.closest("section[id]")||{id:"main"}).id}});
+  function draw(q){list.innerHTML="";items.filter(function(i){return !q||i.t.toLowerCase().indexOf(q.toLowerCase())>-1}).slice(0,8).forEach(function(i){var li=document.createElement("li"),a=document.createElement("a");a.href="#"+i.id;a.innerHTML="<b></b>";a.querySelector("b").textContent=i.t;li.appendChild(a);list.appendChild(li)})}
+  document.getElementById("sys-search-open").addEventListener("click",function(){dlg.setAttribute("open","");inp.value="";draw("");inp.focus()});
+  inp.addEventListener("input",function(){draw(inp.value)});
+  dlg.addEventListener("click",function(e){if(e.target===dlg){dlg.removeAttribute("open")}});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"){dlg.removeAttribute("open")}});
+  setTimeout(function(){root.classList.add("mo-done")},600);
 })();
 </script>
 </body>

@@ -90,3 +90,39 @@ footer{display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin-top:44px;p
   textarea{min-height:200px}
   .top-links{width:100%;margin-left:0;gap:14px}
 }
+
+/* --- overmatch's own layout language: a scoreboard. every score sits with its denominator --- */
+.scoreline{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:2px solid var(--fg);border-bottom:1px solid var(--line2);margin:26px 0 30px}
+.scoreline div{padding:16px 20px 16px 0;border-right:1px solid var(--line)}
+.scoreline div:last-child{border-right:none}
+.scoreline b{display:block;font:800 34px/1 var(--sans);letter-spacing:-.04em}
+.scoreline b small{font:500 15px/1 var(--sans);color:var(--muted);letter-spacing:0}
+.scoreline span{display:block;margin-top:6px;font:11.5px/1.5 var(--mono);letter-spacing:.04em;color:var(--muted)}
+.scoreline i{display:block;margin-top:2px;font:11.5px/1.5 var(--mono);color:var(--fg);font-style:normal}
+main{counter-reset:period}
+section.bench{display:grid;grid-template-columns:96px minmax(0,1fr);gap:26px;padding:26px 0;border-top:1px solid var(--line2);counter-increment:period}
+section.bench:before{content:counter(period,decimal-leading-zero);font:800 30px/1 var(--sans);letter-spacing:-.04em;color:var(--line2)}
+section.bench h2{grid-column:2;margin:0}
+section.bench > *{grid-column:2}
+section.bench .rk{position:absolute}
+@media (max-width:820px){.scoreline{grid-template-columns:1fr}.scoreline div{border-right:none;border-bottom:1px solid var(--line);padding:14px 0}section.bench{grid-template-columns:1fr;gap:8px}section.bench:before{font-size:22px}}
+
+/* --- furniture: skip link, theme, search --- */
+.sys-skip{position:absolute;left:-9999px;top:8px;z-index:90;background:var(--panel);color:var(--fg);border:1px solid var(--line2);padding:10px 16px;font:600 12px/1 var(--mono)}
+.sys-skip:focus{left:12px}
+.sys-theme,.searchbtn{margin-left:14px;width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;background:transparent;border:1px solid var(--line2);color:var(--fg);cursor:pointer;font:600 14px/1 var(--mono)}
+.syssearch{position:fixed;inset:0;z-index:80;background:rgba(18,20,24,.55);display:none;padding:14vh 16px 0}
+.syssearch[open]{display:block}
+.syssearch .box{max-width:620px;margin:0 auto;background:var(--panel);border:1px solid var(--line2);padding:14px}
+.syssearch input{width:100%;box-sizing:border-box;font:500 15px/1.4 var(--sans);padding:11px 12px;border:1px solid var(--line2);background:var(--ink);color:var(--fg)}
+.syssearch ul{list-style:none;margin:10px 0 0;padding:0;max-height:52vh;overflow:auto}
+.syssearch li a{display:block;padding:9px 10px;border-bottom:1px solid var(--line);color:var(--fg);text-decoration:none}
+.syssearch li a b{display:block;font:600 13.5px/1.3 var(--sans)}
+.syssearch li a span{display:block;font:11px/1.4 var(--mono);color:var(--muted);margin-top:3px}
+html.mo-done .mo,html.mo-done .mo-w{opacity:1 !important;transform:none !important;transition:none !important}
+html[data-theme="dark"]{--ink:#0f1113;--ink2:#15181b;--panel:#1a1e21;--line:#2b3034;--line2:#424a4f;
+  --fg:#eef1f3;--soft:rgba(238,241,243,.84);--muted:rgba(238,241,243,.66);
+  --hot:#e2703f;--hot2:#e2703f;--ok:#7fc9a8;--warn:#d9a257;--bad:#e2703f}
+html[data-theme="dark"] body::before{background:radial-gradient(900px 400px at 12% -8%,rgba(226,112,63,.10),transparent 65%)}
+html[data-theme="dark"] .btn-primary,html[data-theme="dark"] .primary{color:#12100e}
+@media (prefers-reduced-motion: reduce){*{transition:none !important}}

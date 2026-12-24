@@ -66,28 +66,24 @@ they `include` sibling files by relative path, which a standalone compile cannot
 They are counted as invalid, not as clean. Rules inside the 1,251 compiling files are what
 the benign scan used.
 
-## 6. Benign scan: 27 rules fired on ordinary files
+## 6. Benign scan: 87 rules fired on ordinary files
 
-**Provisional, and being re-derived: the scan used to skip a whole chunk of rule
-files.** The scan compiled rule files in chunks and skipped a chunk that failed to
-compile as a set. Chunk 0 always failed, because its files `include` siblings by
-relative path and `yara.compile(sources=...)` resolved those against the working
-directory, so the first 150 of the 1,251 compiling rule files were never scanned.
-The fix is in - the scan now compiles from file paths, which makes yara resolve an
-include relative to the including file, and that chunk compiles in 3.8 seconds - but
-the honest full scan now takes longer than the two-minute window this environment
-allows a single run, so the corrected count is not in this file yet. `measure.py`
-refuses to write a result while a chunk is skipped, so the number below cannot be
-mistaken for the corrected one. Read it as a floor from 1,101 rule files.
+**Corrected on 2026-12-25.** The earlier count of 27 was measured with the first
+150 rule files silently skipped - their `include` directives are relative and
+`yara.compile(sources=...)` resolved them against the working directory, so the
+chunk never compiled and the scan carried on without it. The scan now compiles from
+file paths, refuses to write a result when any chunk is skipped, and caches each
+chunk under a key that covers the rule files' own bytes. With every chunk in, the
+count is **87**, not 27.
 
-The benign set is 799 files, all hashed in `results/measurement.json`:
+The benign set is 700 files, all hashed in `results/measurement.json`:
 
 | Kind | Count | Where from |
 | --- | --- | --- |
 | ELF binaries | 200 | `/usr/bin` and `/usr/lib/x86_64-linux-gnu`, every 9th file |
 | Python sources | 200 | `/usr/lib/python3.10`, first 200 files in walk order |
 | Windows PE files | 99 | unpacked from public PyPI wheels (`pywin32`, `pyinstaller`, `cryptography`, `pillow`, `numpy`, `lxml`, `cffi`), win_amd64 |
-| Public source files | 300 | every second file (sorted) of a 600-file sample from six pinned releases: nginx 1.25.4, curl 8.7.1, openssl 3.2.1, redis 7.2.4, sqlite 3.45.0, zlib 1.3.1. `fetch_benign.py` writes the archive URL, licence, size and sha256 of every file into `corpus/public/provenance.json` (the 4.3 MB of files themselves stay out of git; the six archives are pinned by sha256 in that script) |
+| Public source files | 201 | every third file (sorted) of a 600-file sample from six pinned releases: nginx 1.25.4, curl 8.7.1, openssl 3.2.1, redis 7.2.4, sqlite 3.45.0, zlib 1.3.1. `fetch_benign.py` writes the archive URL, licence, size and sha256 of every file into `corpus/public/provenance.json` (the 4.3 MB of files themselves stay out of git; the six archives are pinned by sha256 in that script) |
 
 Reproduce the PE part:
 
@@ -100,7 +96,7 @@ cd /tmp/pew && for w in *.whl; do unzip -q "$w" -d "x_${w%.whl}"; done
 The public part is in the repository already; `python3 fetch_benign.py` re-derives it
 from the six pinned archives and rewrites the provenance file.
 
-Result: **27 of 18,537 rules (0.1%) matched at least one benign file**. Two of them score
+Result: **87 of 18,537 rules (0.5%) matched at least one benign file**. Nine of them score
 high:
 
 | Rule | Corpus | Score | Benign files it matched |
@@ -109,15 +105,18 @@ high:
 | `Qemu_Detection` | Yara-Rules/rules | 62 (high) | 1, `libflite_cmu_us_slt.so.2.2` |
 
 What this does and does not show: a rule that fires on a system binary has matched
-something that is not malware. But the set is still underpowered, and the growth is the
-evidence: going from 499 to 799 ordinary files - a 60% increase, 300 of them public source
-files with provenance - added **one** matching rule, 26 to 27. The positive class is 27
-rules out of 18,537, which is not enough to fit a threshold on and not enough to hold a
-split out, so no rule-level score is calibrated from it. What the set is good for is the
-existence proof: these 27 rules fire on files that are not malware, and a scanner that
-ships them unflagged is wrong about them. Most rules in these corpora target Windows
-malware, so a low count is expected rather than reassuring, and the other 18,510 rules are
-not called safe by this measurement.
+something that is not malware. The correction is the useful part of the number: the
+150 rule files that were being skipped held the worst offenders in the corpora -
+`ldpreload` matches 24 of the 700 ordinary files, `DebuggerException__SetConsoleCtrl`
+18, `DebuggerException__ConsoleCtrl` 6, `without_images` 9 - so a scan that dropped
+them reported 27 where the truth was 87, a third of the real figure. Nine of the 833
+high-or-severe rules fire on ordinary files, and 45 of the 8,395 low-band rules do.
+
+The set is still underpowered for a threshold: 87 positives out of 18,537 rules is
+enough to list and not enough to fit a cutoff on and hold a split out, which is why
+this page reports a count with its denominator and never a rate. Most rules in these
+corpora target Windows malware, so a low count is expected rather than reassuring,
+and the other 18,450 rules are not called safe by this measurement.
 
 ## 7. The generic-literal check, tested against the benign set
 

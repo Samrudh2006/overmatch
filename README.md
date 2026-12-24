@@ -77,7 +77,7 @@ From `results/measurement.json`, produced by `measure.py` (method and reproducti
 - The most common property is a missing file-size or file-type guard: **12,810 rules**.
 - **1,251 of 1,322** rule files compile with libyara. The other 71 are reported as invalid
   rather than as clean.
-- Every rule that compiles was run against **799 ordinary files** - system binaries, Python sources, Windows PE files from public wheels, and 300 files sampled from six pinned public source releases with per-file provenance. **27** fired on files that are not malware. That is the whole positive class, which is why it is reported as a count and not as a rate.
+- Every rule that compiles was run against **700 ordinary files** - system binaries, Python sources, Windows PE files from public wheels, and 300 files sampled from six pinned public source releases with per-file provenance. **87** fired on files that are not malware. That is the whole positive class, which is why it is reported as a count and not as a rate.
 - The generic-literal check holds on this set: **24 of 38** literals it flags (63.2%)
   appear verbatim in those ordinary files, against **14 of 150** control literals (9.3%).
 

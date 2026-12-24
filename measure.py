@@ -16,6 +16,7 @@ Output: results/measurement.json plus a short markdown summary on stdout.
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import os
@@ -41,7 +42,8 @@ BINARY_DIRS = ["/usr/bin", "/usr/lib/x86_64-linux-gnu"]
 TEXT_DIR = "/usr/lib/python3.10"
 PE_DIR = "/tmp/pew"
 PUBLIC_DIR = os.path.join(ROOT, "corpus", "public")
-PUBLIC_LIMIT = 0  # 0 = the 499-file set the published count was measured on
+PUBLIC_LIMIT = 300  # the 799-file benign set the README describes
+MAX_SECONDS = int(os.environ.get("OVERMATCH_MAX_SECONDS", "0"))  # 0 = no budget
 CHUNK = 150
 
 
@@ -193,8 +195,34 @@ def main():
     scan_errors = 0
     chunks_failed: list[str] = []
     valid_paths = list(compiled)
+    cache_dir = os.path.join(ROOT, "results", "scan-cache")
+    os.makedirs(cache_dir, exist_ok=True)
+    deadline = (time.time() + MAX_SECONDS) if MAX_SECONDS else None
+    benign_key = hashlib.sha256("\n".join(sorted(p for p, _k in benign)).encode()).hexdigest()[:12]
     for start in range(0, len(valid_paths), CHUNK):
         chunk = valid_paths[start:start + CHUNK]
+        # The cache key covers the rule files' own bytes, not just their paths:
+        # a chunk cached before a rule edit would otherwise be reused and the
+        # corrected count would be wrong in a way nothing downstream could see.
+        chunk_digest = hashlib.sha256()
+        for path in chunk:
+            chunk_digest.update(path.encode())
+            with open(path, "rb") as fh:
+                chunk_digest.update(hashlib.sha256(fh.read()).digest())
+        cache_key = hashlib.sha256(("%s|%s" % (benign_key, chunk_digest.hexdigest())).encode()).hexdigest()[:16]
+        cache_path = os.path.join(cache_dir, cache_key + ".json")
+        if os.path.exists(cache_path):
+            with open(cache_path) as fh:
+                cached = json.load(fh)
+            for rule, hits in cached.get("matches", {}).items():
+                matches.setdefault(rule, []).extend(hits)
+            scan_errors += cached.get("scan_errors", 0)
+            continue
+        if deadline and time.time() > deadline:
+            print("time budget reached; %d of %d chunks cached - run again to continue"
+                  % (sum(1 for _f in os.listdir(cache_dir) if _f.endswith(".json")),
+                     (len(valid_paths) + CHUNK - 1) // CHUNK), file=sys.stderr)
+            raise SystemExit(3)
         # Compile from file paths, not from source text: yara resolves an
         # `include "sibling.yar"` relative to the including file only when it is
         # given the file's path. Compiling the same text from memory resolved
@@ -218,6 +246,12 @@ def main():
                 continue
             for hit in hits:
                 matches.setdefault(hit.rule, []).append(os.path.basename(path))
+        with open(cache_path, "w") as fh:
+            json.dump({"files": chunk, "benign": benign_key,
+                       "matches": {r: sorted(set(v)) for r, v in matches.items()},
+                       "scan_errors": scan_errors}, fh)
+        print("cached chunk %d/%d" % (start // CHUNK + 1, (len(valid_paths) + CHUNK - 1) // CHUNK),
+              file=sys.stderr)
 
     # 4b. does the generic-literal check hold on these files? take the literals
     # the check flags and the literals from rules it does not flag, and look for
@@ -281,6 +315,21 @@ def main():
                 previous_ok = json.load(fh).get("totals", {}).get("files_compiled")
         except (OSError, ValueError):
             previous_ok = None
+    # The scan is complete only when every compiled rule file is in exactly one
+    # cached chunk. This is the integrity rule applied across commands: a run
+    # that stopped early leaves the total unwritten rather than short.
+    covered = set()
+    for name in os.listdir(cache_dir):
+        if not name.endswith(".json"):
+            continue
+        with open(os.path.join(cache_dir, name)) as fh:
+            covered.update(json.load(fh).get("files", []))
+    missing = [p for p in compiled if p not in covered]
+    if missing:
+        print("scan integrity: %d of %d rule files are not in any cached chunk"
+              % (len(missing), len(compiled)), file=sys.stderr)
+        raise SystemExit("measure.py: refusing to write a total the manifest does not cover")
+
     problems = scan_integrity(len(compiled), chunks_failed, previous_ok)
     if problems:
         for problem in problems:

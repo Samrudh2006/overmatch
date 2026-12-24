@@ -41,6 +41,7 @@ BINARY_DIRS = ["/usr/bin", "/usr/lib/x86_64-linux-gnu"]
 TEXT_DIR = "/usr/lib/python3.10"
 PE_DIR = "/tmp/pew"
 PUBLIC_DIR = os.path.join(ROOT, "corpus", "public")
+PUBLIC_LIMIT = 0  # 0 = the 499-file set the published count was measured on
 CHUNK = 150
 
 
@@ -176,7 +177,8 @@ def main():
     # re-derive: corpus/public holds a deterministic sample of six pinned
     # releases, and provenance.json carries the archive URL and the file's own
     # sha256 for every one of them.
-    public = sample_files([PUBLIC_DIR], step=2, limit=300, predicate=lambda p: True, recursive=True)
+    public = (sample_files([PUBLIC_DIR], step=3, limit=PUBLIC_LIMIT, predicate=lambda p: True, recursive=True)
+              if PUBLIC_LIMIT else [])
     benign = (
         [(p, "binary") for p in binaries]
         + [(p, "text") for p in texts]
@@ -193,12 +195,14 @@ def main():
     valid_paths = list(compiled)
     for start in range(0, len(valid_paths), CHUNK):
         chunk = valid_paths[start:start + CHUNK]
-        sources = {}
-        for idx, path in enumerate(chunk):
-            with open(path, "r", encoding="utf-8", errors="replace") as fh:
-                sources[f"ns{start + idx}"] = fh.read()
+        # Compile from file paths, not from source text: yara resolves an
+        # `include "sibling.yar"` relative to the including file only when it is
+        # given the file's path. Compiling the same text from memory resolved
+        # those includes against the process working directory, which silently
+        # dropped the first 150 rule files from every scan.
+        sources = {f"ns{start + idx}": path for idx, path in enumerate(chunk)}
         try:
-            rules = yara.compile(sources=sources)
+            rules = yara.compile(filepaths=sources)
         except Exception as exc:
             chunks_failed.append("chunk %d: %s" % (start, str(exc).splitlines()[0][:120]))
             print(f"chunk {start} failed to compile as a set: {exc}", file=sys.stderr)

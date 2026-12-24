@@ -10,6 +10,14 @@
 <meta property="og:type" content="website">
 <link rel="stylesheet" href="style.css">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
+<style>/* shared motion */
+@media (prefers-reduced-motion: no-preference){
+  .mo{opacity:0;transform:translateY(10px);transition:opacity .3s ease-out,transform .3s ease-out}
+  .mo.in{opacity:1;transform:none}
+  .mo-w{display:inline-block;opacity:0;transform:translateY(6px);transition:opacity .28s ease-out,transform .28s ease-out}
+  .mo-w.in{opacity:1;transform:none}
+}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -142,5 +150,39 @@ python3 overmatch.py rules/ --benign /path/to/clean/files</pre>
 
 </div>
 <script src="app.js"></script>
+<script>
+(function(){
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce || !('IntersectionObserver' in window)) return;
+  var h1 = document.querySelector('h1');
+  if (h1 && h1.innerHTML.indexOf('<') < 0) {
+    var words = h1.textContent.split(/(\s+)/), out = '', n = 0;
+    for (var i = 0; i < words.length; i++) {
+      if (/^\s+$/.test(words[i]) || !words[i]) { out += words[i]; continue; }
+      out += '<span class="mo-w" style="transition-delay:' + Math.min(n * 24, 260) + 'ms">' + words[i] + '</span>';
+      n++;
+    }
+    h1.innerHTML = out;
+    requestAnimationFrame(function(){
+      var ws = h1.querySelectorAll('.mo-w');
+      for (var j = 0; j < ws.length; j++) ws[j].classList.add('in');
+    });
+  }
+  var secs = document.querySelectorAll('section');
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if (!e.isIntersecting) return;
+      e.target.classList.add('in');
+      io.unobserve(e.target);
+    });
+  }, {rootMargin: '0px 0px -8% 0px', threshold: 0.06});
+  for (var k = 0; k < secs.length; k++) {
+    var s = secs[k];
+    if (s.classList.contains('hero') || s.classList.contains('mo')) continue;
+    s.classList.add('mo');
+    io.observe(s);
+  }
+})();
+</script>
 </body>
 </html>

@@ -9,7 +9,7 @@
 <meta property="og:description" content="The YARA rule linter that tells you which rules will fire on files that are not malware.">
 <meta property="og:type" content="website">
 <link rel="stylesheet" href="style.css">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b0c0e'/%3E%3Cpath d='M8 22 L14 10 L18 18 L24 8' stroke='%23ff5c26' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
 </head>
 <body>
 <div class="wrap">
@@ -24,6 +24,7 @@
       <a href="https://github.com/Samrudh2006/overmatch">github</a>
     </nav>
   </header>
+<main id="main">
 
   <h1>Find the rules that will fire on everything.</h1>
 
@@ -130,7 +131,8 @@ python3 overmatch.py rules/ --benign /path/to/clean/files</pre>
     </div>
   </section>
 
-  <footer>
+  </main>
+<footer>
     <span>MIT licence</span>
     <span>Python 3.8+, no dependencies for the linter</span>
     <span>Windows, Linux, Termux</span>

@@ -1,8 +1,8 @@
 @import url('fonts/fonts.css');
 :root{
-  --ink:#0b0c0e; --ink2:#14161a; --panel:#16181d; --line:#2a2d34; --line2:#3a3e47;
-  --fg:#f2f0ea; --soft:#c2c0b8; --muted:#8b8a84; --hot:#ff5c26; --hot2:#ff8a4c;
-  --ok:#4ea36b; --warn:#d9a227; --bad:#e0503a;
+  --ink:#f1f2f4; --ink2:#e8e9ec; --panel:#fbfbfc; --line:#d5d7dc; --line2:#b9bcc4;
+  --fg:#14161a; --soft:rgba(20,22,26,.84); --muted:rgba(20,22,26,.70); --hot:#9c3315; --hot2:#8a2b10;
+  --ok:#245c42; --warn:#7d5210; --bad:#9c2f16;
   --sans:'Archivo',system-ui,-apple-system,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
 }
 *{box-sizing:border-box}
@@ -35,8 +35,8 @@ textarea:focus{box-shadow:inset 0 0 0 1px var(--hot)}
 button{font:600 12.5px/1 var(--sans);letter-spacing:.01em;padding:9px 14px;border:1px solid var(--line2);
   background:transparent;color:var(--fg);border-radius:2px;cursor:pointer}
 button:hover{border-color:var(--hot);color:var(--hot2)}
-button.primary{background:var(--hot);border-color:var(--hot);color:#140a05}
-button.primary:hover{background:var(--hot2);color:#140a05}
+button.primary{background:var(--hot);border-color:var(--hot);color:#fbfbfc}
+button.primary:hover{background:var(--hot2);color:#fbfbfc}
 .hint{margin-left:auto;font:11px/1 var(--mono);color:var(--muted);letter-spacing:.04em}
 .summary{padding:16px 14px 12px;border-bottom:1px solid var(--line)}
 .score-row{display:flex;align-items:center;gap:12px}
@@ -47,7 +47,7 @@ button.primary:hover{background:var(--hot2);color:#140a05}
 .band.low{color:var(--ok);border-color:#2c5c3d}
 .band.moderate{color:var(--warn);border-color:#5c4a1c}
 .band.high{color:var(--hot2);border-color:#6b3418}
-.band.severe{color:#ff6045;border-color:#7a2416;background:rgba(255,59,31,.08)}
+.band.severe{color:#9c2f16;border-color:#c9a79e;background:rgba(156,51,21,.07)}
 .bar{height:4px;background:var(--line);margin:12px 0 10px;border-radius:2px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--hot);width:0}
 .counts{font:11.5px/1.6 var(--mono);color:var(--muted);letter-spacing:.02em}
@@ -57,9 +57,9 @@ button.primary:hover{background:var(--hot2);color:#140a05}
 .finding .head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .finding .id{font:700 11px/1 var(--mono);letter-spacing:.1em;color:var(--muted)}
 .finding .sev{font:700 10px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;padding:4px 6px;border-radius:2px}
-.finding .sev.high,.finding.high .sev{color:#ff6045;background:rgba(255,59,31,.12)}
-.finding .sev.medium,.finding.medium .sev{color:var(--warn);background:rgba(217,162,39,.12)}
-.finding .sev.low,.finding.low .sev{color:var(--soft);background:rgba(255,255,255,.06)}
+.finding .sev.high,.finding.high .sev{color:#9c3315;background:rgba(156,51,21,.10)}
+.finding .sev.medium,.finding.medium .sev{color:var(--warn);background:rgba(125,82,16,.10)}
+.finding .sev.low,.finding.low .sev{color:var(--soft);background:rgba(20,22,26,.06)}
 .finding .title{font:600 13.5px/1.35 var(--sans)}
 .finding .why{color:var(--soft);font-size:13px;margin:5px 0 0}
 .finding .evidence{font:11.5px/1.5 var(--mono);color:var(--muted);margin:6px 0 0;word-break:break-word}

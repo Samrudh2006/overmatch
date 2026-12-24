@@ -1,8 +1,12 @@
+<p align="center"><img src="banner.png" alt="overmatch - find the rules that fire on everything" width="100%"></p>
+
 # overmatch
 
 A linter for YARA rules that fire too easily.
 
-Live: **https://samrudh2006.github.io/overmatch/** · CLI: `python3 overmatch.py rules/`
+**Use it now in the browser: https://samrudh2006.github.io/overmatch/** — paste a rule, get the score, the findings and a fix for each one. The page runs the same checks and weights as `overmatch.py`; `node tests/parity.mjs` reports 5 fixtures, 6 rules, 0 mismatches.
+
+CLI: `python3 overmatch.py rules/`
 
 Most YARA rules are written against one sample. Nothing tests them against ordinary
 software, so a rule with a two-byte string and `any of them` ships, and the alert queue

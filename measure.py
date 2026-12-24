@@ -1,0 +1,374 @@
+#!/usr/bin/env python3
+"""measure.py - what overmatch's score is worth, measured.
+
+Three things are measured here, and every one of them is reproducible:
+
+1. Corpus lint.  Every rule in two pinned public YARA corpora is linted and the
+   band distribution is counted.
+2. Compile check.  Every rule file is compiled with libyara (yara-python) so the
+   report separates "rule is invalid" from "rule is valid and still overmatches".
+3. Benign match test.  Every rule that compiles is run against a fixed, hashed
+   corpus of ordinary files: system binaries and Python standard-library source.
+   A rule that matches one of those files fires on something that is not malware.
+
+Output: results/measurement.json plus a short markdown summary on stdout.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import random
+import sys
+import time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import overmatch  # noqa: E402
+
+try:
+    import yara  # type: ignore
+except ImportError:  # pragma: no cover
+    sys.stderr.write("measure.py needs yara-python: python3 -m pip install yara-python\n")
+    raise SystemExit(2)
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+CORPORA = {
+    "yara-rules": os.path.join(ROOT, "corpus", "yara-rules"),
+    "signature-base": os.path.join(ROOT, "corpus", "signature-base", "yara"),
+}
+BINARY_DIRS = ["/usr/bin", "/usr/lib/x86_64-linux-gnu"]
+TEXT_DIR = "/usr/lib/python3.10"
+PE_DIR = "/tmp/pew"
+CHUNK = 150
+
+
+def collect_rule_files():
+    files = []
+    for label, path in CORPORA.items():
+        for root, _dirs, names in os.walk(path):
+            for fn in sorted(names):
+                if fn.endswith((".yar", ".yara")):
+                    files.append((label, os.path.join(root, fn)))
+    return files
+
+
+def sample_files(dirs, step, limit, predicate, recursive=False):
+    picked = []
+    for d in dirs:
+        if not os.path.isdir(d):
+            continue
+        if recursive:
+            names = []
+            for root, _dirs, fns in os.walk(d):
+                for fn in sorted(fns):
+                    names.append(os.path.join(root, fn))
+            names.sort()
+        else:
+            names = [os.path.join(d, fn) for fn in sorted(os.listdir(d))]
+        candidates = []
+        for full in names:
+            if not os.path.isfile(full) or os.path.islink(full):
+                continue
+            try:
+                if not predicate(full):
+                    continue
+            except OSError:
+                continue
+            candidates.append(full)
+        for i in range(0, len(candidates), step):
+            picked.append(candidates[i])
+            if len(picked) >= limit:
+                return picked
+    return picked
+
+
+def is_elf(path):
+    with open(path, "rb") as fh:
+        return fh.read(4) == b"\x7fELF"
+
+
+def is_python(path):
+    return path.endswith(".py")
+
+
+def is_pe(path):
+    with open(path, "rb") as fh:
+        return fh.read(2) == b"MZ"
+
+
+def sha256(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for block in iter(lambda: fh.read(1 << 20), b""):
+            h.update(block)
+    return h.hexdigest()
+
+
+def compile_one(path):
+    try:
+        rules = yara.compile(filepath=path)
+        return rules, None
+    except Exception as exc:  # yara.Error and friends
+        return None, str(exc).splitlines()[0][:200]
+
+
+def main():
+    started = time.time()
+    files = collect_rule_files()
+    print(f"rule files: {len(files)}", file=sys.stderr)
+
+    # 1. lint
+    linted = []
+    per_file = {}
+    for label, path in files:
+        try:
+            res = overmatch.lint_file(path)
+        except OSError as exc:
+            print(f"skip {path}: {exc}", file=sys.stderr)
+            continue
+        per_file[path] = res
+        for r in res:
+            r["corpus"] = label
+            r["rel"] = os.path.relpath(path, os.path.join(ROOT, "corpus"))
+            linted.append(r)
+
+    # 2. compile check
+    compiled = []
+    invalid = {}
+    for label, path in files:
+        rules, err = compile_one(path)
+        del rules
+        if err is None:
+            compiled.append(path)
+        else:
+            invalid[path] = err
+    print(f"compiled ok: {len(compiled)}  invalid: {len(invalid)}", file=sys.stderr)
+
+    # 3. benign corpora
+    binaries = sample_files(BINARY_DIRS, step=9, limit=200, predicate=is_elf)
+    texts = sample_files([TEXT_DIR], step=1, limit=200, predicate=is_python, recursive=True)
+    pe = sample_files([PE_DIR], step=1, limit=200, predicate=is_pe, recursive=True)
+    benign = (
+        [(p, "binary") for p in binaries]
+        + [(p, "text") for p in texts]
+        + [(p, "pe") for p in pe]
+    )
+    manifest = [{"path": p, "kind": k, "sha256": sha256(p)} for p, k in benign]
+    print(f"benign files: {len(benign)}", file=sys.stderr)
+
+    # 4. scan: chunks of valid rule files, one namespace per file
+    matches = {}  # rule name -> list of benign paths
+    scan_errors = 0
+    valid_paths = list(compiled)
+    for start in range(0, len(valid_paths), CHUNK):
+        chunk = valid_paths[start:start + CHUNK]
+        sources = {}
+        for idx, path in enumerate(chunk):
+            with open(path, "r", encoding="utf-8", errors="replace") as fh:
+                sources[f"ns{start + idx}"] = fh.read()
+        try:
+            rules = yara.compile(sources=sources)
+        except Exception as exc:
+            print(f"chunk {start} failed to compile as a set: {exc}", file=sys.stderr)
+            continue
+        for path, kind in benign:
+            try:
+                hits = rules.match(path, timeout=30)
+            except yara.TimeoutError:
+                scan_errors += 1
+                continue
+            except Exception:
+                scan_errors += 1
+                continue
+            for hit in hits:
+                matches.setdefault(hit.rule, []).append(os.path.basename(path))
+
+    # 4b. does the generic-literal check hold on these files? take the literals
+    # the check flags and the literals from rules it does not flag, and look for
+    # each one, verbatim, in the benign set.
+    def collect_literals():
+        flagged, control = set(), set()
+        for label, path in files:
+            try:
+                text = open(path, "r", encoding="utf-8", errors="replace").read()
+            except OSError:
+                continue
+            for name, tags, start, end in overmatch.find_rules(text):
+                body = text[start:end]
+                sections = overmatch.split_sections(body)
+                strings = overmatch.parse_strings(sections["strings"])
+                has_generic = False
+                for st in strings:
+                    if st["kind"] != "text":
+                        continue
+                    raw = overmatch.literal_bytes(st["value"])
+                    if len(raw) < 3:
+                        continue
+                    low = raw.decode("latin-1").lower()
+                    if low in overmatch.GENERIC_LITERALS:
+                        flagged.add(raw)
+                        has_generic = True
+                if not has_generic:
+                    for st in strings:
+                        if st["kind"] == "text":
+                            raw = overmatch.literal_bytes(st["value"])
+                            if 4 <= len(raw) <= 40:
+                                control.add(raw)
+        return flagged, control
+
+    flagged_lits, control_lits = collect_literals()
+    control_sample = sorted(control_lits)[::max(1, len(control_lits) // 150)][:150]
+
+    def present(literals):
+        found = set()
+        targets = list(literals)
+        for path, _kind in benign:
+            try:
+                data = open(path, "rb").read()
+            except OSError:
+                continue
+            for lit in targets:
+                if lit in found:
+                    continue
+                if lit in data:
+                    found.add(lit)
+        return found
+
+    flagged_found = present(flagged_lits)
+    control_found = present(control_sample)
+
+    # 5. aggregate by band
+    def band_rows(band):
+        return [r for r in linted if r["band"] == band]
+
+    bands = {}
+    for band in ("low", "moderate", "high", "severe"):
+        rows = band_rows(band)
+        hit = [r for r in rows if matches.get(r["rule"])]
+        bands[band] = {
+            "rules": len(rows),
+            "matched_benign": len(hit),
+            "pct": round(100.0 * len(hit) / len(rows), 1) if rows else 0.0,
+        }
+
+    high_rows = band_rows("high") + band_rows("severe")
+    high_hit = [r for r in high_rows if matches.get(r["rule"])]
+    low_rows = band_rows("low")
+    low_hit = [r for r in low_rows if matches.get(r["rule"])]
+
+    all_hit = [r for r in linted if matches.get(r["rule"])]
+
+    by_finding = {}
+    for fid in overmatch.FINDINGS:
+        with_f = [r for r in linted if any(f["id"] == fid for f in r["findings"])]
+        without_f = [r for r in linted if not any(f["id"] == fid for f in r["findings"])]
+        hit_w = sum(1 for r in with_f if matches.get(r["rule"]))
+        hit_o = sum(1 for r in without_f if matches.get(r["rule"]))
+        by_finding[fid] = {
+            "title": overmatch.FINDINGS[fid]["title"],
+            "severity": overmatch.FINDINGS[fid]["severity"],
+            "rules_with": len(with_f),
+            "matched_with": hit_w,
+            "pct_with": round(100.0 * hit_w / len(with_f), 1) if with_f else 0.0,
+            "rules_without": len(without_f),
+            "matched_without": hit_o,
+            "pct_without": round(100.0 * hit_o / len(without_f), 1) if without_f else 0.0,
+        }
+
+    # top offenders: high or severe, sorted by number of benign files matched
+    top = sorted(
+        (
+            {
+                "rule": r["rule"],
+                "corpus": r["corpus"],
+                "rel": r["rel"],
+                "score": r["score"],
+                "band": r["band"],
+                "findings": [f["id"] for f in r["findings"]],
+                "benign_matches": len(matches.get(r["rule"], [])),
+                "examples": sorted(set(matches.get(r["rule"], [])))[:5],
+            }
+            for r in high_rows
+            if matches.get(r["rule"])
+        ),
+        key=lambda x: (-x["benign_matches"], -x["score"]),
+    )[:40]
+
+    out = {
+        "generated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "tool": {"name": "overmatch", "version": overmatch.VERSION},
+        "libyara": getattr(yara, "__version__", "unknown"),
+        "corpora": {
+            label: {
+                "path": os.path.relpath(path, ROOT),
+                "commit": os.popen(f"git -C {path} rev-parse HEAD").read().strip(),
+                "rule_files": sum(1 for lbl, _p in files if lbl == label),
+            }
+            for label, path in CORPORA.items()
+        },
+        "totals": {
+            "rule_files": len(files),
+            "rules": len(linted),
+            "files_compiled": len(compiled),
+            "files_invalid": len(invalid),
+            "scan_errors": scan_errors,
+        },
+        "bands": bands,
+        "summary": overmatch.summarise(linted),
+        "benign": {
+            "files": len(benign),
+            "binaries": len(binaries),
+            "texts": len(texts),
+            "pe": len(pe),
+            "rules_matching_any": len(all_hit),
+            "pct_rules_matching_any": round(100.0 * len(all_hit) / len(linted), 1),
+            "high_matching": len(high_hit),
+            "high_total": len(high_rows),
+            "high_pct": round(100.0 * len(high_hit) / len(high_rows), 1) if high_rows else 0.0,
+            "low_matching": len(low_hit),
+            "low_total": len(low_rows),
+            "low_pct": round(100.0 * len(low_hit) / len(low_rows), 1) if low_rows else 0.0,
+        },
+        "by_finding_benign": by_finding,
+        "literal_check": {
+            "flagged_literals": len(flagged_lits),
+            "flagged_present": len(flagged_found),
+            "flagged_pct": round(100.0 * len(flagged_found) / len(flagged_lits), 1) if flagged_lits else 0.0,
+            "control_literals": len(control_sample),
+            "control_present": len(control_found),
+            "control_pct": round(100.0 * len(control_found) / len(control_sample), 1) if control_sample else 0.0,
+        },
+        "top_offenders": top,
+        "manifest": manifest,
+        "invalid_examples": [
+            {"file": os.path.relpath(p, ROOT), "error": e} for p, e in list(invalid.items())[:10]
+        ],
+    }
+
+    os.makedirs(os.path.join(ROOT, "results"), exist_ok=True)
+    with open(os.path.join(ROOT, "results", "measurement.json"), "w", encoding="utf-8") as fh:
+        json.dump(out, fh, indent=2)
+
+    b = out["benign"]
+    print(f"\nrules linted: {out['totals']['rules']}  files: {out['totals']['rule_files']}")
+    print(f"compile: {out['totals']['files_compiled']} ok, {out['totals']['files_invalid']} invalid")
+    print(f"flagged (>= moderate): {out['summary']['flagged']} ({out['summary']['flagged_pct']}%)")
+    print(f"bands: {out['summary']['bands']}")
+    print(
+        f"benign match: {b['rules_matching_any']}/{out['totals']['rules']} rules "
+        f"({b['pct_rules_matching_any']}%) matched at least one of {b['files']} benign files"
+    )
+    print(f"  high+severe: {b['high_matching']}/{b['high_total']} ({b['high_pct']}%)")
+    print(f"  low:         {b['low_matching']}/{b['low_total']} ({b['low_pct']}%)")
+    lc = out["literal_check"]
+    print(
+        f"literal check: {lc['flagged_present']}/{lc['flagged_literals']} flagged generic literals "
+        f"({lc['flagged_pct']}%) appear in benign files; control {lc['control_present']}/"
+        f"{lc['control_literals']} ({lc['control_pct']}%)"
+    )
+    print(f"elapsed {time.time() - started:.0f}s")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,708 @@
+#!/usr/bin/env python3
+"""overmatch - a linter for YARA rules that fire too easily.
+
+overmatch reads YARA rule source and reports the properties that make a rule
+match files it was never meant to match: one- and two-byte literals, generic
+strings that appear in ordinary software, wildcard-heavy hex patterns,
+unbounded regexes, missing size or file-type guards, and conditions that rest
+on a single weak string.
+
+It does not compile rules. It reads them the way a reviewer does, so it can run
+on a rule you have not tested yet, on a corpus of thousands, and in CI.
+
+    python3 overmatch.py rule.yar
+    python3 overmatch.py rules/ --json --fail-on high
+
+Exit codes: 0 clean (or below --fail-on), 1 findings at or above --fail-on,
+2 usage or read error.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import sys
+
+VERSION = "1.0.0"
+
+# --------------------------------------------------------------------------
+# Findings. Weight is added to the rule's score, capped at 100.
+# --------------------------------------------------------------------------
+
+FINDINGS = {
+    "OM101": {
+        "title": "String shorter than 4 bytes",
+        "severity": "high",
+        "weight": 25,
+        "why": (
+            "A 1-3 byte literal occurs by chance in ordinary files. Four bytes is "
+            "the usual floor for a content string that is meant to be evidence."
+        ),
+        "fix": "Lengthen the literal, or anchor it (at/offset) or pair it with a file-type guard.",
+    },
+    "OM102": {
+        "title": "any of them with fewer than three strings",
+        "severity": "high",
+        "weight": 25,
+        "why": (
+            "'any of them' over one or two strings is the same test as 'this string, "
+            "or this other one'. The rule fires on the weakest string it has."
+        ),
+        "fix": "Require a count ('2 of them') or add strings so the alternatives are real.",
+    },
+    "OM103": {
+        "title": "No file-size or file-type guard",
+        "severity": "medium",
+        "weight": 12,
+        "why": (
+            "Without filesize, uint16(0)/uint32(0) magic or an equivalent test, the "
+            "string is looked for in every file of every type the scanner sees."
+        ),
+        "fix": "Add 'filesize < N' and a magic-byte test that matches the format you hunt.",
+    },
+    "OM104": {
+        "title": "Wildcard-heavy hex pattern",
+        "severity": "high",
+        "weight": 25,
+        "why": (
+            "A hex pattern that is half wildcards, or that jumps 64 bytes or more, "
+            "matches far more than the bytes you pinned down."
+        ),
+        "fix": "Pin more bytes, or cut the jump to the smallest span that still covers the code.",
+    },
+    "OM105": {
+        "title": "Generic literal",
+        "severity": "high",
+        "weight": 20,
+        "why": (
+            "This literal appears in ordinary software and documents. On its own it "
+            "is not evidence of anything."
+        ),
+        "fix": "Combine it with a string unique to the family, or drop it.",
+    },
+    "OM106": {
+        "title": "Case-insensitive match on a short string",
+        "severity": "medium",
+        "weight": 10,
+        "why": (
+            "'nocase' multiplies the ways a short string can appear: each letter can "
+            "flip case, so a five-letter word has 32 spellings."
+        ),
+        "fix": "Drop nocase for short strings, or lengthen the string.",
+    },
+    "OM107": {
+        "title": "Unbounded regex",
+        "severity": "high",
+        "weight": 20,
+        "why": (
+            "A regex that starts with .* or ends with an open repeat matches across "
+            "any distance, which is the same as matching almost anything nearby."
+        ),
+        "fix": "Anchor the pattern and bound the gaps: replace .* with a bounded class.",
+    },
+    "OM108": {
+        "title": "Rule rests on a single string",
+        "severity": "medium",
+        "weight": 15,
+        "why": (
+            "One string is one piece of evidence. Rules built on one string are the "
+            "ones that turn up in unrelated files."
+        ),
+        "fix": "Add a second, independent string or a structural test.",
+    },
+    "OM109": {
+        "title": "No meta description",
+        "severity": "low",
+        "weight": 3,
+        "why": "A rule with no description cannot be reviewed or triaged quickly.",
+        "fix": "Add meta: description, author and reference.",
+    },
+    "OM110": {
+        "title": "No tags",
+        "severity": "low",
+        "weight": 2,
+        "why": "Tags are how a rule is scoped and excluded later.",
+        "fix": "Add tags such as the family, the platform and the ATT&CK technique.",
+    },
+}
+
+BANDS = [
+    (70, "severe"),
+    (45, "high"),
+    (20, "moderate"),
+    (0, "low"),
+]
+BAND_ORDER = {"low": 0, "moderate": 1, "high": 2, "severe": 3}
+
+# Literals that appear in ordinary software. Lower-case comparison.
+GENERIC_LITERALS = {
+    "http://", "https://", "www.", ".com", ".exe", ".dll", ".sys", ".txt",
+    "microsoft", "windows", "this program", "this file", "cannot be run",
+    "powershell", "cmd.exe", "kernel32", "advapi32", "user32.dll", "ntdll",
+    "<?xml", "<html", "<script", "</script>", "<body", "<head", "javascript",
+    "content-type", "user-agent", "mozilla", "select ", "insert into",
+    "\\x00", "%s%s", "%d%d", "password", "admin", "root", "error", "warning",
+    "software\\", "currentversion", "temp", "appdata", "system32",
+}
+
+HEX_BYTE = re.compile(r"^[0-9a-fA-F?]{2}$")
+STRING_DEF = re.compile(r"\$[A-Za-z0-9_]*\s*=")
+
+
+def band_for(score: int) -> str:
+    for floor, name in BANDS:
+        if score >= floor:
+            return name
+    return "low"
+
+
+# --------------------------------------------------------------------------
+# Reading YARA source: a small state machine, enough to find rule bodies,
+# string definitions and the condition without a compiler.
+# --------------------------------------------------------------------------
+
+
+def _scan_states(text: str):
+    """Yield (index, char, state) with state in normal/dq/regex/line/block."""
+    i = 0
+    n = len(text)
+    state = "normal"
+    prev_significant = ""
+    while i < n:
+        ch = text[i]
+        if state == "line":
+            yield i, ch, state
+            if ch == "\n":
+                state = "normal"
+            i += 1
+            continue
+        if state == "block":
+            yield i, ch, state
+            if ch == "*" and i + 1 < n and text[i + 1] == "/":
+                yield i + 1, "/", state
+                i += 2
+                state = "normal"
+                continue
+            i += 1
+            continue
+        if state == "dq":
+            yield i, ch, state
+            if ch == "\\" and i + 1 < n:
+                yield i + 1, text[i + 1], state
+                i += 2
+                continue
+            if ch == '"':
+                state = "normal"
+                prev_significant = '"'
+            i += 1
+            continue
+        if state == "regex":
+            yield i, ch, state
+            if ch == "\\" and i + 1 < n:
+                yield i + 1, text[i + 1], state
+                i += 2
+                continue
+            if ch == "/":
+                state = "normal"
+                prev_significant = "/"
+            i += 1
+            continue
+
+        # normal
+        if ch == "/" and i + 1 < n and text[i + 1] == "/":
+            state = "line"
+            yield i, ch, state
+            i += 1
+            continue
+        if ch == "/" and i + 1 < n and text[i + 1] == "*":
+            state = "block"
+            yield i, ch, state
+            i += 1
+            continue
+        if ch == '"':
+            yield i, ch, state
+            state = "dq"
+            i += 1
+            continue
+        if ch == "/" and prev_significant == "=":
+            yield i, ch, state
+            state = "regex"
+            i += 1
+            continue
+        yield i, ch, state
+        if not ch.isspace():
+            prev_significant = ch
+        i += 1
+
+
+def clean(text: str) -> str:
+    """Replace comments and string bodies with spaces, keeping offsets."""
+    out = list(text)
+    for i, ch, state in _scan_states(text):
+        if state in ("line", "block") and ch != "\n":
+            out[i] = " "
+    return "".join(out)
+
+
+def find_rules(text: str):
+    """Return [(name, tags, body_start, body_end)] for each rule in text."""
+    stripped = clean(text)
+    rules = []
+    for m in re.finditer(r"(?m)^[ \t]*(?:private\s+|global\s+)*rule\s+([A-Za-z_][A-Za-z0-9_]*)", stripped):
+        name = m.group(1)
+        brace = stripped.find("{", m.end())
+        if brace < 0:
+            continue
+        depth = 0
+        end = -1
+        for i in range(brace, len(stripped)):
+            if stripped[i] == "{":
+                depth += 1
+            elif stripped[i] == "}":
+                depth -= 1
+                if depth == 0:
+                    end = i
+                    break
+        if end < 0:
+            continue
+        tags = ""
+        header = stripped[m.end():brace]
+        if ":" in header:
+            tags = header.split(":", 1)[1].strip()
+        rules.append((name, tags, brace + 1, end))
+    return rules
+
+
+def split_sections(body: str):
+    """Split a rule body into meta / strings / condition text."""
+    sections = {"meta": "", "strings": "", "condition": ""}
+    current = None
+    offset = 0
+    for line in body.splitlines(keepends=True):
+        probe = line.strip()
+        if probe.startswith("meta:"):
+            current = "meta"
+            sections[current] += line[line.index("meta:") + 5:]
+        elif probe.startswith("strings:"):
+            current = "strings"
+            sections[current] += line[line.index("strings:") + 8:]
+        elif probe.startswith("condition:"):
+            current = "condition"
+            sections[current] += line[line.index("condition:") + 10:]
+        elif current:
+            sections[current] += line
+        offset += len(line)
+    return sections
+
+
+def parse_strings(text: str):
+    """Parse string definitions from a strings: section."""
+    strings = []
+    i = 0
+    n = len(text)
+    while i < n:
+        m = STRING_DEF.search(text, i)
+        if not m:
+            break
+        ident = m.group(0).split("=")[0].strip()
+        j = m.end()
+        while j < n and text[j] in " \t":
+            j += 1
+        if j >= n:
+            break
+        ch = text[j]
+        entry = {"id": ident, "kind": None, "raw": "", "value": "", "modifiers": ""}
+        if ch == '"':
+            k = j + 1
+            buf = []
+            while k < n:
+                if text[k] == "\\" and k + 1 < n:
+                    esc = text[k:k + 2]
+                    if esc[:2] == "\\x" and k + 3 < n:
+                        buf.append(text[k:k + 4])
+                        k += 4
+                        continue
+                    buf.append(esc)
+                    k += 2
+                    continue
+                if text[k] == '"':
+                    break
+                buf.append(text[k])
+                k += 1
+            entry["kind"] = "text"
+            entry["raw"] = text[j:k + 1]
+            entry["value"] = "".join(buf)
+            end = k + 1
+        elif ch == "{":
+            depth = 0
+            k = j
+            while k < n:
+                if text[k] == "{":
+                    depth += 1
+                elif text[k] == "}":
+                    depth -= 1
+                    if depth == 0:
+                        k += 1
+                        break
+                k += 1
+            entry["kind"] = "hex"
+            entry["raw"] = text[j:k]
+            entry["value"] = text[j:k]
+            end = k
+        elif ch == "/":
+            k = j + 1
+            while k < n:
+                if text[k] == "\\" and k + 1 < n:
+                    k += 2
+                    continue
+                if text[k] == "/":
+                    k += 1
+                    break
+                k += 1
+            entry["kind"] = "regex"
+            entry["raw"] = text[j:k]
+            entry["value"] = text[j:k]
+            end = k
+        else:
+            i = m.end()
+            continue
+        # modifiers run to end of line
+        line_end = text.find("\n", end)
+        if line_end < 0:
+            line_end = n
+        entry["modifiers"] = text[end:line_end].strip()
+        strings.append(entry)
+        i = line_end
+    return strings
+
+
+def literal_bytes(value: str) -> bytes:
+    """Decode a YARA text literal to bytes, best effort."""
+    out = bytearray()
+    i = 0
+    while i < len(value):
+        ch = value[i]
+        if ch == "\\" and i + 1 < len(value):
+            nxt = value[i + 1]
+            if nxt == "x" and i + 3 < len(value):
+                try:
+                    out.append(int(value[i + 2:i + 4], 16))
+                    i += 4
+                    continue
+                except ValueError:
+                    pass
+            mapping = {"n": 10, "t": 9, "r": 13, "\\": 92, '"': 34}
+            if nxt in mapping:
+                out.append(mapping[nxt])
+                i += 2
+                continue
+            out.extend(nxt.encode("utf-8", "ignore"))
+            i += 2
+            continue
+        out.extend(ch.encode("utf-8", "ignore"))
+        i += 1
+    return bytes(out)
+
+
+def hex_stats(value: str):
+    """Return (total bytes, wildcard bytes, largest jump) for a hex pattern."""
+    inner = value.strip()
+    if inner.startswith("{"):
+        inner = inner[1:]
+    if inner.endswith("}"):
+        inner = inner[:-1]
+    inner = re.sub(r"//[^\n]*", " ", inner)
+    tokens = inner.split()
+    total = 0
+    wild = 0
+    jump = 0
+    for tok in tokens:
+        if HEX_BYTE.match(tok):
+            total += 1
+            if "?" in tok:
+                wild += 1
+        elif tok.startswith("[") and tok.endswith("]"):
+            span = tok[1:-1]
+            hi = span.split("-")[-1]
+            try:
+                jump = max(jump, int(hi))
+            except ValueError:
+                pass
+            total += 1
+        elif tok in ("(", ")"):
+            continue
+    return total, wild, jump
+
+
+# --------------------------------------------------------------------------
+# The checks
+# --------------------------------------------------------------------------
+
+
+def lint_rule(name: str, tags: str, body: str) -> dict:
+    sections = split_sections(body)
+    strings = parse_strings(sections["strings"])
+    condition = re.sub(r"\s+", " ", sections["condition"]).strip()
+    cond_l = condition.lower()
+    findings = []
+
+    def add(fid, detail, evidence=""):
+        meta = FINDINGS[fid]
+        findings.append(
+            {
+                "id": fid,
+                "title": meta["title"],
+                "severity": meta["severity"],
+                "weight": meta["weight"],
+                "why": meta["why"],
+                "fix": meta["fix"],
+                "detail": detail,
+                "evidence": evidence,
+            }
+        )
+
+    for s in strings:
+        if s["kind"] == "text":
+            raw = literal_bytes(s["value"])
+            mods = s["modifiers"].lower()
+            if 0 < len(raw) < 4:
+                add("OM101", f"{s['id']} is {len(raw)} byte(s)", s["raw"])
+            if "nocase" in mods and len(raw) <= 5:
+                add("OM106", f"{s['id']} is {len(raw)} bytes with nocase", s["raw"])
+            low = raw.decode("latin-1").lower()
+            if low in GENERIC_LITERALS:
+                add("OM105", f"{s['id']} is a generic literal", s["raw"])
+        elif s["kind"] == "hex":
+            total, wild, jump = hex_stats(s["value"])
+            if total >= 4 and wild / total >= 0.5:
+                add(
+                    "OM104",
+                    f"{s['id']} is {wild}/{total} wildcard bytes",
+                    " ".join(s["raw"].split()),
+                )
+            elif jump >= 64:
+                add("OM104", f"{s['id']} jumps up to {jump} bytes", " ".join(s["raw"].split()))
+        elif s["kind"] == "regex":
+            body_rx = s["value"]
+            if re.search(r"^\s*/\.\*", body_rx) or re.search(r"\.\*\s*/", body_rx) or "{0,}" in body_rx:
+                add("OM107", f"{s['id']} is unbounded", s["raw"])
+
+    if re.search(r"\bany\s+of\s+them\b", cond_l) and len(strings) < 3:
+        add("OM102", f"any of them over {len(strings)} string(s)", condition[:120])
+
+    guarded = (
+        "filesize" in cond_l
+        or re.search(r"\b(?:u?int(?:8|16|32)(?:be)?)\s*\(\s*0\s*\)", cond_l)
+        or re.search(r"\b(?:u?int(?:8|16|32)(?:be)?)\s*\(\s*0\s*\)\s*==", cond_l)
+    )
+    if strings and not guarded:
+        add("OM103", "condition has no filesize or magic-byte test", condition[:120])
+
+    if len(strings) == 1:
+        add("OM108", f"rule has a single string ({strings[0]['id']})", strings[0]["raw"])
+
+    meta = sections["meta"].lower()
+    if "description" not in meta:
+        add("OM109", "no meta description", "")
+    if not tags:
+        add("OM110", "no tags", "")
+
+    score = min(100, sum(f["weight"] for f in findings))
+    return {
+        "rule": name,
+        "tags": [t for t in tags.split() if t],
+        "strings": len(strings),
+        "score": score,
+        "band": band_for(score),
+        "findings": findings,
+    }
+
+
+def lint_text(text: str) -> list:
+    results = []
+    for name, tags, start, end in find_rules(text):
+        results.append(lint_rule(name, tags, text[start:end]))
+    return results
+
+
+def lint_path(path: str) -> list:
+    results = []
+    if os.path.isdir(path):
+        for root, _dirs, files in os.walk(path):
+            for fn in sorted(files):
+                if fn.endswith((".yar", ".yara")):
+                    full = os.path.join(root, fn)
+                    results.extend(lint_file(full))
+    else:
+        results.extend(lint_file(path))
+    return results
+
+
+def lint_file(path: str) -> list:
+    with open(path, "r", encoding="utf-8", errors="replace") as fh:
+        text = fh.read()
+    out = lint_text(text)
+    for r in out:
+        r["file"] = path
+    return out
+
+
+# --------------------------------------------------------------------------
+# Optional: prove it. Scan a directory of files you consider benign and record
+# which rules fire. Needs yara-python; the linter itself does not.
+# --------------------------------------------------------------------------
+
+
+def scan_benign(rule_files, benign_dir, chunk=150, timeout=30):
+    """Return (matches, note). matches maps rule name -> [benign file paths]."""
+    try:
+        import yara  # type: ignore
+    except ImportError:
+        return {}, "yara-python is not installed: python3 -m pip install yara-python"
+
+    benign = []
+    for root, _dirs, files in os.walk(benign_dir):
+        for fn in sorted(files):
+            benign.append(os.path.join(root, fn))
+    if not benign:
+        return {}, f"no files under {benign_dir}"
+
+    matches = {}
+    for start in range(0, len(rule_files), chunk):
+        batch = rule_files[start:start + chunk]
+        sources = {}
+        for idx, path in enumerate(batch):
+            try:
+                with open(path, "r", encoding="utf-8", errors="replace") as fh:
+                    sources[f"ns{start + idx}"] = fh.read()
+            except OSError:
+                continue
+        if not sources:
+            continue
+        try:
+            rules = yara.compile(sources=sources)
+        except Exception:
+            continue
+        for path in benign:
+            try:
+                hits = rules.match(path, timeout=timeout)
+            except Exception:
+                continue
+            for hit in hits:
+                matches.setdefault(hit.rule, []).append(path)
+    return matches, f"{len(benign)} benign files"
+
+
+# --------------------------------------------------------------------------
+# Reporting
+# --------------------------------------------------------------------------
+
+
+def summarise(results: list) -> dict:
+    by_finding = {fid: 0 for fid in FINDINGS}
+    bands = {"low": 0, "moderate": 0, "high": 0, "severe": 0}
+    for r in results:
+        bands[r["band"]] += 1
+        for f in r["findings"]:
+            by_finding[f["id"]] += 1
+    flagged = len(results) - bands["low"]
+    return {
+        "rules": len(results),
+        "flagged": flagged,
+        "flagged_pct": round(100.0 * flagged / len(results), 1) if results else 0.0,
+        "bands": bands,
+        "by_finding": by_finding,
+        "mean_score": round(sum(r["score"] for r in results) / len(results), 1) if results else 0.0,
+    }
+
+
+def render_text(results: list, stream=sys.stdout) -> None:
+    for r in results:
+        if not r["findings"]:
+            continue
+        where = r.get("file", "")
+        stream.write(f"\n{r['rule']}  [{r['band']} {r['score']}/100]  {where}\n")
+        for f in r["findings"]:
+            stream.write(f"  {f['id']}  {f['severity']:<6} {f['title']} - {f['detail']}\n")
+            if f["evidence"]:
+                stream.write(f"          {f['evidence'][:100]}\n")
+        if r.get("benign_hits"):
+            stream.write(f"  FIRED ON BENIGN: {', '.join(r['benign_hits'][:5])}\n")
+    s = summarise(results)
+    stream.write(
+        f"\n{s['rules']} rules, {s['flagged']} flagged ({s['flagged_pct']}%), "
+        f"mean score {s['mean_score']}\n"
+        f"  low {s['bands']['low']}  moderate {s['bands']['moderate']}  "
+        f"high {s['bands']['high']}  severe {s['bands']['severe']}\n"
+    )
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(
+        prog="overmatch",
+        description="Lint YARA rules for properties that make them match benign files.",
+    )
+    ap.add_argument("paths", nargs="+", help="rule file or directory of .yar/.yara files")
+    ap.add_argument("--json", action="store_true", help="machine-readable output")
+    ap.add_argument("--min-band", default="low", choices=list(BAND_ORDER), help="only report at or above this band")
+    ap.add_argument("--fail-on", default=None, choices=list(BAND_ORDER), help="exit 1 if any rule is at or above this band")
+    ap.add_argument("--benign", default=None, help="directory of files you consider benign; record which rules fire on them")
+    ap.add_argument("--version", action="version", version=f"overmatch {VERSION}")
+    args = ap.parse_args(argv)
+
+    results = []
+    for path in args.paths:
+        try:
+            results.extend(lint_path(path))
+        except OSError as exc:
+            sys.stderr.write(f"overmatch: {exc}\n")
+            return 2
+
+    if not results:
+        sys.stderr.write("overmatch: no rules found\n")
+        return 2
+
+    if args.benign:
+        rule_files = []
+        for path in args.paths:
+            if os.path.isdir(path):
+                for root, _dirs, files in os.walk(path):
+                    for fn in sorted(files):
+                        if fn.endswith((".yar", ".yara")):
+                            rule_files.append(os.path.join(root, fn))
+            else:
+                rule_files.append(path)
+        matches, note = scan_benign(rule_files, args.benign)
+        for r in results:
+            r["benign_hits"] = sorted(set(matches.get(r["rule"], [])))
+        sys.stderr.write(f"overmatch: benign scan - {note}, {len(matches)} rules fired\n")
+
+    floor = BAND_ORDER[args.min_band]
+    shown = [r for r in results if BAND_ORDER[r["band"]] >= floor]
+
+    if args.json:
+        json.dump(
+            {
+                "tool": "overmatch",
+                "version": VERSION,
+                "summary": summarise(results),
+                "rules": shown,
+            },
+            sys.stdout,
+            indent=2,
+        )
+        sys.stdout.write("\n")
+    else:
+        render_text(shown)
+
+    if args.fail_on:
+        limit = BAND_ORDER[args.fail_on]
+        if any(BAND_ORDER[r["band"]] >= limit for r in results):
+            return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

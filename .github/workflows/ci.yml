@@ -1,0 +1,24 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: fixture tests
+        run: python3 tests/test_overmatch.py
+      - name: browser build matches the cli
+        run: node tests/parity.mjs
+      - name: lint the fixtures as a gate
+        run: python3 overmatch.py tests/fixtures/good.yar --fail-on high

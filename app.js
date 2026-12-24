@@ -1,0 +1,495 @@
+/* overmatch - YARA rule overmatch linter, browser build.
+ *
+ * This is the same set of checks and the same weights as overmatch.py. It reads
+ * rule source; it never compiles or runs a rule. tests/parity.mjs checks that
+ * both builds report the same findings on the same fixtures.
+ */
+(function () {
+  "use strict";
+
+  var VERSION = "1.0.0";
+
+  var FINDINGS = {
+    OM101: {
+      title: "String shorter than 4 bytes", severity: "high", weight: 25,
+      why: "A 1-3 byte literal occurs by chance in ordinary files. Four bytes is the usual floor for a content string that is meant to be evidence.",
+      fix: "Lengthen the literal, or anchor it (at/offset) or pair it with a file-type guard."
+    },
+    OM102: {
+      title: "any of them with fewer than three strings", severity: "high", weight: 25,
+      why: "'any of them' over one or two strings is the same test as 'this string, or this other one'. The rule fires on the weakest string it has.",
+      fix: "Require a count ('2 of them') or add strings so the alternatives are real."
+    },
+    OM103: {
+      title: "No file-size or file-type guard", severity: "medium", weight: 12,
+      why: "Without filesize, uint16(0)/uint32(0) magic or an equivalent test, the string is looked for in every file of every type the scanner sees.",
+      fix: "Add 'filesize < N' and a magic-byte test that matches the format you hunt."
+    },
+    OM104: {
+      title: "Wildcard-heavy hex pattern", severity: "high", weight: 25,
+      why: "A hex pattern that is half wildcards, or that jumps 64 bytes or more, matches far more than the bytes you pinned down.",
+      fix: "Pin more bytes, or cut the jump to the smallest span that still covers the code."
+    },
+    OM105: {
+      title: "Generic literal", severity: "high", weight: 20,
+      why: "This literal appears in ordinary software and documents. On its own it is not evidence of anything.",
+      fix: "Combine it with a string unique to the family, or drop it."
+    },
+    OM106: {
+      title: "Case-insensitive match on a short string", severity: "medium", weight: 10,
+      why: "'nocase' multiplies the ways a short string can appear: each letter can flip case, so a five-letter word has 32 spellings.",
+      fix: "Drop nocase for short strings, or lengthen the string."
+    },
+    OM107: {
+      title: "Unbounded regex", severity: "high", weight: 20,
+      why: "A regex that starts with .* or ends with an open repeat matches across any distance, which is the same as matching almost anything nearby.",
+      fix: "Anchor the pattern and bound the gaps: replace .* with a bounded class."
+    },
+    OM108: {
+      title: "Rule rests on a single string", severity: "medium", weight: 15,
+      why: "One string is one piece of evidence. Rules built on one string are the ones that turn up in unrelated files.",
+      fix: "Add a second, independent string or a structural test."
+    },
+    OM109: {
+      title: "No meta description", severity: "low", weight: 3,
+      why: "A rule with no description cannot be reviewed or triaged quickly.",
+      fix: "Add meta: description, author and reference."
+    },
+    OM110: {
+      title: "No tags", severity: "low", weight: 2,
+      why: "Tags are how a rule is scoped and excluded later.",
+      fix: "Add tags such as the family, the platform and the ATT&CK technique."
+    }
+  };
+
+  var BANDS = [[70, "severe"], [45, "high"], [20, "moderate"], [0, "low"]];
+  var BAND_ORDER = { low: 0, moderate: 1, high: 2, severe: 3 };
+
+  var GENERIC_LITERALS = {};
+  [
+    "http://", "https://", "www.", ".com", ".exe", ".dll", ".sys", ".txt",
+    "microsoft", "windows", "this program", "this file", "cannot be run",
+    "powershell", "cmd.exe", "kernel32", "advapi32", "user32.dll", "ntdll",
+    "<?xml", "<html", "<script", "</script>", "<body", "<head", "javascript",
+    "content-type", "user-agent", "mozilla", "select ", "insert into",
+    "\\x00", "%s%s", "%d%d", "password", "admin", "root", "error", "warning",
+    "software\\", "currentversion", "temp", "appdata", "system32"
+  ].forEach(function (s) { GENERIC_LITERALS[s] = true; });
+
+  function bandFor(score) {
+    for (var i = 0; i < BANDS.length; i++) {
+      if (score >= BANDS[i][0]) return BANDS[i][1];
+    }
+    return "low";
+  }
+
+  /* Blank out comments, keeping every offset and newline in place. */
+  function blankComments(text) {
+    var out = text.split("");
+    var i = 0, n = text.length, state = "normal", prev = "";
+    while (i < n) {
+      var ch = text[i];
+      if (state === "line") {
+        if (ch === "\n") { state = "normal"; } else { out[i] = " "; }
+        i++; continue;
+      }
+      if (state === "block") {
+        if (ch === "*" && text[i + 1] === "/") {
+          out[i] = " "; out[i + 1] = " "; i += 2; state = "normal"; continue;
+        }
+        if (ch !== "\n") out[i] = " ";
+        i++; continue;
+      }
+      if (state === "dq") {
+        if (ch === "\\") { i += 2; continue; }
+        if (ch === '"') { state = "normal"; prev = '"'; }
+        i++; continue;
+      }
+      if (state === "regex") {
+        if (ch === "\\") { i += 2; continue; }
+        if (ch === "/") { state = "normal"; prev = "/"; }
+        i++; continue;
+      }
+      if (ch === "/" && text[i + 1] === "/") { out[i] = " "; state = "line"; i++; continue; }
+      if (ch === "/" && text[i + 1] === "*") { out[i] = " "; state = "block"; i++; continue; }
+      if (ch === '"') { state = "dq"; i++; continue; }
+      if (ch === "/" && prev === "=") { state = "regex"; i++; continue; }
+      if (!/\s/.test(ch)) prev = ch;
+      i++;
+    }
+    return out.join("");
+  }
+
+  function findRules(text) {
+    var cleaned = blankComments(text);
+    var re = /(^|\n)[ \t]*(?:private\s+|global\s+)*rule\s+([A-Za-z_][A-Za-z0-9_]*)/g;
+    var out = [], m;
+    while ((m = re.exec(cleaned)) !== null) {
+      var name = m[2];
+      var after = m.index + m[0].length;
+      var brace = cleaned.indexOf("{", after);
+      if (brace < 0) continue;
+      var depth = 0, end = -1;
+      for (var i = brace; i < cleaned.length; i++) {
+        if (cleaned[i] === "{") depth++;
+        else if (cleaned[i] === "}") {
+          depth--;
+          if (depth === 0) { end = i; break; }
+        }
+      }
+      if (end < 0) continue;
+      var header = cleaned.slice(after, brace);
+      var tags = "";
+      var colon = header.indexOf(":");
+      if (colon >= 0) tags = header.slice(colon + 1).trim();
+      out.push({ name: name, tags: tags, start: brace + 1, end: end });
+      re.lastIndex = end;
+    }
+    return out;
+  }
+
+  function splitSections(body) {
+    var sections = { meta: "", strings: "", condition: "" };
+    var current = null;
+    body.split(/(?<=\n)/).forEach(function (line) {
+      var probe = line.trim();
+      if (probe.indexOf("meta:") === 0) { current = "meta"; sections.meta += line.slice(line.indexOf("meta:") + 5); }
+      else if (probe.indexOf("strings:") === 0) { current = "strings"; sections.strings += line.slice(line.indexOf("strings:") + 8); }
+      else if (probe.indexOf("condition:") === 0) { current = "condition"; sections.condition += line.slice(line.indexOf("condition:") + 10); }
+      else if (current) { sections[current] += line; }
+    });
+    return sections;
+  }
+
+  var STRING_DEF = /\$[A-Za-z0-9_]*\s*=/g;
+
+  function parseStrings(text) {
+    var strings = [], m;
+    STRING_DEF.lastIndex = 0;
+    while ((m = STRING_DEF.exec(text)) !== null) {
+      var ident = m[0].split("=")[0].trim();
+      var j = m.index + m[0].length;
+      while (j < text.length && (text[j] === " " || text[j] === "\t")) j++;
+      if (j >= text.length) break;
+      var ch = text[j], entry = { id: ident, kind: null, raw: "", value: "", modifiers: "" };
+      var end = j;
+      if (ch === '"') {
+        var k = j + 1, buf = "";
+        while (k < text.length) {
+          if (text[k] === "\\" && k + 1 < text.length) {
+            if (text.substr(k, 2) === "\\x" && k + 3 < text.length) { buf += text.substr(k, 4); k += 4; continue; }
+            buf += text.substr(k, 2); k += 2; continue;
+          }
+          if (text[k] === '"') break;
+          buf += text[k]; k++;
+        }
+        entry.kind = "text"; entry.raw = text.slice(j, k + 1); entry.value = buf; end = k + 1;
+      } else if (ch === "{") {
+        var depth = 0, kk = j;
+        while (kk < text.length) {
+          if (text[kk] === "{") depth++;
+          else if (text[kk] === "}") { depth--; if (depth === 0) { kk++; break; } }
+          kk++;
+        }
+        entry.kind = "hex"; entry.raw = text.slice(j, kk); entry.value = entry.raw; end = kk;
+      } else if (ch === "/") {
+        var k3 = j + 1;
+        while (k3 < text.length) {
+          if (text[k3] === "\\") { k3 += 2; continue; }
+          if (text[k3] === "/") { k3++; break; }
+          k3++;
+        }
+        entry.kind = "regex"; entry.raw = text.slice(j, k3); entry.value = entry.raw; end = k3;
+      } else {
+        continue;
+      }
+      var lineEnd = text.indexOf("\n", end);
+      if (lineEnd < 0) lineEnd = text.length;
+      entry.modifiers = text.slice(end, lineEnd).trim();
+      strings.push(entry);
+      STRING_DEF.lastIndex = lineEnd;
+    }
+    return strings;
+  }
+
+  function literalBytes(value) {
+    var bytes = [];
+    var i = 0;
+    while (i < value.length) {
+      var ch = value[i];
+      if (ch === "\\" && i + 1 < value.length) {
+        var nxt = value[i + 1];
+        if (nxt === "x" && i + 3 < value.length) {
+          var code = parseInt(value.substr(i + 2, 2), 16);
+          if (!isNaN(code)) { bytes.push(code); i += 4; continue; }
+        }
+        var map = { n: 10, t: 9, r: 13, "\\": 92, '"': 34 };
+        if (Object.prototype.hasOwnProperty.call(map, nxt)) { bytes.push(map[nxt]); i += 2; continue; }
+        bytes.push(nxt.charCodeAt(0)); i += 2; continue;
+      }
+      var cp = value.codePointAt(i);
+      if (cp > 0x7f) {
+        var enc = new TextEncoder().encode(String.fromCodePoint(cp));
+        for (var e = 0; e < enc.length; e++) bytes.push(enc[e]);
+        i += String.fromCodePoint(cp).length;
+        continue;
+      }
+      bytes.push(cp); i++;
+    }
+    return bytes;
+  }
+
+  var HEX_BYTE = /^[0-9a-fA-F?]{2}$/;
+
+  function hexStats(value) {
+    var inner = value.trim();
+    if (inner[0] === "{") inner = inner.slice(1);
+    if (inner[inner.length - 1] === "}") inner = inner.slice(0, -1);
+    inner = inner.replace(/\/\/[^\n]*/g, " ");
+    var tokens = inner.split(/\s+/).filter(Boolean);
+    var total = 0, wild = 0, jump = 0;
+    tokens.forEach(function (tok) {
+      if (HEX_BYTE.test(tok)) {
+        total++;
+        if (tok.indexOf("?") >= 0) wild++;
+      } else if (/^\[[^\]]+\]$/.test(tok)) {
+        var span = tok.slice(1, -1).split("-").pop();
+        var hi = parseInt(span, 10);
+        if (!isNaN(hi)) jump = Math.max(jump, hi);
+        total++;
+      }
+    });
+    return { total: total, wild: wild, jump: jump };
+  }
+
+  function lintRule(name, tags, body) {
+    var sections = splitSections(body);
+    var strings = parseStrings(sections.strings);
+    var condition = sections.condition.replace(/\s+/g, " ").trim();
+    var cond = condition.toLowerCase();
+    var findings = [];
+
+    function add(fid, detail, evidence) {
+      var meta = FINDINGS[fid];
+      findings.push({
+        id: fid, title: meta.title, severity: meta.severity, weight: meta.weight,
+        why: meta.why, fix: meta.fix, detail: detail, evidence: evidence || ""
+      });
+    }
+
+    strings.forEach(function (s) {
+      if (s.kind === "text") {
+        var bytes = literalBytes(s.value);
+        var mods = s.modifiers.toLowerCase();
+        if (bytes.length > 0 && bytes.length < 4) add("OM101", s.id + " is " + bytes.length + " byte(s)", s.raw);
+        if (mods.indexOf("nocase") >= 0 && bytes.length <= 5) add("OM106", s.id + " is " + bytes.length + " bytes with nocase", s.raw);
+        var low = "";
+        for (var i = 0; i < bytes.length; i++) low += String.fromCharCode(bytes[i]);
+        low = low.toLowerCase();
+        if (GENERIC_LITERALS[low]) add("OM105", s.id + " is a generic literal", s.raw);
+      } else if (s.kind === "hex") {
+        var st = hexStats(s.value);
+        if (st.total >= 4 && st.wild / st.total >= 0.5) {
+          add("OM104", s.id + " is " + st.wild + "/" + st.total + " wildcard bytes", s.raw.replace(/\s+/g, " ").trim());
+        } else if (st.jump >= 64) {
+          add("OM104", s.id + " jumps up to " + st.jump + " bytes", s.raw.replace(/\s+/g, " ").trim());
+        }
+      } else if (s.kind === "regex") {
+        var rx = s.value;
+        if (/^\s*\/\.\*/.test(rx) || /\.\*\s*\/$/.test(rx) || rx.indexOf("{0,}") >= 0) {
+          add("OM107", s.id + " is unbounded", s.raw);
+        }
+      }
+    });
+
+    if (/\bany\s+of\s+them\b/.test(cond) && strings.length < 3) {
+      add("OM102", "any of them over " + strings.length + " string(s)", condition.slice(0, 120));
+    }
+
+    var guarded = cond.indexOf("filesize") >= 0 || /\b(?:u?int(?:8|16|32)(?:be)?)\s*\(\s*0\s*\)/.test(cond);
+    if (strings.length && !guarded) add("OM103", "condition has no filesize or magic-byte test", condition.slice(0, 120));
+    if (strings.length === 1) add("OM108", "rule has a single string (" + strings[0].id + ")", strings[0].raw);
+
+    var metaText = sections.meta.toLowerCase();
+    if (metaText.indexOf("description") < 0) add("OM109", "no meta description", "");
+    if (!tags) add("OM110", "no tags", "");
+
+    var score = 0;
+    findings.forEach(function (f) { score += f.weight; });
+    score = Math.min(100, score);
+
+    return { rule: name, tags: tags.split(/\s+/).filter(Boolean), strings: strings.length, score: score, band: bandFor(score), findings: findings };
+  }
+
+  function lintText(text) {
+    return findRules(text).map(function (r) { return lintRule(r.name, r.tags, text.slice(r.start, r.end)); });
+  }
+
+  /* ------------------------------------------------------------------ UI */
+
+  var SAMPLE = [
+    "rule Suspicious_Downloader",
+    "{",
+    "    strings:",
+    '        $a = "MZ"',
+    '        $b = "This program cannot be run in DOS mode"',
+    "        $c = { 4D 5A ?? ?? ?? ?? ?? ?? 50 45 }",
+    "        $d = /.*powershell.*/",
+    "    condition:",
+    "        any of them",
+    "}",
+    ""
+  ].join("\n");
+
+  var SAMPLE_GOOD = [
+    "rule FamilyX_Config_Marker : malware familyx",
+    "{",
+    "    meta:",
+    '        description = "Twelve-byte config header seen in FamilyX builds since 2024"',
+    '        author = "Samrudh Dwivedula"',
+    '        reference = "https://example.org/report"',
+    "    strings:",
+    "        $header = { 6A 40 68 00 30 00 00 68 1B 1F 70 6A }",
+    '        $id     = "familyx-c2-id" ascii',
+    "        $path   = \"/api/v2/beacon\" ascii",
+    "    condition:",
+    "        uint16(0) == 0x5A4D and filesize < 2MB and all of them",
+    "}",
+    ""
+  ].join("\n");
+
+  var els = {};
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function render(results) {
+    var host = els.results;
+    if (!results.length) {
+      host.innerHTML = '<div class="clean">No rule found in this text. Paste a YARA rule (a block starting with <code>rule Name {</code>) and lint again.</div>';
+      els.summary.hidden = true;
+      return;
+    }
+    var worst = results.slice().sort(function (a, b) { return b.score - a.score; })[0];
+    var totalFindings = results.reduce(function (n, r) { return n + r.findings.length; }, 0);
+    els.summary.hidden = false;
+    els.scoreEl.innerHTML = worst.score + "<small>/100</small>";
+    els.bandEl.className = "band " + worst.band;
+    els.bandEl.textContent = worst.band;
+    els.barEl.style.width = Math.max(2, worst.score) + "%";
+    els.countsEl.textContent = results.length + (results.length === 1 ? " rule" : " rules") +
+      " \u00b7 " + totalFindings + (totalFindings === 1 ? " finding" : " findings") +
+      " \u00b7 highest: " + worst.rule;
+
+    var html = results.map(function (r) {
+      var head = '<div class="finding" style="border-left-color:var(--' + r.band + ')">' +
+        '<div class="head"><span class="title">' + esc(r.rule) + '</span>' +
+        '<span class="id">' + r.strings + " strings</span>" +
+        '<span class="sev">' + r.band + " " + r.score + "/100</span></div>";
+      if (!r.findings.length) {
+        return head + '<div class="detail">No overmatch properties found.</div></div>';
+      }
+      return head + r.findings.map(function (f) {
+        return '<div class="finding ' + f.severity + '" style="margin:10px 0 0">' +
+          '<div class="head"><span class="id">' + f.id + '</span><span class="title">' + esc(f.title) + '</span>' +
+          '<span class="sev">' + f.severity + " +" + f.weight + "</span></div>" +
+          '<div class="detail">' + esc(f.detail) + "</div>" +
+          (f.evidence ? '<div class="evidence">' + esc(f.evidence) + "</div>" : "") +
+          '<div class="why">' + esc(f.why) + "</div>" +
+          '<div class="fix"><b>Fix:</b> ' + esc(f.fix) + "</div>" +
+          "</div>";
+      }).join("") + "</div>";
+    }).join("");
+    host.innerHTML = html;
+  }
+
+  function run() {
+    var text = els.input.value || "";
+    var results;
+    try {
+      results = lintText(text);
+    } catch (err) {
+      els.results.innerHTML = '<div class="clean">Could not read this rule: ' + esc(err.message) + "</div>";
+      return;
+    }
+    render(results);
+  }
+
+  function initTool() {
+    els.input = document.getElementById("rules");
+    els.results = document.getElementById("findings");
+    els.summary = document.getElementById("summary");
+    els.scoreEl = document.getElementById("score");
+    els.bandEl = document.getElementById("band");
+    els.barEl = document.getElementById("bar");
+    els.countsEl = document.getElementById("counts");
+
+    els.input.value = SAMPLE;
+    var timer = null;
+    els.input.addEventListener("input", function () {
+      clearTimeout(timer);
+      timer = setTimeout(run, 250);
+    });
+    document.getElementById("lint").addEventListener("click", run);
+    document.getElementById("sample").addEventListener("click", function () {
+      els.input.value = SAMPLE; run();
+    });
+    document.getElementById("sample-good").addEventListener("click", function () {
+      els.input.value = SAMPLE_GOOD; run();
+    });
+    run();
+  }
+
+  /* ------------------------------------------------------- benchmark panel */
+
+  function initBench() {
+    var host = document.getElementById("bench-body");
+    if (!host) return;
+    fetch("results/measurement.json").then(function (r) {
+      if (!r.ok) throw new Error("no measurement");
+      return r.json();
+    }).then(function (data) {
+      var t = data.totals, b = data.benign, s = data.summary;
+      document.getElementById("stats").innerHTML = [
+        stat(t.rules.toLocaleString(), "rules linted from " + data.corpora["yara-rules"].rule_files + " + " + data.corpora["signature-base"].rule_files + " rule files in two public corpora"),
+        stat(s.flagged_pct + "%", "carry at least one overmatch property (" + s.flagged.toLocaleString() + " rules)"),
+        stat((s.bands.high + s.bands.severe).toLocaleString(), "score high or severe"),
+        stat(b.rules_matching_any + "", "of them fired on one of " + b.files + " ordinary files")
+      ].join("");
+
+      var rows = Object.keys(data.by_finding_benign).map(function (id) {
+        var f = data.by_finding_benign[id];
+        return "<tr><td class='id'>" + id + "</td><td>" + esc(f.title) + "</td><td class='num'>" + f.severity +
+          "</td><td class='num'>" + f.rules_with.toLocaleString() + "</td></tr>";
+      }).join("");
+      document.getElementById("finding-table").innerHTML =
+        "<tr><th>ID</th><th>Property</th><th class='num'>Severity</th><th class='num'>Rules</th></tr>" + rows;
+
+      document.getElementById("method-note").innerHTML =
+        "Run on " + esc(data.generated) + " with libyara " + esc(data.libyara) + ". " +
+        "Corpora pinned at <code>" + esc(data.corpora["yara-rules"].commit.slice(0, 10)) + "</code> " +
+        "(Yara-Rules/rules) and <code>" + esc(data.corpora["signature-base"].commit.slice(0, 10)) + "</code> " +
+        "(Neo23x0/signature-base). " + t.files_compiled + " rule files compile with libyara, " +
+        t.files_invalid + " do not. The benign set is " + b.binaries + " ELF binaries from this build image, " +
+        b.pe + " Windows PE files unpacked from public PyPI wheels, and " + b.texts +
+        " Python standard-library sources; every file is hashed in the results file.";
+    }).catch(function () {
+      host.innerHTML = '<p class="sub">The measurement file could not be loaded. It ships in the repository at <code>results/measurement.json</code>.</p>';
+    });
+  }
+
+  function stat(n, label) {
+    return '<div class="stat"><div class="n">' + n + '</div><div class="l">' + esc(label) + "</div></div>";
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () { initTool(); initBench(); });
+  } else {
+    initTool(); initBench();
+  }
+
+  window.overmatch = { lintText: lintText, FINDINGS: FINDINGS, VERSION: VERSION };
+})();

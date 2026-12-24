@@ -1,0 +1,112 @@
+# overmatch
+
+A linter for YARA rules that fire too easily.
+
+Live: **https://samrudh2006.github.io/overmatch/** · CLI: `python3 overmatch.py rules/`
+
+Most YARA rules are written against one sample. Nothing tests them against ordinary
+software, so a rule with a two-byte string and `any of them` ships, and the alert queue
+fills with files that were never malware. `yara` itself will warn you about a rule that
+is slow to run. It will not tell you a rule is broad.
+
+overmatch reads a rule the way a reviewer does and reports the properties that make it
+match files it was not written for. It reads rule source, so it works on a rule you have
+not compiled yet, on one rule or on eighteen thousand.
+
+## What it checks
+
+| ID | Property | Severity | Weight | Fix |
+| --- | --- | --- | --- | --- |
+| OM101 | String shorter than 4 bytes | high | 25 | Lengthen it, or anchor it and add a file-type guard |
+| OM102 | `any of them` with fewer than three strings | high | 25 | Require a count (`2 of them`) or add real alternatives |
+| OM103 | No file-size or file-type guard | medium | 12 | Add `filesize < N` and a magic-byte test |
+| OM104 | Wildcard-heavy hex, or a jump of 64 bytes or more | high | 25 | Pin more bytes, cut the jump |
+| OM105 | Generic literal (`MZ`, `http://`, `cmd.exe`, ...) | high | 20 | Pair it with a family-unique string |
+| OM106 | `nocase` on a string of five bytes or less | medium | 10 | Drop `nocase`, or lengthen the string |
+| OM107 | Unbounded regex (`/.*.../`, `{0,}`) | high | 20 | Anchor it and bound the gaps |
+| OM108 | Rule rests on a single string | medium | 15 | Add a second, independent string |
+| OM109 | No meta description | low | 3 | Add `description`, `author`, `reference` |
+| OM110 | No tags | low | 2 | Add family, platform and technique tags |
+
+Every finding carries the reason it matters and the fix, not just the ID.
+
+## Quick start
+
+```bash
+# one rule, or a directory of .yar/.yara files
+python3 overmatch.py suspicious.yar
+python3 overmatch.py rules/
+
+# machine-readable, and a CI gate that fails the build
+python3 overmatch.py rules/ --json > lint.json
+python3 overmatch.py rules/ --fail-on high
+
+# prove it on files you trust: which of your rules fire on ordinary files?
+python3 overmatch.py rules/ --benign /path/to/clean/files
+```
+
+The linter is standard-library Python 3.8+. It runs on Windows, Linux and Termux.
+`--benign` needs `yara-python`, and nothing else does.
+
+Browser build: open the [live page](https://samrudh2006.github.io/overmatch/) and paste
+a rule. It runs in the page, nothing is uploaded. `node tests/parity.mjs` checks that the
+browser build and the CLI report the same findings on the same fixtures.
+
+## What no other tool does
+
+- **A score with a published formula.** Every property has a weight, the weights sum to a
+  0-100 score, and the bands are `low < 20`, `moderate 20-44`, `high 45-69`, `severe 70+`.
+  You can disagree with a weight and change it in one line.
+- **A fix per finding.** The output is a review note, not a verdict.
+- **`--benign`: measure your own rule set.** Point it at a directory of files you trust.
+  Any rule that fires there is a rule that will fire on something that is not malware.
+- **`--fail-on` for CI.** A rule that scores high can be stopped before it is merged.
+
+## Measured
+
+From `results/measurement.json`, produced by `measure.py` (method and reproduction in
+[FACTS.md](FACTS.md)):
+
+- **18,537 rules** linted from two public corpora, pinned at
+  `Yara-Rules/rules@0f93570` and `Neo23x0/signature-base@a64d708`.
+- **54.7%** carry at least one overmatch property. **833** score high or severe.
+- The most common property is a missing file-size or file-type guard: **12,810 rules**.
+- **1,251 of 1,322** rule files compile with libyara. The other 71 are reported as invalid
+  rather than as clean.
+- Every rule that compiles was run against **499 ordinary files**. **26** fired on files
+  that are not malware.
+- The generic-literal check holds on this set: **24 of 38** literals it flags (63.2%)
+  appear verbatim in those ordinary files, against **14 of 150** control literals (9.3%).
+
+## How the score works
+
+```
+score = min(100, sum of the weights of the findings a rule has)
+```
+
+Bands: `low` below 20, `moderate` 20-44, `high` 45-69, `severe` 70 and above. The score is
+a review priority, not a probability: it says how much of a rule is guesswork, and a rule
+that scores low can still be wrong for reasons no linter sees.
+
+## Limits
+
+- It reads rule source with a small state machine. It is not a YARA parser and it does not
+  compile rules, so a rule that libyara rejects can still be linted.
+- The checks are heuristics with stated reasons. `OM103` will fire on rules that are
+  deliberately format-agnostic.
+- The benign corpus in the shipped measurement is small (499 files) and drawn from one
+  Linux build image. It can show that a rule overmatches. It cannot estimate a
+  false-positive rate. That is what `--benign` is for.
+
+## Tests
+
+```bash
+python3 tests/test_overmatch.py   # fixture expectations
+node tests/parity.mjs             # browser build matches the CLI
+```
+
+## Licence
+
+MIT, see [LICENSE](LICENSE).
+
+Built by [Samrudh Dwivedula](https://github.com/Samrudh2006).

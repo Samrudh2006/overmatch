@@ -1,0 +1,69 @@
+{
+  "bad.yar": [
+    [
+      "Bad_Generic_MZ",
+      87,
+      "severe",
+      [
+        "OM101",
+        "OM105",
+        "OM102",
+        "OM103",
+        "OM109",
+        "OM110"
+      ]
+    ],
+    [
+      "Bad_Hex_Wild",
+      59,
+      "high",
+      [
+        "OM104",
+        "OM107",
+        "OM103",
+        "OM110"
+      ]
+    ]
+  ],
+  "good.yar": [
+    [
+      "Good_Beacon_Config",
+      0,
+      "low",
+      []
+    ]
+  ],
+  "nocase.yar": [
+    [
+      "Short_Nocase",
+      25,
+      "moderate",
+      [
+        "OM106",
+        "OM108"
+      ]
+    ]
+  ],
+  "regex.yar": [
+    [
+      "Loose_Regex",
+      70,
+      "severe",
+      [
+        "OM107",
+        "OM104",
+        "OM102"
+      ]
+    ]
+  ],
+  "single.yar": [
+    [
+      "Single_String_Only",
+      15,
+      "low",
+      [
+        "OM108"
+      ]
+    ]
+  ]
+}

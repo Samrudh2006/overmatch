@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>overmatch - lint YARA rules for overmatching</title>
+<meta name="description" content="overmatch reads YARA rules and reports the properties that make them match benign files: short literals, generic strings, wildcard-heavy hex, unbounded regexes, missing size guards. Measured on 18,537 public rules.">
+<meta property="og:title" content="overmatch - lint YARA rules for overmatching">
+<meta property="og:description" content="The YARA rule linter that tells you which rules will fire on files that are not malware.">
+<meta property="og:type" content="website">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230a0b0d'/%3E%3Cpath d='M8 22 L14 10 L18 18 L24 8' stroke='%23ff6b35' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="wordmark">overmatch<span>.</span></div>
+    <div class="tagline">a linter for YARA rules that fire too easily</div>
+    <nav class="top-links">
+      <a href="FACTS.md">facts</a>
+      <a href="README.md">readme</a>
+      <a href="https://github.com/Samrudh2006/overmatch">github</a>
+    </nav>
+  </header>
+
+  <h1>Find the rules that will fire on everything.</h1>
+
+  <p class="lede">
+    Most YARA rules are written against one sample and never tested against anything else.
+    <strong>overmatch</strong> reads a rule the way a reviewer does and reports what will make it match files that are not malware:
+    literals shorter than four bytes, generic strings, wildcard-heavy hex, unbounded regexes, rules with no file-size or file-type guard.
+    Every finding carries a severity, a weight and a fix. It reads rule source, so it works on a rule you have not compiled yet.
+  </p>
+
+  <div class="tool">
+    <div class="panel">
+      <div class="panel-head">
+        rule source
+        <span class="spacer"></span>
+        <span>paste one or many</span>
+      </div>
+      <label class="sr" for="rules">YARA rule source</label>
+      <textarea id="rules" spellcheck="false" autocomplete="off"></textarea>
+      <div class="actions">
+        <button class="primary" id="lint">Lint</button>
+        <button id="sample">Load weak rule</button>
+        <button id="sample-good">Load strong rule</button>
+        <span class="hint">nothing leaves this page</span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        findings
+        <span class="spacer"></span>
+        <span>score / band</span>
+      </div>
+      <div class="summary" id="summary">
+        <div class="score-row">
+          <div class="score" id="score">0<small>/100</small></div>
+          <div class="band low" id="band">low</div>
+        </div>
+        <div class="bar"><i id="bar"></i></div>
+        <div class="counts" id="counts"></div>
+      </div>
+      <div class="findings" id="findings"></div>
+    </div>
+  </div>
+
+  <section class="bench" id="bench">
+    <h2>Measured, not claimed</h2>
+    <p class="sub">
+      The tool ships with the run that produced these numbers: the corpus commits, the linter, the compile check with libyara,
+      and the hashes of every benign file it was tested against. Rerun it and you get the same counts.
+    </p>
+    <div class="stats" id="stats"></div>
+    <div id="bench-body">
+      <div class="panel" style="padding:6px 6px 2px">
+        <table class="findings-table" id="finding-table"></table>
+      </div>
+      <div class="method" id="method-note"></div>
+      <div class="method">
+        <ol>
+          <li>Lint every rule in both corpora with <code>overmatch.py</code> and count the bands.</li>
+          <li>Compile every rule file with libyara, so an invalid rule is reported as invalid rather than as clean.</li>
+          <li>Scan a fixed set of ordinary files with every rule that compiles, and record which rules fire.</li>
+        </ol>
+        <p>
+          A rule that fires on a system binary or a library header has matched something that is not malware.
+          The benign set here is small: it can show you a rule that overmatches, it cannot estimate a false-positive rate.
+          That is why the tool ships the scan: point it at a directory you trust and it will tell you which of your rules fire.
+          <code>python3 overmatch.py rules/ --benign /path/to/clean/files</code>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>MIT licence</span>
+    <span>Python 3.8+, no dependencies for the linter</span>
+    <span>Windows, Linux, Termux</span>
+    <span class="spacer"></span>
+    <a href="https://github.com/Samrudh2006/overmatch">github.com/Samrudh2006/overmatch</a>
+  </footer>
+
+</div>
+<script src="app.js"></script>
+</body>
+</html>

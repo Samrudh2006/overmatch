@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://samrudh2006.github.io/overmatch/sitemap.xml

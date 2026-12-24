@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- numbers read from results/measurement.json at e46b16b55540, the current head of main -->
+<!-- numbers read from results/measurement.json at d6175ff220d9, the current head of main -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -49,7 +49,7 @@
     Every finding carries a severity, a weight and a fix. It reads rule source, so it works on a rule you have not compiled yet.
   </p>
 
-<div class="scoreline"><div><b>18,537<small> rules</small></b><i>linted from 1,322 rule files, 1,251 compiled</i><span>two pinned public corpora</span></div><div><b>10,142<small> flagged</small></b><i>54.7% of 18,537 rules</i><span>at least one overmatching property</span></div><div><b>26<small> of 18,537 rules</small></b><i>fired on 499 benign files</i><span>0.1% of the corpus; a small benign set, not a rate</span></div></div>
+<div class="scoreline"><div><b>18,537<small> rules</small></b><i>linted from 1,322 rule files, 1,251 compiled</i><span>two pinned public corpora</span></div><div><b>10,142<small> flagged</small></b><i>54.7% of 18,537 rules</i><span>at least one overmatching property</span></div><div><b>27<small> of 18,537 rules</small></b><i>fired on 799 benign files</i><span>0.1% of the corpus; 300 of those files are public sources pinned by sha256. An existence proof, not a rate</span></div></div>
   <div class="actions" style="padding:0 0 26px">
     <a class="btn-primary" href="#tool" style="font:600 13px/1 var(--sans);padding:12px 18px;background:var(--hot);color:#fbfbfc;border-radius:2px;text-decoration:none">Use now</a>
     <a href="https://github.com/Samrudh2006/overmatch" style="font:600 13px/1 var(--sans);padding:12px 18px;border:1px solid var(--line2);border-radius:2px;text-decoration:none;color:var(--fg)">Read the source</a>
@@ -102,7 +102,7 @@
       <ol>
         <li><strong><code>--benign</code></strong> scans a directory of files you trust with your compiled rules. The browser has no directory and no libyara.</li>
         <li><strong>The compile check.</strong> 1,251 of 1,322 rule files compile with libyara; the page cannot compile anything, so it lints a rule libyara would reject.</li>
-        <li><strong>The corpus run.</strong> 18,537 rules linted from two pinned public corpora, and 499 ordinary files scanned. The page lints what you paste, not a corpus.</li>
+        <li><strong>The corpus run.</strong> 18,537 rules linted from two pinned public corpora, and 799 ordinary files scanned. The page lints what you paste, not a corpus.</li>
       </ol>
     </div>
   </section>
@@ -139,7 +139,7 @@ python3 overmatch.py rules/ --benign /path/to/clean/files</pre>
         </ol>
         <p>
           A rule that fires on a system binary or a library header has matched something that is not malware.
-          The benign set here is small: it can show you a rule that overmatches, it cannot estimate a false-positive rate.
+          The benign set is underpowered, and the growth is the evidence: going from 499 to 799 ordinary files added one matching rule, 26 to 27. That is not enough to fit a threshold on or hold a split out, so no rule-level score is calibrated from it. What it does prove is existence: these 27 rules fire on files that are not malware, and the other 18,510 are not called safe by this measurement.
           That is why the tool ships the scan: point it at a directory you trust and it will tell you which of your rules fire.
         </p>
       </div>

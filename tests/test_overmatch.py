@@ -88,3 +88,15 @@ class ScanIntegrityTests(unittest.TestCase):
     def test_a_clean_run_passes(self):
         self.assertEqual(self.measure.scan_integrity(1251, [], 1251), [])
         self.assertEqual(self.measure.scan_integrity(1251, [], None), [])
+
+
+class PageNumberTests(unittest.TestCase):
+    """The page's figures must be the ones the committed measurement produces."""
+
+    def test_the_page_numbers_match_the_measurement(self):
+        import subprocess
+        import sys
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        result = subprocess.run([sys.executable, os.path.join(root, "scripts", "check_page.py")],
+                                cwd=root, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)

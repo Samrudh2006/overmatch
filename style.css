@@ -47,7 +47,7 @@ button.primary:hover{background:var(--hot2);color:#140a05}
 .band.low{color:var(--ok);border-color:#2c5c3d}
 .band.moderate{color:var(--warn);border-color:#5c4a1c}
 .band.high{color:var(--hot2);border-color:#6b3418}
-.band.severe{color:#ff3b1f;border-color:#7a2416;background:rgba(255,59,31,.08)}
+.band.severe{color:#ff6045;border-color:#7a2416;background:rgba(255,59,31,.08)}
 .bar{height:4px;background:var(--line);margin:12px 0 10px;border-radius:2px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--hot);width:0}
 .counts{font:11.5px/1.6 var(--mono);color:var(--muted);letter-spacing:.02em}
@@ -57,7 +57,7 @@ button.primary:hover{background:var(--hot2);color:#140a05}
 .finding .head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .finding .id{font:700 11px/1 var(--mono);letter-spacing:.1em;color:var(--muted)}
 .finding .sev{font:700 10px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;padding:4px 6px;border-radius:2px}
-.finding .sev.high,.finding.high .sev{color:#ff3b1f;background:rgba(255,59,31,.12)}
+.finding .sev.high,.finding.high .sev{color:#ff6045;background:rgba(255,59,31,.12)}
 .finding .sev.medium,.finding.medium .sev{color:var(--warn);background:rgba(217,162,39,.12)}
 .finding .sev.low,.finding.low .sev{color:var(--soft);background:rgba(255,255,255,.06)}
 .finding .title{font:600 13.5px/1.35 var(--sans)}

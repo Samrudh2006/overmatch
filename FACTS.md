@@ -68,6 +68,17 @@ the benign scan used.
 
 ## 6. Benign scan: 27 rules fired on ordinary files
 
+**Provisional: this count is short, and the reason is in the scan, not the corpus.**
+The scan compiles rule files in chunks of 150 and skips a chunk that fails to
+compile as a set. Chunk 0 fails, because its files `include` siblings by relative
+path and `yara.compile(sources=...)` resolves those against the working directory,
+so the first 150 rule files have never been scanned. `measure.py` now refuses to
+write a result when a chunk is skipped, which means the next honest number waits on
+the include fix - a per-directory compile that resolves the includes the way the
+corpus author wrote them. Until that lands, read the count below as a floor from
+1,101 of the 1,251 compiling rule files, not as the whole corpus.
+
+
 The benign set is 799 files, all hashed in `results/measurement.json`:
 
 | Kind | Count | Where from |

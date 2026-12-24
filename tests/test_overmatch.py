@@ -52,3 +52,39 @@ rule Everything : t
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
+
+class ScanIntegrityTests(unittest.TestCase):
+    """A scan that compiled nothing must not look like a clean measurement.
+
+    One run reported 0 of 18,537 rules matching because a larger chunk of rule
+    files failed to compile as a set and the scan skipped it. These tests pin
+    the guard that refuses to publish that shape of result.
+    """
+
+    def setUp(self):
+        import importlib.util
+        import os
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location("measure_mod", os.path.join(root, "measure.py"))
+        self.measure = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.measure)
+
+    def test_zero_compiled_is_refused(self):
+        problems = self.measure.scan_integrity(0, [], None)
+        self.assertTrue(problems)
+        self.assertIn("compiled 0 rule files", problems[0])
+
+    def test_a_failed_chunk_is_refused(self):
+        problems = self.measure.scan_integrity(1251, ["chunk 500: invalid syntax"], None)
+        self.assertTrue(problems)
+        self.assertIn("failed to compile", problems[0])
+
+    def test_a_drop_against_the_previous_run_is_refused(self):
+        problems = self.measure.scan_integrity(900, [], 1251)
+        self.assertTrue(problems)
+        self.assertIn("fewer than the previous run", problems[0])
+
+    def test_a_clean_run_passes(self):
+        self.assertEqual(self.measure.scan_integrity(1251, [], 1251), [])
+        self.assertEqual(self.measure.scan_integrity(1251, [], None), [])

@@ -114,6 +114,28 @@ def compile_one(path):
         return None, str(exc).splitlines()[0][:200]
 
 
+
+def scan_integrity(compiled_ok: int, chunks_failed: list, previous_ok: int | None) -> list:
+    """Reasons the benign scan cannot be trusted as a measurement.
+
+    A chunk of rule files that fails to compile as a set is skipped by the scan,
+    and a skipped chunk produces a smaller, cleaner-looking count - one run
+    reported 0 of 18,537 rules matching because a whole chunk was dropped, and it
+    looked like a result. The scan refuses to publish when it compiled nothing,
+    when any chunk failed, or when it compiled fewer files than the previous run.
+    """
+    problems = []
+    if compiled_ok == 0:
+        problems.append("compiled 0 rule files: the scan would report an empty result")
+    if chunks_failed:
+        problems.append("%d rule chunk(s) failed to compile as a set and were skipped: %s"
+                        % (len(chunks_failed), "; ".join(chunks_failed[:3])))
+    if previous_ok is not None and compiled_ok < previous_ok:
+        problems.append("compiled %d rule files, fewer than the previous run's %d"
+                        % (compiled_ok, previous_ok))
+    return problems
+
+
 def main():
     started = time.time()
     files = collect_rule_files()
@@ -167,6 +189,7 @@ def main():
     # 4. scan: chunks of valid rule files, one namespace per file
     matches = {}  # rule name -> list of benign paths
     scan_errors = 0
+    chunks_failed: list[str] = []
     valid_paths = list(compiled)
     for start in range(0, len(valid_paths), CHUNK):
         chunk = valid_paths[start:start + CHUNK]
@@ -177,6 +200,7 @@ def main():
         try:
             rules = yara.compile(sources=sources)
         except Exception as exc:
+            chunks_failed.append("chunk %d: %s" % (start, str(exc).splitlines()[0][:120]))
             print(f"chunk {start} failed to compile as a set: {exc}", file=sys.stderr)
             continue
         for path, kind in benign:
@@ -244,6 +268,20 @@ def main():
 
     flagged_found = present(flagged_lits)
     control_found = present(control_sample)
+
+    previous_ok = None
+    previous_path = os.path.join(ROOT, "results", "measurement.json")
+    if os.path.exists(previous_path):
+        try:
+            with open(previous_path) as fh:
+                previous_ok = json.load(fh).get("totals", {}).get("files_compiled")
+        except (OSError, ValueError):
+            previous_ok = None
+    problems = scan_integrity(len(compiled), chunks_failed, previous_ok)
+    if problems:
+        for problem in problems:
+            print("scan integrity: " + problem, file=sys.stderr)
+        raise SystemExit("measure.py: refusing to write a result it cannot trust")
 
     # 5. aggregate by band
     def band_rows(band):

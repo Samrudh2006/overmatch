@@ -113,3 +113,18 @@ node tests/parity.mjs             # browser build matches the CLI
 MIT, see [LICENSE](LICENSE).
 
 Built by [Samrudh Dwivedula](https://github.com/Samrudh2006).
+
+
+## Before you commit
+
+Every commit in this repository must be authored and committed by
+Venkata Satya Samrudh Dwivedula <samrudhdwivedula12@gmail.com>, with no agent, bot or
+tool name in either field. A fresh clone resolves whatever identity the environment
+gives it, so set it once per clone:
+
+    git config user.name "Venkata Satya Samrudh Dwivedula"
+    git config user.email "samrudhdwivedula12@gmail.com"
+
+`scripts/check_commit_identity.py` reads the last fifty commits, the identity the next
+commit would use, and the pre-commit hook, and fails on anything that is not his. CI
+runs it on every push.

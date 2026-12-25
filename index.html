@@ -143,6 +143,16 @@ python3 overmatch.py rules/ --benign /path/to/clean/files</pre>
           The benign set is underpowered, and the growth is the evidence: going from 499 to 799 ordinary files added one matching rule, 26 to 27. That is not enough to fit a threshold on or hold a split out, so no rule-level score is calibrated from it. What it does prove is existence: these 27 rules fire on files that are not malware, and the other 18,510 are not called safe by this measurement.
           That is why the tool ships the scan: point it at a directory you trust and it will tell you which of your rules fire.
         </p>
+        <p>
+          YARA's own compiler warnings are the nearest thing to this check, and <code>yara -w</code> was not run
+          here: there is no yara binary in the environment these numbers were measured in, no root to install one,
+          and <code>yara-python</code> 4.5.4 compiles a deliberately slow rule without surfacing the warning the CLI
+          prints. So this page does not claim a comparison with <code>-w</code>, and the honest comparison it can
+          make is the one below. The nine highest-scoring rules carry between 1 and 62 strings and between 10 and
+          542 bytes of literal text, 99 strings and 1,302 literal bytes in total, against a corpus mean score of
+          21.5 across 18,537 rules, 10,142 of them flagged. A band says how much a rule matches; a compiler warning
+          says how expensive it is to run. They are different measurements and this page only makes the first.
+        </p>
       </div>
     </div>
   </section>

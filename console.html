@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>overmatch - re-lint the worst rules in this tab</title>
+<meta name="description" content="Re-lint a committed slice of real YARA rules in the browser and check each rule's score and findings against the committed measurement.">
+<meta name="theme-color" content="#f7f4ec">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root{--paper:#f7f4ec;--card:#fffdf8;--ink:#14140e;--soft:#33322a;--muted:#67665c;--line:#ddd6c8;--line2:#b9ae98;--accent:#8a2f1d;--ochre:#8a5a2b;
+--sans:'Archivo',system-ui,sans-serif;--serif:'Fraunces',Georgia,serif;--mono:'JetBrains Mono',ui-monospace,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15.5px/1.62 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:1080px;margin:0 auto;padding:0 28px}
+.topbar{position:sticky;top:0;z-index:20;background:var(--paper);border-top:2px solid var(--accent);border-bottom:1px solid var(--line)}
+.topbar .wrap{display:flex;align-items:center;justify-content:space-between;height:58px}
+.brand b{font:600 18px/1 var(--sans)}
+main{padding:44px 0 64px}
+.kicker{font:500 10.5px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--ochre);margin:0}
+h1{font:600 38px/1.08 var(--serif);letter-spacing:-.02em;margin:10px 0 14px}
+.lede{color:var(--soft);max-width:76ch;margin:0 0 24px}
+.panel{background:var(--card);border:1px solid var(--line);padding:20px 22px}
+.controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+button{font:600 14px/1 var(--sans);padding:11px 18px;border:1px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer}
+button:disabled{opacity:.45}
+#status{font:12.5px/1.4 var(--mono);padding:6px 12px;border:1px solid var(--line2);border-radius:999px;color:var(--soft)}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-bottom:0;margin-top:6px}
+.fig{padding:14px 16px;border-right:1px solid var(--line)}.fig:last-child{border-right:0}
+.fig b{display:block;font:600 22px/1.2 var(--mono)}
+.fig span{font:11px/1.4 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font:13px/1.5 var(--sans);margin-top:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:500 10.5px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+td.n{font-family:var(--mono);white-space:nowrap}
+.ok{color:#1d6b3a;font-weight:600}.bad{color:var(--accent);font-weight:600}
+.note{color:var(--muted);font-size:13px;max-width:80ch;margin-top:16px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="wrap"><a class="brand" href="./index.html"><b>overmatch</b></a><a href="./index.html">back to the page</a></div></div>
+<main><div class="wrap">
+  <p class="kicker">re-lint · the linter, not a screenshot</p>
+  <h1>Re-lint the worst rules and check the published scores</h1>
+  <p class="lede">The measurement in <code class="mono">results/measurement.json</code> names the rules that overmatch scored highest in
+  the Yara-Rules corpus. This page carries the text of those nine rules, runs the same linter the landing page runs over each one,
+  and checks every score and every finding against the committed file. Nothing is uploaded and no rule is compiled or executed.</p>
+  <div class="panel">
+    <div class="controls">
+      <button id="run" disabled>Re-lint the slice</button>
+      <span id="status">loading the linter...</span>
+    </div>
+    <div class="figs hidden" id="figs">
+      <div class="fig"><b id="f-rules">-</b><span>rules in the slice</span></div>
+      <div class="fig"><b id="f-match">-</b><span>scores matching</span></div>
+      <div class="fig"><b id="f-findings">-</b><span>finding sets matching</span></div>
+      <div class="fig"><b id="f-band">-</b><span>bands matching</span></div>
+    </div>
+    <table id="table" class="hidden">
+      <thead><tr><th>rule</th><th>file</th><th>score here</th><th>published</th><th>band</th><th>findings</th><th></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+  <p class="note" id="scope">This is a slice: nine of the 18,537 rules across 566 files in the Yara-Rules corpus the measurement names,
+  pinned at commit <code class="mono">0f93570</code>. The nine are the top offenders the committed results list, not a random sample.
+  The full corpus lives at <a href="https://github.com/Yara-Rules/rules">github.com/Yara-Rules/rules</a> and the whole measurement is in
+  <code class="mono">results/measurement.json</code>. A slice is enough to check that the linter still produces the published scores;
+  it is not enough to re-derive the corpus-wide rate, and this page does not claim to.</p>
+</div></main>
+<script type="module">
+import { lintRule } from "./lint.mjs";
+const $ = (id) => document.getElementById(id);
+const status = $("status"), runBtn = $("run");
+let slice = null;
+try {
+  const res = await fetch("./slice/rules.json", {cache: "no-store"});
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  slice = await res.json();
+  status.textContent = "linter ready - " + slice.slice.length + " rules loaded";
+  runBtn.disabled = false;
+} catch (e) {
+  status.textContent = "could not load the slice - " + e.message;
+}
+runBtn.addEventListener("click", () => {
+  const rows = $("rows"); rows.innerHTML = "";
+  let scoreMatch = 0, findingsMatch = 0, bandMatch = 0;
+  for (const r of slice.slice) {
+    const linted = lintRule(r.rule, r.tags, r.body);
+    const ids = linted.findings.map(f => f.id).sort().join(",");
+    const pubIds = (r.published.findings || []).slice().sort().join(",");
+    const okScore = linted.score === r.published.score;
+    const okIds = ids === pubIds;
+    const okBand = linted.band === r.published.band;
+    if (okScore) scoreMatch++;
+    if (okIds) findingsMatch++;
+    if (okBand) bandMatch++;
+    const tr = document.createElement("tr");
+    const cell = (text, cls) => { const td = document.createElement("td"); if (cls) td.className = cls; td.textContent = text; tr.appendChild(td); };
+    cell(r.rule, "n"); cell(r.path, "n");
+    cell(String(linted.score), "n"); cell(String(r.published.score), "n");
+    cell(linted.band + (okBand ? "" : " (was " + r.published.band + ")"), okBand ? "" : "bad");
+    cell(ids || "none");
+    const verdict = document.createElement("td");
+    verdict.className = okScore && okIds ? "ok" : "bad";
+    verdict.textContent = okScore && okIds ? "match" : "differs";
+    tr.appendChild(verdict);
+    rows.appendChild(tr);
+  }
+  const n = slice.slice.length;
+  $("f-rules").textContent = String(n);
+  $("f-match").textContent = scoreMatch + " / " + n;
+  $("f-findings").textContent = findingsMatch + " / " + n;
+  $("f-band").textContent = bandMatch + " / " + n;
+  $("figs").classList.remove("hidden");
+  $("table").classList.remove("hidden");
+  status.textContent = (scoreMatch === n && findingsMatch === n)
+    ? "re-lint finished - every score and finding set matches the committed measurement"
+    : "re-lint finished - " + (n - scoreMatch) + " score(s) and " + (n - findingsMatch) + " finding set(s) differ";
+});
+</script>
+</body>
+</html>

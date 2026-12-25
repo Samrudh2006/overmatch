@@ -1,0 +1,167 @@
+{
+ "pinned_commit": "0f93570194a80d2f2032869055808b0ddcdfb360",
+ "corpus": "Yara-Rules/rules",
+ "rule_files_in_corpus": 566,
+ "rules_in_corpus": 18537,
+ "slice": [
+  {
+   "rule": "ldpreload",
+   "tags": "",
+   "path": "capabilities/capabilities.yar",
+   "body": "meta:\n                author=\"xorseed\"\n                reference= \"https://stuff.rop.io/\"\n\tstrings:\n\t\t$a = \"dlopen\" nocase ascii wide\n\t\t$b = \"dlsym\" nocase ascii wide\n\t\t$c = \"fopen\" nocase ascii wide\n\t\t$d = \"fopen64\" nocase ascii wide\n\t\t$e = \"__fxstat\" nocase ascii wide\n\t\t$f = \"__fxstat64\" nocase ascii wide\n\t\t$g = \"accept\" nocase ascii wide\n\t\t$h = \"__lxstat\" nocase ascii wide\n\t\t$i = \"__lxstat64\" nocase ascii wide\n\t\t$j = \"open\" nocase ascii wide\n\t\t$k = \"rmdir\" nocase ascii wide\n\t\t$l = \"__xstat\" nocase ascii wide\n\t\t$m = \"__xstat64\" nocase ascii wide\n\t\t$n = \"unlink\" nocase ascii wide\n\t\t$o = \"unlikat\" nocase ascii wide\n\t\t$p = \"fdopendir\" nocase ascii wide\n\t\t$q = \"opendir\" nocase ascii wide\n\t\t$r = \"readdir\" nocase ascii wide\n\t\t$s = \"readdir64\" nocase ascii wide\n\tcondition:\n\t\t($a or $b) and 5 of them",
+   "published": {
+    "score": 57,
+    "band": "high",
+    "findings": [
+     "OM106",
+     "OM106",
+     "OM106",
+     "OM106",
+     "OM103",
+     "OM109",
+     "OM110"
+    ],
+    "benign_matches": 24
+   }
+  },
+  {
+   "rule": "Misc_Suspicious_Strings",
+   "tags": "",
+   "path": "utils/suspicious_strings.yar",
+   "body": "meta:\n        description = \"Miscellaneous malware strings\"\n        author = \"Ivan Kwiatkowski (@JusticeRage)\"\n    strings:\n        $a0 = \"backdoor\" nocase ascii wide\n        $a1 = \"virus\" nocase ascii wide fullword\n        $a2 = \"hack\" nocase ascii wide fullword\n        $a3 = \"exploit\" nocase ascii wide\n        $a4 = \"cmd.exe\" nocase ascii wide\n        $a5 = \"CWSandbox\" nocase wide ascii // Found in some Zeus/Citadel samples\n        $a6 = \"System32\\\\drivers\\\\etc\\\\hosts\" nocase wide ascii\n    condition:\n        any of them",
+   "published": {
+    "score": 54,
+    "band": "high",
+    "findings": [
+     "OM106",
+     "OM106",
+     "OM105",
+     "OM103",
+     "OM110"
+    ],
+    "benign_matches": 20
+   }
+  },
+  {
+   "rule": "DebuggerException__SetConsoleCtrl",
+   "tags": "AntiDebug DebuggerException",
+   "path": "antidebug_antivm/antidebug_antivm.yar",
+   "body": "meta:\n\t\tweight = 1\n\t\tAuthor = \"naxonez\"\n\t\treference = \"https://github.com/naxonez/yaraRules/blob/master/AntiDebugging.yara\"\n\tstrings:\n\t\t$ =\"SetConsoleCtrlHandler\"\n\tcondition:\n\t\tany of them",
+   "published": {
+    "score": 55,
+    "band": "high",
+    "findings": [
+     "OM102",
+     "OM103",
+     "OM108",
+     "OM109"
+    ],
+    "benign_matches": 18
+   }
+  },
+  {
+   "rule": "without_images",
+   "tags": "mail",
+   "path": "email/image.yar",
+   "body": "meta:\n\t\tauthor = \"Antonio Sanchez <asanchez@hispasec.com>\"\n\t\treference = \"http://laboratorio.blogs.hispasec.com/\"\n\t\tdescription = \"Rule to detect the no presence of any image\"\n\tstrings:\n                $eml_01 = \"From:\"\n                $eml_02 = \"To:\"\n                $eml_03 = \"Subject:\"\n\n\t\t$a = \".jpg\" nocase\n\t\t$b = \".png\" nocase\n\t\t$c = \".bmp\" nocase\n\tcondition:\n                all of ( $eml_* ) and\n\t\tnot $a and not $b and not $c",
+   "published": {
+    "score": 67,
+    "band": "high",
+    "findings": [
+     "OM101",
+     "OM106",
+     "OM106",
+     "OM106",
+     "OM103"
+    ],
+    "benign_matches": 9
+   }
+  },
+  {
+   "rule": "DebuggerException__ConsoleCtrl",
+   "tags": "AntiDebug DebuggerException",
+   "path": "antidebug_antivm/antidebug_antivm.yar",
+   "body": "meta:\n\t\tweight = 1\n\t\tAuthor = \"naxonez\"\n\t\treference = \"https://github.com/naxonez/yaraRules/blob/master/AntiDebugging.yara\"\n\tstrings:\n\t\t$ =\"GenerateConsoleCtrlEvent\"\n\tcondition:\n\t\tany of them",
+   "published": {
+    "score": 55,
+    "band": "high",
+    "findings": [
+     "OM102",
+     "OM103",
+     "OM108",
+     "OM109"
+    ],
+    "benign_matches": 6
+   }
+  },
+  {
+   "rule": "ThreadControl__Context",
+   "tags": "AntiDebug ThreadControl",
+   "path": "antidebug_antivm/antidebug_antivm.yar",
+   "body": "meta:\n\t\tweight = 1\n\t\tAuthor = \"naxonez\"\n\t\treference = \"https://github.com/naxonez/yaraRules/blob/master/AntiDebugging.yara\"\n\tstrings:\n\t\t$ =\"SetThreadContext\"\n\tcondition:\n\t\tany of them",
+   "published": {
+    "score": 55,
+    "band": "high",
+    "findings": [
+     "OM102",
+     "OM103",
+     "OM108",
+     "OM109"
+    ],
+    "benign_matches": 6
+   }
+  },
+  {
+   "rule": "vmdetect",
+   "tags": "",
+   "path": "antidebug_antivm/antidebug_antivm.yar",
+   "body": "meta:\n        author = \"nex\"\n        description = \"Possibly employs anti-virtualization techniques\"\n\n    strings:\n        // Binary tricks\n        $vmware = {56 4D 58 68}\n        $virtualpc = {0F 3F 07 0B}\n        $ssexy = {66 0F 70 ?? ?? 66 0F DB ?? ?? ?? ?? ?? 66 0F DB ?? ?? ?? ?? ?? 66 0F EF}\n        $vmcheckdll = {45 C7 00 01}\n        $redpill = {0F 01 0D 00 00 00 00 C3}\n\n        // Random strings\n        $vmware1 = \"VMXh\"\n        $vmware2 = \"Ven_VMware_\" nocase\n        $vmware3 = \"Prod_VMware_Virtual_\" nocase\n        $vmware4 = \"hgfs.sys\" nocase\n        $vmware5 = \"mhgfs.sys\" nocase\n        $vmware6 = \"prleth.sys\" nocase\n        $vmware7 = \"prlfs.sys\" nocase\n        $vmware8 = \"prlmouse.sys\" nocase\n        $vmware9 = \"prlvideo.sys\" nocase\n        $vmware10 = \"prl_pv32.sys\" nocase\n        $vmware11 = \"vpc-s3.sys\" nocase\n        $vmware12 = \"vmsrvc.sys\" nocase\n        $vmware13 = \"vmx86.sys\" nocase\n        $vmware14 = \"vmnet.sys\" nocase\n        $vmware15 = \"vmicheartbeat\" nocase\n        $vmware16 = \"vmicvss\" nocase\n        $vmware17 = \"vmicshutdown\" nocase\n        $vmware18 = \"vmicexchange\" nocase\n        $vmware19 = \"vmdebug\" nocase\n        $vmware20 = \"vmmouse\" nocase\n        $vmware21 = \"vmtools\" nocase\n        $vmware22 = \"VMMEMCTL\" nocase\n        $vmware23 = \"vmx86\" nocase\n        $vmware24 = \"vmware\" nocase\n        $virtualpc1 = \"vpcbus\" nocase\n        $virtualpc2 = \"vpc-s3\" nocase\n        $virtualpc3 = \"vpcuhub\" nocase\n        $virtualpc4 = \"msvmmouf\" nocase\n        $xen1 = \"xenevtchn\" nocase\n        $xen2 = \"xennet\" nocase\n        $xen3 = \"xennet6\" nocase\n        $xen4 = \"xensvc\" nocase\n        $xen5 = \"xenvdb\" nocase\n        $xen6 = \"XenVMM\" nocase\n        $virtualbox1 = \"VBoxHook.dll\" nocase\n        $virtualbox2 = \"VBoxService\" nocase\n        $virtualbox3 = \"VBoxTray\" nocase\n        $virtualbox4 = \"VBoxMouse\" nocase\n        $virtualbox5 = \"VBoxGuest\" nocase\n        $virtualbox6 = \"VBoxSF\" nocase\n        $virtualbox7 = \"VBoxGuestAdditions\" nocase\n        $virtualbox8 = \"VBOX HARDDISK\"  nocase\n\n        // MAC addresses\n        $vmware_mac_1a = \"00-05-69\"\n        $vmware_mac_1b = \"00:05:69\"\n        $vmware_mac_1c = \"000569\"\n        $vmware_mac_2a = \"00-50-56\"\n        $vmware_mac_2b = \"00:50:56\"\n        $vmware_mac_2c = \"005056\"\n        $vmware_mac_3a = \"00-0C-29\" nocase\n        $vmware_mac_3b = \"00:0C:29\" nocase\n        $vmware_mac_3c = \"000C29\" nocase\n        $vmware_mac_4a = \"00-1C-14\" nocase\n        $vmware_mac_4b = \"00:1C:14\" nocase\n        $vmware_mac_4c = \"001C14\" nocase\n        $virtualbox_mac_1a = \"08-00-27\"\n        $virtualbox_mac_1b = \"08:00:27\"\n        $virtualbox_mac_1c = \"080027\"\n\n    condition:\n        any of them",
+   "published": {
+    "score": 49,
+    "band": "high",
+    "findings": [
+     "OM104",
+     "OM106",
+     "OM103",
+     "OM110"
+    ],
+    "benign_matches": 6
+   }
+  },
+  {
+   "rule": "powershell",
+   "tags": "",
+   "path": "maldocs/Maldoc_PowerPointMouse.yar",
+   "body": "strings:\n$a = \"powershell\" nocase\ncondition:\n$a",
+   "published": {
+    "score": 52,
+    "band": "high",
+    "findings": [
+     "OM105",
+     "OM103",
+     "OM108",
+     "OM109",
+     "OM110"
+    ],
+    "benign_matches": 3
+   }
+  },
+  {
+   "rule": "Qemu_Detection",
+   "tags": "AntiVM",
+   "path": "utils/suspicious_strings.yar",
+   "body": "meta:\n        description = \"Looks for Qemu presence\"\n    strings:\n        $a0 = \"qemu\" nocase wide ascii\n    condition:\n        any of them",
+   "published": {
+    "score": 62,
+    "band": "high",
+    "findings": [
+     "OM106",
+     "OM102",
+     "OM103",
+     "OM108"
+    ],
+    "benign_matches": 1
+   }
+  }
+ ]
+}

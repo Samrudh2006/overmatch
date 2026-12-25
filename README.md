@@ -80,6 +80,13 @@ From `results/measurement.json`, produced by `measure.py` (method and reproducti
 - Every rule that compiles was run against **700 ordinary files** - system binaries, Python sources, Windows PE files from public wheels, and 300 files sampled from six pinned public source releases with per-file provenance. **87** fired on files that are not malware. That is the whole positive class, which is why it is reported as a count and not as a rate.
 - The generic-literal check holds on this set: **24 of 38** literals it flags (63.2%)
   appear verbatim in those ordinary files, against **14 of 150** control literals (9.3%).
+- **`yara -w` was not run, and the page says so.** YARA's own compiler warnings are the nearest
+  thing to this check, and there is no yara binary in the environment these numbers were measured
+  in, no root to install one, and `yara-python` 4.5.4 compiles a deliberately slow rule without
+  surfacing the warning the CLI prints. The comparison the committed files do support: the nine
+  highest-scoring rules carry between 1 and 62 strings and between 10 and 542 bytes of literal text,
+  **99 strings and 1,302 literal bytes** in total, against a corpus mean score of **21.5**. A band
+  says how much a rule matches; a warning says how expensive it is to run.
 
 ## How the score works
 

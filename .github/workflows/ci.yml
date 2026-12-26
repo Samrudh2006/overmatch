@@ -16,8 +16,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
+      - name: install the package
+        run: python -m pip install --disable-pip-version-check .
       - name: fixture tests
         run: python3 tests/test_overmatch.py
+      - name: the console script works from the installed package
+        run: python3 tests/test_cli.py
       - name: browser build matches the cli
         run: node tests/parity.mjs
       - name: lint the fixtures as a gate

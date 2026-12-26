@@ -6,7 +6,7 @@ A linter for YARA rules that fire too easily.
 
 **Use it now in the browser: https://samrudh2006.github.io/overmatch/** — paste a rule, get the score, the findings and a fix for each one. The page runs the same checks and weights as `overmatch.py`; `node tests/parity.mjs` reports 5 fixtures, 6 rules, 0 mismatches.
 
-CLI: `python3 overmatch.py rules/`
+Install: `pip install git+https://github.com/Samrudh2006/overmatch.git` - then `overmatch rules/`
 
 Most YARA rules are written against one sample. Nothing tests them against ordinary
 software, so a rule with a two-byte string and `any of them` ships, and the alert queue
@@ -37,19 +37,21 @@ Every finding carries the reason it matters and the fix, not just the ID.
 ## Quick start
 
 ```bash
+pip install git+https://github.com/Samrudh2006/overmatch.git
+
 # one rule, or a directory of .yar/.yara files
-python3 overmatch.py suspicious.yar
-python3 overmatch.py rules/
+overmatch suspicious.yar
+overmatch rules/
 
 # machine-readable, and a CI gate that fails the build
-python3 overmatch.py rules/ --json > lint.json
-python3 overmatch.py rules/ --fail-on high
+overmatch rules/ --json > lint.json
+overmatch rules/ --fail-on high
 
 # prove it on files you trust: which of your rules fire on ordinary files?
-python3 overmatch.py rules/ --benign /path/to/clean/files
+overmatch rules/ --benign /path/to/clean/files
 ```
 
-The linter is standard-library Python 3.8+. It runs on Windows, Linux and Termux.
+The linter is standard-library Python 3.10+. It runs on Windows, Linux and Termux.
 `--benign` needs `yara-python`, and nothing else does.
 
 Browser build: open the [live page](https://samrudh2006.github.io/overmatch/) and paste
@@ -112,6 +114,7 @@ that scores low can still be wrong for reasons no linter sees.
 
 ```bash
 python3 tests/test_overmatch.py   # fixture expectations
+pip install . && python3 tests/test_cli.py   # the console script itself
 node tests/parity.mjs             # browser build matches the CLI
 ```
 

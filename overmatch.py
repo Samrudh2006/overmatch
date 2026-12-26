@@ -26,6 +26,7 @@ import re
 import sys
 
 VERSION = "1.0.0"
+__version__ = VERSION  # single source: packaging reads this
 
 # --------------------------------------------------------------------------
 # Findings. Weight is added to the rule's score, capped at 100.

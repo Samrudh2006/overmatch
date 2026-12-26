@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "overmatch"
+dynamic = ["version"]
+description = "A linter for YARA rules that fire too easily: it reads a rule the way a reviewer does and reports what makes it match files it was not written for."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Venkata Satya Samrudh Dwivedula", email = "samrudhdwivedula12@gmail.com" }]
+keywords = ["yara", "detection-engineering", "false-positives", "sigma", "security", "dfir"]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Environment :: Console",
+  "Intended Audience :: Information Technology",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Topic :: Security",
+]
+dependencies = []
+
+[project.optional-dependencies]
+match = ["yara-python>=4.3"]
+
+[project.urls]
+Homepage = "https://samrudh2006.github.io/overmatch/"
+Repository = "https://github.com/Samrudh2006/overmatch"
+Issues = "https://github.com/Samrudh2006/overmatch/issues"
+
+[project.scripts]
+overmatch = "overmatch:main"
+
+[tool.setuptools]
+py-modules = ["overmatch"]
+
+[tool.setuptools.dynamic]
+version = { attr = "overmatch.__version__" }

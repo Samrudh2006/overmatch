@@ -1,0 +1,3979 @@
+{
+ "compiled": 508,
+ "corpus": "/tmp/yc/yara-rules",
+ "failed": 58,
+ "files": 566,
+ "files_with_warnings": 0,
+ "overmatch_band_tally": {
+  "high": 739,
+  "low": 3432,
+  "moderate": 8599,
+  "severe": 17
+ },
+ "rows": [
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/antidebug_antivm/antidebug_antivm.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/antidebug_antivm_index.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/capabilities/capabilities.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/capabilities_index.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/crypto/crypto_signatures.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/crypto_index.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/cve_rules/CVE-2010-0805.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/cve_rules/CVE-2010-0887.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/cve_rules/CVE-2010-1297.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/cve_rules/CVE-2012-0158.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/cve_rules/CVE-2013-0074.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/cve_rules/CVE-2013-0422.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/cve_rules/CVE-2015-1701.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/cve_rules/CVE-2015-2426.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/cve_rules/CVE-2015-2545.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/cve_rules/CVE-2015-5119.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/cve_rules/CVE-2016-5195.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/cve_rules/CVE-2017-11882.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/cve_rules/CVE-2018-20250.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/cve_rules/CVE-2018-4878.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/cve_rules_index.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": false,
+   "error": "/tmp/yc/yara-rules/deprecated/Android/Android_ASSDdeveloper.yar(22): invalid field name \"certificate\"",
+   "file": "../../yc/yara-rules/deprecated/Android/Android_ASSDdeveloper.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": false,
+   "error": "/tmp/yc/yara-rules/deprecated/Android/Android_AVITOMMS.yar(27): invalid field name \"service\"",
+   "file": "../../yc/yara-rules/deprecated/Android/Android_AVITOMMS.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": false,
+   "error": "/tmp/yc/yara-rules/deprecated/Android/Android_AliPay_smsStealer.yar(29): invalid field name \"certificate\"",
+   "file": "../../yc/yara-rules/deprecated/Android/Android_AliPay_smsStealer.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": false,
+   "error": "/tmp/yc/yara-rules/deprecated/Android/Android_Amtrckr_20160519.yar(617): invalid field name \"url\"",
+   "file": "../../yc/yara-rules/deprecated/Android/Android_Amtrckr_20160519.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": false,
+   "error": "/tmp/yc/yara-rules/deprecated/Android/Android_Backdoor.yar(22): invalid field name \"url\"",
+   "file": "../../yc/yara-rules/deprecated/Android/Android_Backdoor.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": false,
+   "error": "/tmp/yc/yara-rules/deprecated/Android/Android_Backdoor_script.yar(24): invalid field name \"receiver\"",
+   "file": "../../yc/yara-rules/deprecated/Android/Android_Backdoor_script.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": false,
+   "error": "/tmp/yc/yara-rules/deprecated/Android/Android_BadMirror.yar(17): invalid field name \"service\"",
+   "file": "../../yc/yara-rules/deprecated/Android/Android_BadMirror.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": false,
+   "error": "/tmp/yc/yara-rules/deprecated/Android/Android_Banker_Acecard.yar(22): invalid field name \"package_name\"",
+   "file": "../../yc/yara-rules/deprecated/Android/Android_Banker_Acecard.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": false,
+   "error": "/tmp/yc/yara-rules/deprecated/Android/Android_BatteryBot_ClickFraud.yar(22): invalid field name \"activity\"",
+   "file": "../../yc/yara-rules/deprecated/Android/Android_BatteryBot_ClickFraud.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": false,
+   "error": "/tmp/yc/yara-rules/deprecated/Android/Android_Clicker_G.yar(18): invalid field name \"receiver\"",
+   "file": "../../yc/yara-rules/deprecated/Android/Android_Clicker_G.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": false,
+   "error": "/tmp/yc/yara-rules/deprecated/Android/Android_Copy9.yar(12): invalid field name \"service\"",
+   "file": "../../yc/yara-rules/deprecated/Android/Android_Copy9.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": false,
+   "error": "/tmp/yc/yara-rules/deprecated/Android/Android_DeathRing.yar(12): invalid field name \"service\"",
+   "file": "../../yc/yara-rules/deprecated/Android/Android_DeathRing.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": false,
+   "error": "/tmp/yc/yara-rules/deprecated/Android/Android_Dectus_rswm.yar(27): invalid field name \"package_name\"",
+   "file": "../../yc/yara-rules/deprecated/Android/Android_Dectus_rswm.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": false,
+   "error": "/tmp/yc/yara-rules/deprecated/Android/Android_Dendroid_RAT.yar(60): invalid field name \"service\"",
+   "file": "../../yc/yara-rules/deprecated/Android/Android_Dendroid_RAT.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": false,
+   "error": "/tmp/yc/yara-rules/deprecated/Android/Android_Dogspectus.yar(17): invalid field name \"activity\"",
+   "file": "../../yc/yara-rules/deprecated/Android/Android_Dogspectus.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": false,
+   "error": "/tmp/yc/yara-rules/deprecated/Android/Android_FakeApps.yar(101): invalid field name \"app_name\"",
+   "file": "../../yc/yara-rules/deprecated/Android/Android_FakeApps.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": false,
+   "error": "/tmp/yc/yara-rules/deprecated/Android/Android_FakeBank_Fanta.yar(17): invalid field name \"service\"",
+   "file": "../../yc/yara-rules/deprecated/Android/Android_FakeBank_Fanta.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/deprecated/Android/Android_Finspy.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": false,
+   "error": "/tmp/yc/yara-rules/deprecated/Android/Android_Godless.yar(39): invalid field name \"service\"",
+   "file": "../../yc/yara-rules/deprecated/Android/Android_Godless.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/deprecated/Android/Android_HackintTeam_Implant.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": false,
+   "error": "/tmp/yc/yara-rules/deprecated/Android/Android_Libyan_Scorpions.yar(30): invalid field name \"url\"",
+   "file": "../../yc/yara-rules/deprecated/Android/Android_Libyan_Scorpions.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": false,
+   "error": "/tmp/yc/yara-rules/deprecated/Android/Android_MalwareCertificates.yar(20): invalid field name \"certificate\"",
+   "file": "../../yc/yara-rules/deprecated/Android/Android_MalwareCertificates.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": false,
+   "error": "/tmp/yc/yara-rules/deprecated/Android/Android_Malware_Ramsonware.yar(55): invalid field name \"network\"",
+   "file": "../../yc/yara-rules/deprecated/Android/Android_Malware_Ramsonware.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": false,
+   "error": "/tmp/yc/yara-rules/deprecated/Android/Android_Malware_Tinhvan.yar(22): invalid field name \"certificate\"",
+   "file": "../../yc/yara-rules/deprecated/Android/Android_Malware_Tinhvan.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": false,
+   "error": "/tmp/yc/yara-rules/deprecated/Android/Android_Malware_Towelroot.yar(22): invalid field name \"certificate\"",
+   "file": "../../yc/yara-rules/deprecated/Android/Android_Malware_Towelroot.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/deprecated/Android/Android_Marcher_2.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": false,
+   "error": "/tmp/yc/yara-rules/deprecated/Android/Android_MazarBot_z.yar(31): invalid field name \"certificate\"",
+   "file": "../../yc/yara-rules/deprecated/Android/Android_MazarBot_z.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/deprecated/Android/Android_Metasploit.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": false,
+   "error": "/tmp/yc/yara-rules/deprecated/Android/Android_Metasploit_Payload.yar(17): invalid field name \"package_name\"",
+   "file": "../../yc/yara-rules/deprecated/Android/Android_Metasploit_Payload.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": false,
+   "error": "/tmp/yc/yara-rules/deprecated/Android/Android_OmniRat.yar(19): invalid field name \"activity\"",
+   "file": "../../yc/yara-rules/deprecated/Android/Android_OmniRat.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": false,
+   "error": "/tmp/yc/yara-rules/deprecated/Android/Android_Overlayer.yar(24): invalid field name \"certificate\"",
+   "file": "../../yc/yara-rules/deprecated/Android/Android_Overlayer.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": false,
+   "error": "/tmp/yc/yara-rules/deprecated/Android/Android_Pink_Locker.yar(28): invalid field name \"url\"",
+   "file": "../../yc/yara-rules/deprecated/Android/Android_Pink_Locker.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": false,
+   "error": "/tmp/yc/yara-rules/deprecated/Android/Android_Polish_Bankbot.yar(34): invalid field name \"permission\"",
+   "file": "../../yc/yara-rules/deprecated/Android/Android_Polish_Bankbot.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": false,
+   "error": "/tmp/yc/yara-rules/deprecated/Android/Android_RuMMS.yar(34): invalid field name \"service\"",
+   "file": "../../yc/yara-rules/deprecated/Android/Android_RuMMS.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/deprecated/Android/Android_SMSFraud.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": false,
+   "error": "/tmp/yc/yara-rules/deprecated/Android/Android_SandroRat.yar(13): invalid field name \"activity\"",
+   "file": "../../yc/yara-rules/deprecated/Android/Android_SandroRat.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/deprecated/Android/Android_SlemBunk.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": false,
+   "error": "/tmp/yc/yara-rules/deprecated/Android/Android_SpyAgent.yar(30): invalid field name \"url\"",
+   "file": "../../yc/yara-rules/deprecated/Android/Android_SpyAgent.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": false,
+   "error": "/tmp/yc/yara-rules/deprecated/Android/Android_SpyNote.yar(29): invalid field name \"package_name\"",
+   "file": "../../yc/yara-rules/deprecated/Android/Android_SpyNote.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/deprecated/Android/Android_Spynet.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": false,
+   "error": "/tmp/yc/yara-rules/deprecated/Android/Android_Spywaller.yar(27): invalid field name \"certificate\"",
+   "file": "../../yc/yara-rules/deprecated/Android/Android_Spywaller.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": false,
+   "error": "/tmp/yc/yara-rules/deprecated/Android/Android_Switcher.yar(34): invalid field name \"certificate\"",
+   "file": "../../yc/yara-rules/deprecated/Android/Android_Switcher.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/deprecated/Android/Android_Tachi.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/deprecated/Android/Android_Tempting_Cedar_Spyware.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": false,
+   "error": "/tmp/yc/yara-rules/deprecated/Android/Android_Tordow.yar(21): invalid field name \"package_name\"",
+   "file": "../../yc/yara-rules/deprecated/Android/Android_Tordow.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": false,
+   "error": "/tmp/yc/yara-rules/deprecated/Android/Android_Triada_Banking.yar(26): invalid field name \"permission\"",
+   "file": "../../yc/yara-rules/deprecated/Android/Android_Triada_Banking.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/deprecated/Android/Android_Trojan_Dendroid.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": false,
+   "error": "/tmp/yc/yara-rules/deprecated/Android/Android_Trojan_Droidjack.yar(18): invalid field name \"package_name\"",
+   "file": "../../yc/yara-rules/deprecated/Android/Android_Trojan_Droidjack.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": false,
+   "error": "/tmp/yc/yara-rules/deprecated/Android/Android_VikingOrder.yar(6): unknown module \"cuckoo\"",
+   "file": "../../yc/yara-rules/deprecated/Android/Android_VikingOrder.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": false,
+   "error": "/tmp/yc/yara-rules/deprecated/Android/Android_VirusPolicia.yar(37): invalid field name \"app_name\"",
+   "file": "../../yc/yara-rules/deprecated/Android/Android_VirusPolicia.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/deprecated/Android/Android_adware.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/deprecated/Android/Android_generic_adware.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/deprecated/Android/Android_generic_smsfraud.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": false,
+   "error": "/tmp/yc/yara-rules/deprecated/Android/Android_malware_Advertising.yar(21): invalid field name \"url\"",
+   "file": "../../yc/yara-rules/deprecated/Android/Android_malware_Advertising.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": false,
+   "error": "/tmp/yc/yara-rules/deprecated/Android/Android_malware_ChinesePorn.yar(68): invalid field name \"package_name\"",
+   "file": "../../yc/yara-rules/deprecated/Android/Android_malware_ChinesePorn.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/deprecated/Android/Android_malware_Dropper.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/deprecated/Android/Android_malware_Fake_MosKow.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": false,
+   "error": "/tmp/yc/yara-rules/deprecated/Android/Android_malware_HackingTeam.yar(36): invalid field name \"certificate\"",
+   "file": "../../yc/yara-rules/deprecated/Android/Android_malware_HackingTeam.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": false,
+   "error": "/tmp/yc/yara-rules/deprecated/Android/Android_malware_SMSsender.yar(97): invalid field name \"certificate\"",
+   "file": "../../yc/yara-rules/deprecated/Android/Android_malware_SMSsender.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": false,
+   "error": "/tmp/yc/yara-rules/deprecated/Android/Android_malware_banker.yar(41): invalid field name \"package_name\"",
+   "file": "../../yc/yara-rules/deprecated/Android/Android_malware_banker.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/deprecated/Android/Android_malware_xbot007.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/deprecated/Android/Android_mapin.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": false,
+   "error": "/tmp/yc/yara-rules/deprecated/Android/Android_pornClicker.yar(25): invalid field name \"url\"",
+   "file": "../../yc/yara-rules/deprecated/Android/Android_pornClicker.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": false,
+   "error": "/tmp/yc/yara-rules/deprecated/Android/Android_sk_bankTr.yar(29): invalid field name \"package_name\"",
+   "file": "../../yc/yara-rules/deprecated/Android/Android_sk_bankTr.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/deprecated/Malware/MALW_Retefe.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/deprecated/bank_rule.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/email/EMAIL_Cryptowall.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/email/Email_PHP_Mailer.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/email/Email_fake_it_maintenance_bulletin.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/email/Email_generic_phishing.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/email/Email_quota_limit_warning.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/email/attachment.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/email/email_Ukraine_BE_powerattack.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/email/extortion_email.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/email/image.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/email/scam.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/email/urls.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/email_index.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/exploit_kits/EK_Angler.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/exploit_kits/EK_Blackhole.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/exploit_kits/EK_BleedingLife.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/exploit_kits/EK_Crimepack.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/exploit_kits/EK_Eleonore.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/exploit_kits/EK_Fragus.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/exploit_kits/EK_Phoenix.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/exploit_kits/EK_Sakura.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/exploit_kits/EK_ZeroAcces.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/exploit_kits/EK_Zerox88.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/exploit_kits/EK_Zeus.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/exploit_kits_index.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": false,
+   "error": "/tmp/yc/yara-rules/./malware/MALW_AZORULT.yar(23): invalid field name \"sync\"",
+   "file": "../../yc/yara-rules/index.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": false,
+   "error": "/tmp/yc/yara-rules/./malware/MALW_AZORULT.yar(23): invalid field name \"sync\"",
+   "file": "../../yc/yara-rules/index_w_mobile.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/maldocs/Maldoc_APT10_MenuPass.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/maldocs/Maldoc_APT19_CVE-2017-0199.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/maldocs/Maldoc_APT_OLE_JSRat.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/maldocs/Maldoc_CVE-2017-0199.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/maldocs/Maldoc_CVE_2017_11882.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/maldocs/Maldoc_CVE_2017_8759.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/maldocs/Maldoc_Contains_VBE_File.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/maldocs/Maldoc_DDE.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/maldocs/Maldoc_Dridex.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/maldocs/Maldoc_Hidden_PE_file.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/maldocs/Maldoc_MIME_ActiveMime_b64.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/maldocs/Maldoc_PDF.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/maldocs/Maldoc_PowerPointMouse.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/maldocs/Maldoc_Suspicious_OLE_target.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/maldocs/Maldoc_UserForm.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/maldocs/Maldoc_VBA_macro_code.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/maldocs/Maldoc_Word_2007_XML_Flat_OPC.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/maldocs/Maldoc_hancitor_dropper.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/maldocs/Maldoc_malrtf_ole2link.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/maldocs/maldoc_somerules.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/maldocs_index.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/000_common_rules.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_APT1.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_APT10.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_APT15.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_APT17.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_APT29_Grizzly_Steppe.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_APT3102.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_APT9002.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_Backspace.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_Bestia.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_Blackenergy.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_Bluetermite_Emdivi.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_C16.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_Carbanak.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_Careto.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_Casper.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_CheshireCat.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_Cloudduke.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_Cobalt.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_Codoso.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_CrashOverride.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_DPRK_ROKRAT.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_DeepPanda_Anthem.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_DeputyDog.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_Derusbi.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_Dubnium.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_Duqu2.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_EQUATIONGRP.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_Emissary.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_EnergeticBear_backdoored_ssh.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_Equation.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_FVEY_ShadowBrokers_Jan17_Screen_Strings.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_FiveEyes.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_Grasshopper.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_Greenbug.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_Grizzlybear_uscert.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_HackingTeam.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_Hellsing.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_HiddenCobra.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_Hikit.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_Industroyer.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_Irontiger.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_Kaba.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_Ke3Chang_TidePool.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_KeyBoy.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_LotusBlossom.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_Minidionis.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_Mirage.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_Molerats.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_Mongall.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_MoonlightMaze.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_NGO.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_OPCleaver.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_Oilrig.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_OpClandestineWolf.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_OpDustStorm.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_OpPotao.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_PCclient.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_Passcv.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_Pipcreat.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_Platinum.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_Poseidon_Group.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_Prikormka.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_PutterPanda.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_RedLeaves.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_Regin.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_RemSec.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_Sauron.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_Sauron_extras.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_Scarab_Scieron.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_Seaduke.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_Shamoon_StoneDrill.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_Snowglobe_Babar.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_Sofacy_Bundestag.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_Sofacy_Fysbis.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_Sofacy_Jun16.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_Sphinx_Moth.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_Stuxnet.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_Terracota.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_ThreatGroup3390.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_TradeSecret.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_Turla_Neuron.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_Turla_RUAG.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_UP007_SLServer.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_Unit78020.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_Uppercut.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_Waterbug.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_WildNeutron.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_Windigo_Onimiki.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_Winnti.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_WoolenGoldfish.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_eqgrp_apr17.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_fancybear_dnc.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_fancybear_downdelph.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/APT_furtim.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/EXPERIMENTAL_Beef.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/GEN_PowerShell.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_ATMPot.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_ATM_HelloWorld.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": false,
+   "error": "/tmp/yc/yara-rules/malware/MALW_AZORULT.yar(23): invalid field name \"sync\"",
+   "file": "../../yc/yara-rules/malware/MALW_AZORULT.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_AgentTesla.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_AgentTesla_SMTP.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_AlMashreq.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Alina.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Andromeda.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Arkei.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Athena.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Atmos.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_BackdoorSSH.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Backoff.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Bangat.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Batel.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_BlackRev.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_BlackWorm.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Boouset.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Bublik.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Buzus_Softpulse.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_CAP_HookExKeylogger.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Chicken.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Citadel.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Cloaking.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Cookies.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Corkow.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Cxpid.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Cythosia.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_DDoSTf.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Derkziel.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Dexter.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_DiamondFox.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_DirtJumper.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Eicar.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Elex.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Elknot.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Emotet.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Empire.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Enfal.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Exploit_UAC_Elevators.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Ezcob.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_F0xy.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_FALLCHILL.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_FUDCrypt.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_FakeM.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Fareit.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Favorite.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Furtim.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Gafgyt.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Genome.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Glasses.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Gozi.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Grozlex.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Hajime.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Hsdfihdf_banking.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": false,
+   "error": "/tmp/yc/yara-rules/malware/MALW_Httpsd_ELF.yar(73): undefined identifier \"is__elf\"",
+   "file": "../../yc/yara-rules/malware/MALW_Httpsd_ELF.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_IMuler.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_IcedID.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Iexpl0ree.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Install11.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Intel_Virtualization.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_IotReaper.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Jolob_Backdoor.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_KINS.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Kelihos.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_KeyBase.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Korlia.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Korplug.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Kovter.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Kraken.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Kwampirs.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_LURK0.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Lateral_Movement.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Lenovo_Superfish.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_LinuxBew.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_LinuxHelios.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_LinuxMoose.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_LostDoor.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_LuaBot.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_LuckyCat.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_MSILStealer.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_MacControl.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_MacGyver.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Madness.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Magento_backend.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Magento_frontend.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Magento_suspicious.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Mailers.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_MedusaHTTP_2019.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Miancha.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_MiniAsp3_mem.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Mirai.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": false,
+   "error": "/tmp/yc/yara-rules/malware/MALW_Mirai_Okiru_ELF.yar(21): undefined identifier \"is__elf\"",
+   "file": "../../yc/yara-rules/malware/MALW_Mirai_Okiru_ELF.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": false,
+   "error": "/tmp/yc/yara-rules/malware/MALW_Mirai_Satori_ELF.yar(34): undefined identifier \"is__elf\"",
+   "file": "../../yc/yara-rules/malware/MALW_Mirai_Satori_ELF.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Miscelanea.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Miscelanea_Linux.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Monero_Miner_installer.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_NSFree.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Naikon.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Naspyupdate.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_NetTraveler.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_NionSpy.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Notepad.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_OSX_Leverage.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Odinaff.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Olyx.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_PE_sections.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_PittyTiger.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_PolishBankRat.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Ponmocup.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Pony.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Predator.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_PubSab.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_PurpleWave.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_PyPI.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Pyinstaller.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Pyinstaller_OSX.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Quarian.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": false,
+   "error": "/tmp/yc/yara-rules/malware/MALW_Rebirth_Vulcan_ELF.yar(72): undefined identifier \"is__elf\"",
+   "file": "../../yc/yara-rules/malware/MALW_Rebirth_Vulcan_ELF.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Regsubdat.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Rockloader.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Rooter.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Rovnix.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Safenet.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Sakurel.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Sayad.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Scarhikn.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Sendsafe.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Shamoon.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Shifu.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Skeleton.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Spora.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Sqlite.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Stealer.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Surtr.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_T5000.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_TRITON_HATMAN.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_TRITON_ICS_FRAMEWORK.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Tedroo.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Tinba.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": false,
+   "error": "/tmp/yc/yara-rules/malware/MALW_TinyShell_Backdoor_gen.yar(126): undefined identifier \"is__elf\"",
+   "file": "../../yc/yara-rules/malware/MALW_TinyShell_Backdoor_gen.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": false,
+   "error": "/tmp/yc/yara-rules/malware/MALW_Torte_ELF.yar(31): undefined identifier \"is__elf\"",
+   "file": "../../yc/yara-rules/malware/MALW_Torte_ELF.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_TreasureHunt.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_TrickBot.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Trumpbot.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Upatre.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Urausy.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Vidgrab.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Virut_FileInfector_UNK_VERSION.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Volgmer.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Wabot.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Warp.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Wimmie.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_XHide.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_XMRIG_Miner.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_XOR_DDos.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Yayih.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Yordanyan_ActiveAgent.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Zegost.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_Zeus.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_adwind_RAT.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_hancitor.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_kirbi_mimikatz.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_kpot.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_marap.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_shifu_shiz.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_sitrof_fortis_scar.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_viotto_keylogger.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MALW_xDedic_marketplace.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/MalConfScan.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/Operation_Blockbuster/DeltaCharlie.yara",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/Operation_Blockbuster/HotelAlfa.yara",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/Operation_Blockbuster/IndiaAlfa.yara",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/Operation_Blockbuster/IndiaBravo.yara",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/Operation_Blockbuster/IndiaCharlie.yara",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/Operation_Blockbuster/IndiaDelta.yara",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/Operation_Blockbuster/IndiaEcho.yara",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/Operation_Blockbuster/IndiaGolf.yara",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/Operation_Blockbuster/IndiaHotel.yara",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/Operation_Blockbuster/IndiaJuliett.yara",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/Operation_Blockbuster/IndiaWhiskey.yara",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/Operation_Blockbuster/KiloAlfa.yara",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/Operation_Blockbuster/LimaAlfa.yara",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/Operation_Blockbuster/LimaBravo.yara",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/Operation_Blockbuster/LimaCharlie.yara",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/Operation_Blockbuster/LimaDelta.yara",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/Operation_Blockbuster/PapaAlfa.yara",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/Operation_Blockbuster/RomeoAlfa.yara",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/Operation_Blockbuster/RomeoBravo.yara",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/Operation_Blockbuster/RomeoCharlie.yara",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/Operation_Blockbuster/RomeoDelta.yara",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/Operation_Blockbuster/RomeoEcho.yara",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/Operation_Blockbuster/RomeoFoxtrot_mod.yara",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/Operation_Blockbuster/RomeoGolf_mod.yara",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/Operation_Blockbuster/RomeoHotel.yara",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/Operation_Blockbuster/RomeoWhiskey.yara",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/Operation_Blockbuster/SierraAlfa.yara",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/Operation_Blockbuster/SierraBravo.yara",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/Operation_Blockbuster/SierraCharlie.yara",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/Operation_Blockbuster/SierraJuliettMikeOne.yara",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/Operation_Blockbuster/SierraJuliettMikeTwo.yara",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/Operation_Blockbuster/TangoAlfa.yara",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/Operation_Blockbuster/TangoBravo.yara",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/Operation_Blockbuster/UniformAlfa.yara",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/Operation_Blockbuster/UniformJuliett.yara",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/Operation_Blockbuster/WhiskeyAlfa.yara",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/Operation_Blockbuster/WhiskeyBravo_mod.yara",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/Operation_Blockbuster/WhiskeyCharlie.yara",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/Operation_Blockbuster/WhiskeyDelta.yara",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/Operation_Blockbuster/cert_wiper.yara",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/Operation_Blockbuster/general.yara",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/Operation_Blockbuster/sharedcode.yara",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/Operation_Blockbuster/suicidescripts.yara",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/POS.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/POS_Bernhard.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/POS_BruteforcingBot.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/POS_Easterjack.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/POS_FastPOS.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/POS_LogPOS.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/POS_MalumPOS.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/POS_Mozart.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/RANSOM_.CRYPTXXX.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/RANSOM_777.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/RANSOM_Alpha.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/RANSOM_BadRabbit.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/RANSOM_Cerber.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/RANSOM_Comodosec.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/RANSOM_Crypren.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/RANSOM_CryptoNar.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/RANSOM_Cryptolocker.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/RANSOM_DMALocker.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/RANSOM_DoublePulsar_Petya.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/RANSOM_Erebus.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/RANSOM_GPGQwerty.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/RANSOM_GoldenEye.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/RANSOM_Locky.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/RANSOM_MS17-010_Wannacrypt.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/RANSOM_Maze.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/RANSOM_PetrWrap.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/RANSOM_Petya.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/RANSOM_Petya_MS17_010.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/RANSOM_Pico.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/RANSOM_Revix.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/RANSOM_SamSam.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/RANSOM_Satana.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/RANSOM_Shiva.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/RANSOM_Sigma.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/RANSOM_Snake.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/RANSOM_Stampado.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/RANSOM_TeslaCrypt.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/RANSOM_Tox.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/RANSOM_acroware.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/RANSOM_jeff_dev.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/RANSOM_locdoor.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/RANSOM_screenlocker_5h311_1nj3c706.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/RANSOM_shrug2.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/RANSOM_termite.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/RAT_Adwind.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/RAT_Adzok.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/RAT_Asyncrat.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/RAT_BlackShades.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/RAT_Bolonyokte.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/RAT_Bozok.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/RAT_Cerberus.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/RAT_Crimson.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/RAT_CrossRAT.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/RAT_CyberGate.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/RAT_DarkComet.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/RAT_FlyingKitten.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/RAT_Gh0st.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/RAT_Gholee.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/RAT_Glass.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/RAT_Havex.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/RAT_Hizor.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/RAT_Indetectables.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/RAT_Inocnation.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/RAT_Meterpreter_Reverse_Tcp.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/RAT_Nanocore.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/RAT_NetwiredRC.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/RAT_Njrat.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/RAT_Orcus.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/RAT_PlugX.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/RAT_PoetRATDoc.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/RAT_PoetRATPython.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/RAT_PoisonIvy.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/RAT_Ratdecoders.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/RAT_Sakula.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/RAT_ShadowTech.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/RAT_Shim.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/RAT_Terminator.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/RAT_Xtreme.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/RAT_ZoxPNG.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/RAT_jRAT.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/RAT_xRAT.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/RAT_xRAT20.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/TOOLKIT_Chinese_Hacktools.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/TOOLKIT_Dubrute.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/TOOLKIT_FinFisher_.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/TOOLKIT_Gen_powerkatz.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": false,
+   "error": "/tmp/yc/yara-rules/malware/TOOLKIT_Mandibule.yar(65): undefined identifier \"is__elf\"",
+   "file": "../../yc/yara-rules/malware/TOOLKIT_Mandibule.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/TOOLKIT_PassTheHash.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/TOOLKIT_Powerstager.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/TOOLKIT_Pwdump.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/TOOLKIT_Redteam_Tools_by_GUID.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/TOOLKIT_Redteam_Tools_by_Name.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/TOOLKIT_Solarwinds_credential_stealer.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/TOOLKIT_THOR_HackTools.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/TOOLKIT_Wineggdrop.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/malware/TOOLKIT_exe2hex_payload.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": false,
+   "error": "/tmp/yc/yara-rules/./malware/MALW_AZORULT.yar(23): invalid field name \"sync\"",
+   "file": "../../yc/yara-rules/malware_index.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/mobile_malware_index.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/packers/JJencode.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/packers/Javascript_exploit_and_obfuscation.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/packers/packer.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/packers/packer_compiler_signatures.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/packers/peid.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/packers/tweetable-polyglot-png.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/packers_index.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/utils/base64.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/utils/domain.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/utils/ip.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/utils/magic.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/utils/suspicious_strings.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/utils/url.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/utils/virustotal.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/webshells/WShell_APT_Laudanum.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/webshells/WShell_ASPXSpy.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/webshells/WShell_ChinaChopper.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/webshells/WShell_Drupalgeddon2_icos.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/webshells/WShell_PHP_Anuna.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/webshells/WShell_PHP_in_images.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/webshells/WShell_THOR_Webshells.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/webshells/Wshell_ChineseSpam.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/webshells/Wshell_fire2013.yar",
+   "warning_rules": [],
+   "warnings": []
+  },
+  {
+   "compiled": true,
+   "error": null,
+   "file": "../../yc/yara-rules/webshells_index.yar",
+   "warning_rules": [],
+   "warnings": []
+  }
+ ],
+ "rules_with_warnings": 0,
+ "warned_rules": []
+}

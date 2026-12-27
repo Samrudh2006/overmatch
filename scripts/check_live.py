@@ -32,6 +32,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 import urllib.error
 import urllib.request
 
@@ -67,7 +68,9 @@ def deployed_commit():
                 return commit, None
         except ValueError:
             pass
-    body, error = fetch(ACTIONS_RUNS)
+    # A cache-buster: GitHub's API is cached, and a stale answer here would name the
+    # previous deployment as the current one and turn a match into "unverified".
+    body, error = fetch(ACTIONS_RUNS + "&_=%d" % int(time.time()))
     if error:
         return None, error
     try:

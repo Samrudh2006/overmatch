@@ -59,6 +59,14 @@ button.primary:hover{background:var(--hot2);color:#fbfbfc}
 /* A phone header should not be three rows, and a link a thumb has to hit should be
    taller than its text. Measured at 390px: header 162px, nav links 12px tall,
    buttons 32px. */
+/* A tablet is a touch screen too. At 768px the header links were 12px tall and the
+   buttons 33px, because the 44px rules only reached 700px. */
+@media (max-width:900px){
+  .top-links a{display:inline-block;padding:16px 2px}
+  .actions button,.actions a{min-height:44px}
+  .searchbtn,.sys-theme{min-width:44px;min-height:44px}
+}
+
 @media (max-width:700px){
   .tagline{display:none}
   .top{padding:2px 0 10px;gap:10px}

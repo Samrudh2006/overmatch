@@ -280,6 +280,10 @@ It found three holes on its first runs:
 The README screenshots are covered by a different kind of check, `scripts/check_screenshots.py`:
 it records the figures the page stated when each image was captured and fails when the page
 states different ones, so a README screenshot cannot quietly show last week's numbers.
-`banner.png` is compared with `banner.html` by hash for the same reason. `favicon.ico` is
-the one artefact left: it is checked for existence, not for matching `favicon.svg`, and
-the meta-guard prints that every run rather than leaving it implicit.
+`banner.png` is compared with `banner.html` by hash for the same reason.
+
+`favicon.ico` is generated from `favicon.svg` by `scripts/make_favicon.py` - a standard-library
+rasteriser for the two shapes the icon is made of - so the check re-runs the generator and
+compares bytes rather than trusting the committed file. That closes the last artefact with
+no owning check: the meta-guard now reports 13 of 13 broken artefacts rejected and nothing
+unguarded.

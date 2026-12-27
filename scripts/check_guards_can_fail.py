@@ -109,15 +109,17 @@ CASES = [
      bump(r'("published":\s*\{\s*"score":\s*)(\d+)', 2), [PY, "scripts/check_slice.py"]),
     ("sitemap.xml: a listed page", "sitemap.xml", rename_listed_page,
      [PY, "scripts/check_sitemap.py"]),
+    ("favicon.svg: the colour it generates", "favicon.svg",
+     lambda text: (text.replace('#ff5c26', '#ff5c27', 1), "fill #ff5c26 -> #ff5c27")
+     if '#ff5c26' in text else (_ for _ in ()).throw(MutationNotFound('fill')),
+     [PY, "scripts/make_favicon.py", "--check"]),
     ("docs/img/screenshots.json: the figures an image shows", "docs/img/screenshots.json",
      bump(r'("page_fingerprint": "[^"]*?)(\d)', 2), [PY, "scripts/check_screenshots.py"]),
 ]
 
 # Generated or published artefacts this repository has no check for. Listed so the
 # coverage of this guard is a number rather than an impression.
-UNGUARDED = [
-    ("favicon.ico", "checked for existence only, not for matching favicon.svg"),
-]
+UNGUARDED = []
 
 
 def _sha(path: str) -> str:

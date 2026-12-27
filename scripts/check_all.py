@@ -53,6 +53,13 @@ def _supports(path: str, flag: str) -> bool:
 def guards() -> list:
     """Every check script, plus every renderer that can verify without writing."""
     found = [(p, []) for p in _python_files("check_*.py") if not p.endswith("check_all.py")]
+    # Generators that can verify their own output belong in the run, not only in the
+    # meta-guard: a file that is checked only by the guard that proves guards fail is
+    # checked once removed from the list.
+    for name in ("make_favicon.py",):
+        path = os.path.join(ROOT, "scripts", name)
+        if os.path.exists(path) and _supports(path, "--check"):
+            found.append((path, ["--check"]))
     for path in _python_files("render_*.py"):
         if _supports(path, "--check"):
             found.append((path, ["--check"]))

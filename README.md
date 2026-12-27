@@ -1,6 +1,11 @@
-<p align="center"><img src="banner.png" alt="overmatch - find the rules that fire on everything" width="100%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/Samrudh2006/overmatch/main/docs/img/overmatch-header.svg" alt="overmatch: 18,537 rules linted from 1,322 files, 10,142 flagged, 87 of 18,537 fired on 700 ordinary files" width="940"></p>
 
 # overmatch
+
+**[Live page: samrudh2006.github.io/overmatch](https://samrudh2006.github.io/overmatch/)** &nbsp;·&nbsp; runs in the browser, no install, no account, no key
+
+Measured: **18,537 rules** linted from two public corpora, pinned at their upstream commits.
+
 
 A linter for YARA rules that fire too easily.
 
@@ -16,6 +21,38 @@ is slow to run. It will not tell you a rule is broad.
 overmatch reads a rule the way a reviewer does and reports the properties that make it
 match files it was not written for. It reads rule source, so it works on a rule you have
 not compiled yet, on one rule or on eighteen thousand.
+
+### Try it now
+
+**<https://samrudh2006.github.io/overmatch/>** - paste a rule and get the score, the findings and a fix for each one. The page runs the same checks and weights as `overmatch.py`; `node tests/parity.mjs` reports 5 fixtures, 6 rules, 0 mismatches. No install, no account, no key.
+
+### Screenshots
+
+| The page, with the measured strip | The six mechanisms, and what each one catches |
+| --- | --- |
+| <img src="https://raw.githubusercontent.com/Samrudh2006/overmatch/main/docs/img/om-hero-1440.png" alt="overmatch landing page at 1440" width="640"> | <img src="https://raw.githubusercontent.com/Samrudh2006/overmatch/main/docs/img/om-mech-1440.png" alt="The six checks and the property each one reports" width="640"> |
+| What a visitor sees: the claim, and the numbers behind it - 18,537 rules, 54.7% carrying an overmatch property, and 87 rules that fired on ordinary files. | The six mechanisms, each doing one thing, with the property it reports. Captured from <https://samrudh2006.github.io/overmatch/>, not from a local build. |
+
+### Architecture
+
+```mermaid
+flowchart LR
+  A[.yar / .yara files] --> B[parse<br/>rule, strings, condition]
+  B --> C[six checks<br/>size guard · type guard · generic literal<br/>short literal · wildcard · condition cost]
+  C --> D[score and band]
+  D --> E[findings with a fix each]
+  C --> F[700 ordinary files<br/>which rules fire on them]
+  F --> G[results/measurement.json]
+```
+
+| Piece | What it does | Where |
+| --- | --- | --- |
+| `overmatch.py` | the linter: parse, six checks, score, fix | `overmatch.py` |
+| `lint.mjs` | the same checks in the page, kept honest by a parity test | `lint.mjs` |
+| `mech.js` | the mechanism walkthrough the page draws | `mech.js` |
+| `measure.py` | the corpus measurement behind every number below | `measure.py` |
+| `fetch_benign.py` | fetches and pins the ordinary files the rules are run against | `fetch_benign.py` |
+| `results/` | the committed measurement, per corpus | `results/measurement.json` |
 
 ## What it checks
 

@@ -9,7 +9,7 @@ Measured: **18,537 rules** linted from two public corpora, pinned at their upstr
 
 A linter for YARA rules that fire too easily.
 
-**Use it now in the browser: https://samrudh2006.github.io/overmatch/** — paste a rule, get the score, the findings and a fix for each one. The page runs the same checks and weights as `overmatch.py`; `node tests/parity.mjs` reports 5 fixtures, 6 rules, 0 mismatches.
+**Use it now in the browser: https://samrudh2006.github.io/overmatch/** — paste a rule, get the score, the findings and a fix for each one. The page runs the same checks and weights as `overmatch.py`; `node tests/parity.mjs` reports 8 fixtures, 15 rules, 0 mismatches.
 
 Install: `pip install git+https://github.com/Samrudh2006/overmatch.git` - then `overmatch rules/`
 
@@ -24,7 +24,7 @@ not compiled yet, on one rule or on eighteen thousand.
 
 ### Try it now
 
-**<https://samrudh2006.github.io/overmatch/>** - paste a rule and get the score, the findings and a fix for each one. The page runs the same checks and weights as `overmatch.py`; `node tests/parity.mjs` reports 5 fixtures, 6 rules, 0 mismatches. No install, no account, no key.
+**<https://samrudh2006.github.io/overmatch/>** - paste a rule and get the score, the findings and a fix for each one. The page runs the same checks and weights as `overmatch.py`; `node tests/parity.mjs` reports 8 fixtures, 15 rules, 0 mismatches. No install, no account, no key.
 
 ### Screenshots
 
@@ -32,6 +32,23 @@ not compiled yet, on one rule or on eighteen thousand.
 | --- | --- |
 | <img src="https://raw.githubusercontent.com/Samrudh2006/overmatch/main/docs/img/om-hero-1440.png" alt="overmatch landing page at 1440" width="640"> | <img src="https://raw.githubusercontent.com/Samrudh2006/overmatch/main/docs/img/om-mech-1440.png" alt="The six checks and the property each one reports" width="640"> |
 | What a visitor sees: the claim, and the numbers behind it - 18,537 rules, 54.7% carrying an overmatch property, and 87 rules that fired on ordinary files. | The six mechanisms, each doing one thing, with the property it reports. Captured from <https://samrudh2006.github.io/overmatch/>, not from a local build. |
+
+### Why the live page can look broken
+
+Three things make a fresh deploy look like a broken one, and all three have been
+seen here:
+
+- **Pages rebuild lag.** A push is not a deploy. Measured on 27 December: a
+  committed change to `index.html` was still served as the previous version 36
+  seconds after the push and appeared about two minutes after it. Check again
+  before concluding the change did not work.
+- **Static files are cached for 10 minutes.** GitHub Pages serves `max-age=600`,
+  so a browser that has the old file keeps using it. Every asset URL carries a
+  hash of the file's own bytes (`scripts/stamp_assets.py`), which makes a changed
+  file a changed URL, and a `?v=` on the page URL forces a fresh read of the HTML.
+- **The page can be newer than the script it runs.** The markup carries
+  `data-markup`; if the script loads against markup it does not recognise it says
+  so and asks for a reload instead of half-working.
 
 ### Architecture
 

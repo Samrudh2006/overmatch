@@ -1,0 +1,1244 @@
+{
+ "generated": "2026-12-27T19:18:17Z",
+ "tool": "1.0.0",
+ "libyara": "4.5.4",
+ "method": "The benign scan from overmatch.py re-run for the rules that fired, recording libyara's per-string report: identifier, file, offset and the bytes matched. flagged_by is the finding whose detail names that identifier, so it says the linter had already pointed at the string the file matched, not that the match was predicted.",
+ "benign_manifest": 700,
+ "benign_verified": 400,
+ "benign_missing": 300,
+ "benign_changed": 0,
+ "rules_fired": 87,
+ "rules_located": 87,
+ "rules_attributed": 37,
+ "rules_matched_a_flagged_string": 7,
+ "rules": {
+  "BASE64_table": {
+   "file": "corpus/yara-rules/crypto/crypto_signatures.yar",
+   "score": 29,
+   "band": "moderate",
+   "benign_files": 10,
+   "strings": [
+    {
+     "identifier": "$c0",
+     "files": 10,
+     "example": {
+      "file": "/usr/bin/dirmngr-client",
+      "offset": 46240,
+      "bytes": "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmn..."
+     },
+     "flagged_by": null
+    }
+   ],
+   "matched_a_flagged_string": []
+  },
+  "Big_Numbers0": {
+   "file": "corpus/yara-rules/crypto/crypto_signatures.yar",
+   "score": 29,
+   "band": "moderate",
+   "benign_files": 3,
+   "strings": [
+    {
+     "identifier": "$c0",
+     "files": 3,
+     "example": {
+      "file": "/usr/bin/mysqlshow",
+      "offset": 1305024,
+      "bytes": "00102030405060708090"
+     },
+     "flagged_by": null
+    }
+   ],
+   "matched_a_flagged_string": []
+  },
+  "Big_Numbers1": {
+   "file": "corpus/yara-rules/crypto/crypto_signatures.yar",
+   "score": 29,
+   "band": "moderate",
+   "benign_files": 1,
+   "strings": [
+    {
+     "identifier": "$c0",
+     "files": 1,
+     "example": {
+      "file": "/usr/lib/x86_64-linux-gnu/libmpfr.so.6.1.0",
+      "offset": 1134080,
+      "bytes": "43333333333333333333333333333333"
+     },
+     "flagged_by": null
+    }
+   ],
+   "matched_a_flagged_string": []
+  },
+  "Big_Numbers2": {
+   "file": "corpus/yara-rules/crypto/crypto_signatures.yar",
+   "score": 29,
+   "band": "moderate",
+   "benign_files": 1,
+   "strings": [
+    {
+     "identifier": "$c0",
+     "files": 1,
+     "example": {
+      "file": "/usr/bin/x86_64-linux-gnu-lto-dump-11",
+      "offset": 17506976,
+      "bytes": "cccccccccccccccccccccccccccccccccccccccc..."
+     },
+     "flagged_by": null
+    }
+   ],
+   "matched_a_flagged_string": []
+  },
+  "Big_Numbers3": {
+   "file": "corpus/yara-rules/crypto/crypto_signatures.yar",
+   "score": 29,
+   "band": "moderate",
+   "benign_files": 2,
+   "strings": [
+    {
+     "identifier": "$c0",
+     "files": 2,
+     "example": {
+      "file": "/usr/bin/openssl",
+      "offset": 751983,
+      "bytes": "f4556650ac31d35461610bac4ed81b1a181b2d8a..."
+     },
+     "flagged_by": null
+    }
+   ],
+   "matched_a_flagged_string": []
+  },
+  "Borland": {
+   "file": "corpus/yara-rules/packers/packer.yar",
+   "score": 32,
+   "band": "moderate",
+   "benign_files": 2,
+   "strings": [
+    {
+     "identifier": "$patternBorland",
+     "files": 2,
+     "example": {
+      "file": "/usr/lib/python3.10/distutils/bcppcompiler.py",
+      "offset": 36,
+      "bytes": "Borland"
+     },
+     "flagged_by": null
+    }
+   ],
+   "matched_a_flagged_string": []
+  },
+  "CRC16_table": {
+   "file": "corpus/yara-rules/crypto/crypto_signatures.yar",
+   "score": 29,
+   "band": "moderate",
+   "benign_files": 2,
+   "strings": [
+    {
+     "identifier": "$c0",
+     "files": 2,
+     "example": {
+      "file": "/usr/bin/redis-cli",
+      "offset": 307424,
+      "bytes": "\\x00\\x00!\\x10B c0\\x84@\\xa5P\\xc6`\\xe7p\\x08\\x81)\\x91J\\xa1k\\xb1\\x8c\\xc1\\xad\\xd1\\xce\\xe1\\xef\\xf11\\x12\\x10\\x02s2R\"..."
+     },
+     "flagged_by": null
+    }
+   ],
+   "matched_a_flagged_string": []
+  },
+  "CRC32_poly_Constant": {
+   "file": "corpus/yara-rules/crypto/crypto_signatures.yar",
+   "score": 29,
+   "band": "moderate",
+   "benign_files": 5,
+   "strings": [
+    {
+     "identifier": "$c0",
+     "files": 5,
+     "example": {
+      "file": "/usr/bin/mysqlshow",
+      "offset": 671941,
+      "bytes": " \\x83\\xb8\\xed"
+     },
+     "flagged_by": null
+    }
+   ],
+   "matched_a_flagged_string": []
+  },
+  "CRC32_table": {
+   "file": "corpus/yara-rules/crypto/crypto_signatures.yar",
+   "score": 29,
+   "band": "moderate",
+   "benign_files": 5,
+   "strings": [
+    {
+     "identifier": "$c0",
+     "files": 5,
+     "example": {
+      "file": "/usr/bin/mysqlshow",
+      "offset": 3644672,
+      "bytes": "\\x00\\x00\\x00\\x00\\x960\\x07w,a\\x0e\\xee\\xbaQ\\x09\\x99\\x19\\xc4m\\x07"
+     },
+     "flagged_by": null
+    }
+   ],
+   "matched_a_flagged_string": []
+  },
+  "CRC32b_poly_Constant": {
+   "file": "corpus/yara-rules/crypto/crypto_signatures.yar",
+   "score": 29,
+   "band": "moderate",
+   "benign_files": 3,
+   "strings": [
+    {
+     "identifier": "$c0",
+     "files": 3,
+     "example": {
+      "file": "/usr/bin/x86_64-linux-gnu-lto-dump-11",
+      "offset": 17151204,
+      "bytes": "\\xb7\\x1d\\xc1\\x04"
+     },
+     "flagged_by": null
+    }
+   ],
+   "matched_a_flagged_string": []
+  },
+  "IP": {
+   "file": "corpus/yara-rules/utils/ip.yar",
+   "score": 42,
+   "band": "moderate",
+   "benign_files": 68,
+   "strings": [
+    {
+     "identifier": "$ipv6",
+     "files": 62,
+     "example": {
+      "file": "/usr/bin/apt",
+      "offset": 13239,
+      "bytes": "::"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$ipv4",
+     "files": 17,
+     "example": {
+      "file": "/usr/bin/fbstat",
+      "offset": 155840,
+      "bytes": "3.0.8.335"
+     },
+     "flagged_by": null
+    }
+   ],
+   "matched_a_flagged_string": []
+  },
+  "MD5_Constants": {
+   "file": "corpus/yara-rules/crypto/crypto_signatures.yar",
+   "score": 14,
+   "band": "low",
+   "benign_files": 8,
+   "strings": [
+    {
+     "identifier": "$c4",
+     "files": 8,
+     "example": {
+      "file": "/usr/bin/dpkg-divert",
+      "offset": 76801,
+      "bytes": "\\x01#Eg"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c5",
+     "files": 8,
+     "example": {
+      "file": "/usr/bin/dpkg-divert",
+      "offset": 76805,
+      "bytes": "\\x89\\xab\\xcd\\xef"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c6",
+     "files": 8,
+     "example": {
+      "file": "/usr/bin/dpkg-divert",
+      "offset": 76814,
+      "bytes": "\\xfe\\xdc\\xba\\x98"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c7",
+     "files": 8,
+     "example": {
+      "file": "/usr/bin/dpkg-divert",
+      "offset": 76818,
+      "bytes": "vT2\\x10"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c9",
+     "files": 8,
+     "example": {
+      "file": "/usr/bin/dpkg-divert",
+      "offset": 21689,
+      "bytes": "x\\xa4j\\xd7"
+     },
+     "flagged_by": null
+    }
+   ],
+   "matched_a_flagged_string": []
+  },
+  "Misc_Suspicious_Strings": {
+   "file": "corpus/yara-rules/utils/suspicious_strings.yar",
+   "score": 54,
+   "band": "high",
+   "benign_files": 19,
+   "strings": [
+    {
+     "identifier": "$a2",
+     "files": 17,
+     "example": {
+      "file": "/usr/bin/bash",
+      "offset": 112313,
+      "bytes": "hack"
+     },
+     "flagged_by": "OM106"
+    },
+    {
+     "identifier": "$a3",
+     "files": 2,
+     "example": {
+      "file": "/usr/bin/luajithbtex",
+      "offset": 3788304,
+      "bytes": "exploit"
+     },
+     "flagged_by": null
+    }
+   ],
+   "matched_a_flagged_string": [
+    "$a2"
+   ]
+  },
+  "Qemu_Detection": {
+   "file": "corpus/yara-rules/utils/suspicious_strings.yar",
+   "score": 62,
+   "band": "high",
+   "benign_files": 1,
+   "strings": [
+    {
+     "identifier": "$a0",
+     "files": 1,
+     "example": {
+      "file": "/usr/lib/x86_64-linux-gnu/libflite_cmu_us_slt.so.2.2",
+      "offset": 3324431,
+      "bytes": "qemu"
+     },
+     "flagged_by": "OM106"
+    }
+   ],
+   "matched_a_flagged_string": [
+    "$a0"
+   ]
+  },
+  "RIPEMD160_Constants": {
+   "file": "corpus/yara-rules/crypto/crypto_signatures.yar",
+   "score": 14,
+   "band": "low",
+   "benign_files": 3,
+   "strings": [
+    {
+     "identifier": "$c5",
+     "files": 3,
+     "example": {
+      "file": "/usr/bin/mflua",
+      "offset": 542559,
+      "bytes": "\\x01#Eg"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c6",
+     "files": 3,
+     "example": {
+      "file": "/usr/bin/mflua",
+      "offset": 542563,
+      "bytes": "\\x89\\xab\\xcd\\xef"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c7",
+     "files": 3,
+     "example": {
+      "file": "/usr/bin/mflua",
+      "offset": 542592,
+      "bytes": "\\xfe\\xdc\\xba\\x98"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c8",
+     "files": 3,
+     "example": {
+      "file": "/usr/bin/mflua",
+      "offset": 542596,
+      "bytes": "vT2\\x10"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c9",
+     "files": 3,
+     "example": {
+      "file": "/usr/bin/mflua",
+      "offset": 542610,
+      "bytes": "\\xf0\\xe1\\xd2\\xc3"
+     },
+     "flagged_by": null
+    }
+   ],
+   "matched_a_flagged_string": []
+  },
+  "RijnDael_AES_CHAR": {
+   "file": "corpus/yara-rules/crypto/crypto_signatures.yar",
+   "score": 29,
+   "band": "moderate",
+   "benign_files": 1,
+   "strings": [
+    {
+     "identifier": "$c0",
+     "files": 1,
+     "example": {
+      "file": "/usr/bin/luajithbtex",
+      "offset": 4563296,
+      "bytes": "c|w{\\xf2ko\\xc50\\x01g+\\xfe\\xd7\\xabv\\xca\\x82\\xc9}\\xfaYG\\xf0\\xad\\xd4\\xa2\\xaf\\x9c\\xa4r\\xc0"
+     },
+     "flagged_by": null
+    }
+   ],
+   "matched_a_flagged_string": []
+  },
+  "Rooter": {
+   "file": "corpus/yara-rules/malware/MALW_Rooter.yar",
+   "score": 0,
+   "band": "low",
+   "benign_files": 1,
+   "strings": [],
+   "matched_a_flagged_string": []
+  },
+  "RooterStrings": {
+   "file": "corpus/yara-rules/malware/MALW_Rooter.yar",
+   "score": 12,
+   "band": "low",
+   "benign_files": 1,
+   "strings": [
+    {
+     "identifier": "$group1",
+     "files": 1,
+     "example": {
+      "file": "/usr/bin/x86_64-linux-gnu-lto-dump-11",
+      "offset": 878158,
+      "bytes": "seed\\x00"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$group2",
+     "files": 1,
+     "example": {
+      "file": "/usr/bin/x86_64-linux-gnu-lto-dump-11",
+      "offset": 21902548,
+      "bytes": "prot\\x00"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$group5",
+     "files": 1,
+     "example": {
+      "file": "/usr/bin/x86_64-linux-gnu-lto-dump-11",
+      "offset": 1311998,
+      "bytes": "nown\\x00"
+     },
+     "flagged_by": null
+    }
+   ],
+   "matched_a_flagged_string": []
+  },
+  "SHA1_Constants": {
+   "file": "corpus/yara-rules/crypto/crypto_signatures.yar",
+   "score": 14,
+   "band": "low",
+   "benign_files": 3,
+   "strings": [
+    {
+     "identifier": "$c10",
+     "files": 3,
+     "example": {
+      "file": "/usr/bin/mflua",
+      "offset": 542667,
+      "bytes": "\\xd6\\xc1b\\xca"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c5",
+     "files": 3,
+     "example": {
+      "file": "/usr/bin/mflua",
+      "offset": 542559,
+      "bytes": "\\x01#Eg"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c6",
+     "files": 3,
+     "example": {
+      "file": "/usr/bin/mflua",
+      "offset": 542563,
+      "bytes": "\\x89\\xab\\xcd\\xef"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c7",
+     "files": 3,
+     "example": {
+      "file": "/usr/bin/mflua",
+      "offset": 542592,
+      "bytes": "\\xfe\\xdc\\xba\\x98"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c8",
+     "files": 3,
+     "example": {
+      "file": "/usr/bin/mflua",
+      "offset": 542596,
+      "bytes": "vT2\\x10"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c9",
+     "files": 3,
+     "example": {
+      "file": "/usr/bin/mflua",
+      "offset": 542610,
+      "bytes": "\\xf0\\xe1\\xd2\\xc3"
+     },
+     "flagged_by": null
+    }
+   ],
+   "matched_a_flagged_string": []
+  },
+  "SHA2_BLAKE2_IVs": {
+   "file": "corpus/yara-rules/crypto/crypto_signatures.yar",
+   "score": 14,
+   "band": "low",
+   "benign_files": 4,
+   "strings": [
+    {
+     "identifier": "$c0",
+     "files": 4,
+     "example": {
+      "file": "/usr/bin/luajithbtex",
+      "offset": 4498720,
+      "bytes": "g\\xe6\\x09j"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c1",
+     "files": 4,
+     "example": {
+      "file": "/usr/bin/luajithbtex",
+      "offset": 4498724,
+      "bytes": "\\x85\\xaeg\\xbb"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c2",
+     "files": 4,
+     "example": {
+      "file": "/usr/bin/luajithbtex",
+      "offset": 4498728,
+      "bytes": "r\\xf3n<"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c3",
+     "files": 4,
+     "example": {
+      "file": "/usr/bin/luajithbtex",
+      "offset": 4498732,
+      "bytes": ":\\xf5O\\xa5"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c4",
+     "files": 4,
+     "example": {
+      "file": "/usr/bin/luajithbtex",
+      "offset": 4498736,
+      "bytes": "\\x7fR\\x0eQ"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c5",
+     "files": 4,
+     "example": {
+      "file": "/usr/bin/luajithbtex",
+      "offset": 4498740,
+      "bytes": "\\x8ch\\x05\\x9b"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c6",
+     "files": 4,
+     "example": {
+      "file": "/usr/bin/luajithbtex",
+      "offset": 4498744,
+      "bytes": "\\xab\\xd9\\x83\\x1f"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c7",
+     "files": 4,
+     "example": {
+      "file": "/usr/bin/luajithbtex",
+      "offset": 4498748,
+      "bytes": "\\x19\\xcd\\xe0["
+     },
+     "flagged_by": null
+    }
+   ],
+   "matched_a_flagged_string": []
+  },
+  "SHA512_Constants": {
+   "file": "corpus/yara-rules/crypto/crypto_signatures.yar",
+   "score": 14,
+   "band": "low",
+   "benign_files": 2,
+   "strings": [
+    {
+     "identifier": "$c1",
+     "files": 2,
+     "example": {
+      "file": "/usr/bin/luajithbtex",
+      "offset": 3564297,
+      "bytes": "\\x98/\\x8aB"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c3",
+     "files": 2,
+     "example": {
+      "file": "/usr/bin/luajithbtex",
+      "offset": 4572908,
+      "bytes": "\\x91D7q"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c5",
+     "files": 2,
+     "example": {
+      "file": "/usr/bin/luajithbtex",
+      "offset": 4572916,
+      "bytes": "\\xcf\\xfb\\xc0\\xb5"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c7",
+     "files": 2,
+     "example": {
+      "file": "/usr/bin/luajithbtex",
+      "offset": 4572924,
+      "bytes": "\\xa5\\xdb\\xb5\\xe9"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c9",
+     "files": 2,
+     "example": {
+      "file": "/usr/bin/luajithbtex",
+      "offset": 3564857,
+      "bytes": "\"\\xae(\\xd7"
+     },
+     "flagged_by": null
+    }
+   ],
+   "matched_a_flagged_string": []
+  },
+  "SipHash_big_endian_constants": {
+   "file": "corpus/yara-rules/crypto/crypto_signatures.yar",
+   "score": 14,
+   "band": "low",
+   "benign_files": 1,
+   "strings": [
+    {
+     "identifier": "$c0",
+     "files": 1,
+     "example": {
+      "file": "/usr/bin/redis-cli",
+      "offset": 197564,
+      "bytes": "uespemos"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c1",
+     "files": 1,
+     "example": {
+      "file": "/usr/bin/redis-cli",
+      "offset": 197521,
+      "bytes": "modnarod"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c2",
+     "files": 1,
+     "example": {
+      "file": "/usr/bin/redis-cli",
+      "offset": 197548,
+      "bytes": "arenegyl"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c3",
+     "files": 1,
+     "example": {
+      "file": "/usr/bin/redis-cli",
+      "offset": 197538,
+      "bytes": "setybdet"
+     },
+     "flagged_by": null
+    }
+   ],
+   "matched_a_flagged_string": []
+  },
+  "ThreadControl__Context": {
+   "file": "corpus/yara-rules/antidebug_antivm/antidebug_antivm.yar",
+   "score": 55,
+   "band": "high",
+   "benign_files": 1,
+   "strings": [
+    {
+     "identifier": "$",
+     "files": 1,
+     "example": {
+      "file": "/usr/lib/x86_64-linux-gnu/libopenal.so.1.19.1",
+      "offset": 12444,
+      "bytes": "SetThreadContext"
+     },
+     "flagged_by": null
+    }
+   ],
+   "matched_a_flagged_string": []
+  },
+  "VMWare_Detection": {
+   "file": "corpus/yara-rules/utils/suspicious_strings.yar",
+   "score": 22,
+   "band": "moderate",
+   "benign_files": 2,
+   "strings": [
+    {
+     "identifier": "$a1",
+     "files": 2,
+     "example": {
+      "file": "/usr/bin/xfce4-display-settings",
+      "offset": 343064,
+      "bytes": "VMware"
+     },
+     "flagged_by": null
+    }
+   ],
+   "matched_a_flagged_string": []
+  },
+  "android_meterpreter": {
+   "file": "corpus/yara-rules/deprecated/Android/Android_Metasploit.yar",
+   "score": 15,
+   "band": "low",
+   "benign_files": 36,
+   "strings": [
+    {
+     "identifier": "$stopEval",
+     "files": 32,
+     "example": {
+      "file": "/usr/bin/bash",
+      "offset": 87678,
+      "bytes": "eval"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$stopBase64",
+     "files": 6,
+     "example": {
+      "file": "/usr/bin/luajithbtex",
+      "offset": 216631,
+      "bytes": "base64_decode"
+     },
+     "flagged_by": null
+    }
+   ],
+   "matched_a_flagged_string": []
+  },
+  "contains_base64": {
+   "file": "corpus/yara-rules/utils/base64.yar",
+   "score": 27,
+   "band": "moderate",
+   "benign_files": 385,
+   "strings": [
+    {
+     "identifier": "$a",
+     "files": 385,
+     "example": {
+      "file": "/usr/bin/411toppm",
+      "offset": 1494,
+      "bytes": "deregisterTMCloneTab"
+     },
+     "flagged_by": null
+    }
+   ],
+   "matched_a_flagged_string": []
+  },
+  "domain": {
+   "file": "corpus/yara-rules/utils/domain.yar",
+   "score": 32,
+   "band": "moderate",
+   "benign_files": 399,
+   "strings": [
+    {
+     "identifier": "$domain_regex",
+     "files": 399,
+     "example": {
+      "file": "/usr/bin/411toppm",
+      "offset": 1,
+      "bytes": "ELF"
+     },
+     "flagged_by": null
+    }
+   ],
+   "matched_a_flagged_string": []
+  },
+  "ldpreload": {
+   "file": "corpus/yara-rules/capabilities/capabilities.yar",
+   "score": 57,
+   "band": "high",
+   "benign_files": 8,
+   "strings": [
+    {
+     "identifier": "$a",
+     "files": 8,
+     "example": {
+      "file": "/usr/bin/bash",
+      "offset": 81785,
+      "bytes": "dlopen"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$j",
+     "files": 8,
+     "example": {
+      "file": "/usr/bin/bash",
+      "offset": 81401,
+      "bytes": "open"
+     },
+     "flagged_by": "OM106"
+    },
+    {
+     "identifier": "$b",
+     "files": 7,
+     "example": {
+      "file": "/usr/bin/bash",
+      "offset": 81792,
+      "bytes": "dlsym"
+     },
+     "flagged_by": "OM106"
+    },
+    {
+     "identifier": "$c",
+     "files": 7,
+     "example": {
+      "file": "/usr/bin/bash",
+      "offset": 81711,
+      "bytes": "fopen"
+     },
+     "flagged_by": "OM106"
+    },
+    {
+     "identifier": "$q",
+     "files": 7,
+     "example": {
+      "file": "/usr/bin/bash",
+      "offset": 82001,
+      "bytes": "opendir"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$r",
+     "files": 6,
+     "example": {
+      "file": "/usr/bin/bash",
+      "offset": 82009,
+      "bytes": "readdir"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$g",
+     "files": 4,
+     "example": {
+      "file": "/usr/bin/bash",
+      "offset": 1129250,
+      "bytes": "accept"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$d",
+     "files": 3,
+     "example": {
+      "file": "/usr/bin/mysqlshow",
+      "offset": 8255,
+      "bytes": "fopen64"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$n",
+     "files": 3,
+     "example": {
+      "file": "/usr/bin/bash",
+      "offset": 81814,
+      "bytes": "unlink"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$s",
+     "files": 2,
+     "example": {
+      "file": "/usr/bin/mysqlshow",
+      "offset": 9054,
+      "bytes": "readdir64"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$p",
+     "files": 1,
+     "example": {
+      "file": "/usr/lib/python3.10/_sysconfigdata__x86_64-linux-gnu.py",
+      "offset": 7155,
+      "bytes": "FDOPENDIR"
+     },
+     "flagged_by": null
+    }
+   ],
+   "matched_a_flagged_string": [
+    "$j",
+    "$b",
+    "$c"
+   ]
+  },
+  "maldoc_getEIP_method_1": {
+   "file": "corpus/yara-rules/maldocs/maldoc_somerules.yar",
+   "score": 30,
+   "band": "moderate",
+   "benign_files": 5,
+   "strings": [
+    {
+     "identifier": "$a",
+     "files": 5,
+     "example": {
+      "file": "/usr/bin/mysqlshow",
+      "offset": 837409,
+      "bytes": "\\xe8\\x00\\x00\\x00\\x00]"
+     },
+     "flagged_by": null
+    }
+   ],
+   "matched_a_flagged_string": []
+  },
+  "possible_includes_base64_packed_functions": {
+   "file": "corpus/yara-rules/packers/Javascript_exploit_and_obfuscation.yar",
+   "score": 17,
+   "band": "low",
+   "benign_files": 7,
+   "strings": [
+    {
+     "identifier": "$f",
+     "files": 7,
+     "example": {
+      "file": "/usr/lib/x86_64-linux-gnu/libQt5Quick.so.5.15.3",
+      "offset": 4697186,
+      "bytes": ";base64"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$fff",
+     "files": 7,
+     "example": {
+      "file": "/usr/lib/x86_64-linux-gnu/libQt5Quick.so.5.15.3",
+      "offset": 2841,
+      "bytes": "FA0Q"
+     },
+     "flagged_by": null
+    }
+   ],
+   "matched_a_flagged_string": []
+  },
+  "spyeye": {
+   "file": "corpus/yara-rules/malware/MALW_Miscelanea.yar",
+   "score": 12,
+   "band": "low",
+   "benign_files": 2,
+   "strings": [
+    {
+     "identifier": "$f",
+     "files": 2,
+     "example": {
+      "file": "/usr/bin/x86_64-linux-gnu-lto-dump-11",
+      "offset": 17174204,
+      "bytes": "data_end"
+     },
+     "flagged_by": null
+    }
+   ],
+   "matched_a_flagged_string": []
+  },
+  "url": {
+   "file": "corpus/yara-rules/utils/url.yar",
+   "score": 32,
+   "band": "moderate",
+   "benign_files": 68,
+   "strings": [
+    {
+     "identifier": "$url_regex",
+     "files": 68,
+     "example": {
+      "file": "/usr/bin/bash",
+      "offset": 1109081,
+      "bytes": "http://www.gnu.org/software/bash"
+     },
+     "flagged_by": null
+    }
+   ],
+   "matched_a_flagged_string": []
+  },
+  "vmdetect": {
+   "file": "corpus/yara-rules/antidebug_antivm/antidebug_antivm.yar",
+   "score": 49,
+   "band": "high",
+   "benign_files": 2,
+   "strings": [
+    {
+     "identifier": "$vmware24",
+     "files": 2,
+     "example": {
+      "file": "/usr/bin/xfce4-display-settings",
+      "offset": 343064,
+      "bytes": "VMware"
+     },
+     "flagged_by": null
+    }
+   ],
+   "matched_a_flagged_string": []
+  },
+  "with_urls": {
+   "file": "corpus/yara-rules/email/urls.yar",
+   "score": 37,
+   "band": "moderate",
+   "benign_files": 1,
+   "strings": [
+    {
+     "identifier": "$eml_01",
+     "files": 1,
+     "example": {
+      "file": "/usr/bin/openssl",
+      "offset": 759393,
+      "bytes": "From:"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$eml_02",
+     "files": 1,
+     "example": {
+      "file": "/usr/bin/openssl",
+      "offset": 759379,
+      "bytes": "To:"
+     },
+     "flagged_by": "OM101"
+    },
+    {
+     "identifier": "$eml_03",
+     "files": 1,
+     "example": {
+      "file": "/usr/bin/openssl",
+      "offset": 759404,
+      "bytes": "Subject:"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$url_regex",
+     "files": 1,
+     "example": {
+      "file": "/usr/bin/openssl",
+      "offset": 819269,
+      "bytes": "http://etherx.jabber.org/streams"
+     },
+     "flagged_by": null
+    }
+   ],
+   "matched_a_flagged_string": [
+    "$eml_02"
+   ]
+  },
+  "without_attachments": {
+   "file": "corpus/yara-rules/email/attachment.yar",
+   "score": 37,
+   "band": "moderate",
+   "benign_files": 3,
+   "strings": [
+    {
+     "identifier": "$eml_01",
+     "files": 3,
+     "example": {
+      "file": "/usr/bin/openssl",
+      "offset": 759393,
+      "bytes": "From:"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$eml_02",
+     "files": 3,
+     "example": {
+      "file": "/usr/bin/openssl",
+      "offset": 759379,
+      "bytes": "To:"
+     },
+     "flagged_by": "OM101"
+    },
+    {
+     "identifier": "$eml_03",
+     "files": 3,
+     "example": {
+      "file": "/usr/bin/openssl",
+      "offset": 759404,
+      "bytes": "Subject:"
+     },
+     "flagged_by": null
+    }
+   ],
+   "matched_a_flagged_string": [
+    "$eml_02"
+   ]
+  },
+  "without_images": {
+   "file": "corpus/yara-rules/email/image.yar",
+   "score": 67,
+   "band": "high",
+   "benign_files": 3,
+   "strings": [
+    {
+     "identifier": "$eml_01",
+     "files": 3,
+     "example": {
+      "file": "/usr/bin/openssl",
+      "offset": 759393,
+      "bytes": "From:"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$eml_02",
+     "files": 3,
+     "example": {
+      "file": "/usr/bin/openssl",
+      "offset": 759379,
+      "bytes": "To:"
+     },
+     "flagged_by": "OM101"
+    },
+    {
+     "identifier": "$eml_03",
+     "files": 3,
+     "example": {
+      "file": "/usr/bin/openssl",
+      "offset": 759404,
+      "bytes": "Subject:"
+     },
+     "flagged_by": null
+    }
+   ],
+   "matched_a_flagged_string": [
+    "$eml_02"
+   ]
+  },
+  "without_urls": {
+   "file": "corpus/yara-rules/email/urls.yar",
+   "score": 37,
+   "band": "moderate",
+   "benign_files": 2,
+   "strings": [
+    {
+     "identifier": "$eml_01",
+     "files": 2,
+     "example": {
+      "file": "/usr/lib/python3.10/email/base64mime.py",
+      "offset": 740,
+      "bytes": "From:"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$eml_02",
+     "files": 2,
+     "example": {
+      "file": "/usr/lib/python3.10/email/base64mime.py",
+      "offset": 735,
+      "bytes": "To:"
+     },
+     "flagged_by": "OM101"
+    },
+    {
+     "identifier": "$eml_03",
+     "files": 2,
+     "example": {
+      "file": "/usr/lib/python3.10/email/base64mime.py",
+      "offset": 776,
+      "bytes": "Subject:"
+     },
+     "flagged_by": null
+    }
+   ],
+   "matched_a_flagged_string": [
+    "$eml_02"
+   ]
+  }
+ }
+}

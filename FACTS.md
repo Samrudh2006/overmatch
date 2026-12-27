@@ -135,14 +135,14 @@ A flagged literal is 6.8x more likely to appear in an ordinary file than a contr
 The sample is small (38), and this measures the premise of one check, not the accuracy of
 the score.
 
-## 8. Browser and CLI agree: 5 fixtures, 6 rules, 0 mismatches
+## 8. Browser and CLI agree: 8 fixtures, 15 rules, 0 mismatches
 
 `tests/expected.json` pins the score, band and finding IDs for every fixture. Both builds
 are tested against it.
 
 ```bash
-python3 -m unittest discover -s tests -p 'test_*.py'   # 16 tests, 0 skipped
-node tests/parity.mjs                                  # 7 fixtures, 12 rules, 0 mismatches
+python3 -m unittest discover -s tests -p 'test_*.py'   # the runner check_all and CI both use
+node tests/parity.mjs                                  # 8 fixtures, 15 rules, 0 mismatches
 ```
 
 ## 9. Weights and bands
@@ -174,3 +174,28 @@ python3 measure.py          # writes results/measurement.json, prints the summar
 
 The script re-clones nothing: it reads `corpus/` as it stands, so check the commits in
 section 1 first. Every benign file is listed with its SHA-256 in `results/measurement.json`.
+
+## 10. Which string an ordinary file actually hit
+
+The benign scan says a rule fired. `scripts/attribute_benign.py` re-runs it for the
+rules that fired and records libyara's per-string report - identifier, file, offset and
+the bytes matched - so a finding points at the string a real file hit rather than only
+at the rule.
+
+`results/benign-strings.json`, run 2026-12-27T19:18:17Z:
+
+| Fact | Count |
+| --- | --- |
+| Benign files in the manifest | 700 |
+| Still present and hash-checked | 400 |
+| Rules that fired on the manifest | 87 |
+| Rules located in the corpora | 87 |
+| Rules attributed to a string | 37 |
+| Attributed rules whose matched string the linter already flags | 7 |
+
+The 300 missing files are the Windows PE samples, which are not in this environment;
+the attribution covers what can be hash-checked, and says so in the file. Of the 37
+attributed rules, 7 matched a string the linter names (OM101, OM105) and the rest
+matched literals it scores but never names - `From:` in `openssl` and in
+`email/base64mime.py`, for the four email-header rules. That is a gap in the generic
+list, and it is stated as one.

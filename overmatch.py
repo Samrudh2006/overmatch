@@ -615,8 +615,61 @@ def lint_file(path: str) -> list:
 # --------------------------------------------------------------------------
 
 
+def printable(data, limit=40):
+    """A short, safe rendering of the bytes a string matched, for a terminal."""
+    if not data:
+        return ""
+    out = []
+    for byte in data[:limit]:
+        ch = chr(byte)
+        out.append(ch if 32 <= byte < 127 else "\\x%02x" % byte)
+    text = "".join(out)
+    if len(data) > limit:
+        text += "..."
+    return text
+
+
+def attribute_hits(hits, path):
+    """Group yara match objects into {rule: {files, strings}}.
+
+    A finding tells you a rule is broad; the thing you need in order to fix it is
+    which of its strings an ordinary file actually hit, and where. libyara reports
+    that per string identifier, so it is recorded here rather than thrown away.
+
+    Pure: takes objects with .rule and .strings, so it can be tested without
+    yara-python installed.
+    """
+    out = {}
+    for hit in hits:
+        rec = out.setdefault(hit.rule, {"files": [], "strings": {}})
+        rec["files"].append(path)
+        for match in getattr(hit, "strings", None) or []:
+            ident = getattr(match, "identifier", "$?") or "$?"
+            entry = rec["strings"].setdefault(ident, {"files": [], "example": None})
+            entry["files"].append(path)
+            instances = getattr(match, "instances", None) or []
+            if entry["example"] is None and instances:
+                first = instances[0]
+                entry["example"] = {
+                    "file": path,
+                    "offset": getattr(first, "offset", 0),
+                    "bytes": printable(getattr(first, "matched_data", b"") or b""),
+                }
+    for rec in out.values():
+        rec["files"] = sorted(set(rec["files"]))
+        rec["strings"] = {
+            ident: {"files": sorted(set(v["files"])), "example": v["example"]}
+            for ident, v in rec["strings"].items()
+        }
+    return out
+
+
 def scan_benign(rule_files, benign_dir, chunk=150, timeout=30):
-    """Return (matches, note). matches maps rule name -> [benign file paths]."""
+    """Return (matches, note).
+
+    matches maps rule name -> {"files": [benign paths], "strings": {identifier:
+    {"files": [...], "example": {file, offset, bytes}}}}.
+    """
     try:
         import yara  # type: ignore
     except ImportError:
@@ -650,8 +703,18 @@ def scan_benign(rule_files, benign_dir, chunk=150, timeout=30):
                 hits = rules.match(path, timeout=timeout)
             except Exception:
                 continue
-            for hit in hits:
-                matches.setdefault(hit.rule, []).append(path)
+            for rule_name, rec in attribute_hits(hits, path).items():
+                merged = matches.setdefault(rule_name, {"files": [], "strings": {}})
+                merged["files"].extend(rec["files"])
+                for ident, entry in rec["strings"].items():
+                    into = merged["strings"].setdefault(ident, {"files": [], "example": None})
+                    into["files"].extend(entry["files"])
+                    if into["example"] is None:
+                        into["example"] = entry["example"]
+    for rec in matches.values():
+        rec["files"] = sorted(set(rec["files"]))
+        for entry in rec["strings"].values():
+            entry["files"] = sorted(set(entry["files"]))
     return matches, f"{len(benign)} benign files"
 
 
@@ -691,7 +754,16 @@ def render_text(results: list, stream=sys.stdout) -> None:
             if f["evidence"]:
                 stream.write(f"          {f['evidence'][:100]}\n")
         if r.get("benign_hits"):
-            stream.write(f"  FIRED ON BENIGN: {', '.join(r['benign_hits'][:5])}\n")
+            hits = r["benign_hits"]
+            more = "" if len(hits) <= 5 else f" (+{len(hits) - 5} more)"
+            stream.write(
+                f"  FIRED ON BENIGN: {', '.join(os.path.basename(p) for p in hits[:5])}{more}\n")
+            for entry in (r.get("benign_strings") or [])[:3]:
+                example = entry.get("example") or {}
+                stream.write(
+                    f"    on {entry['identifier']} in {len(entry['files'])} of {len(hits)} files"
+                    f", e.g. {os.path.basename(example.get('file', ''))}"
+                    f" offset {example.get('offset', 0)} bytes {example.get('bytes', '')!r}\n")
     s = summarise(results)
     stream.write(
         f"\n{s['rules']} rules, {s['flagged']} flagged ({s['flagged_pct']}%), "
@@ -738,7 +810,14 @@ def main(argv=None) -> int:
                 rule_files.append(path)
         matches, note = scan_benign(rule_files, args.benign)
         for r in results:
-            r["benign_hits"] = sorted(set(matches.get(r["rule"], [])))
+            rec = matches.get(r["rule"]) or {"files": [], "strings": {}}
+            r["benign_hits"] = list(rec["files"])
+            r["benign_strings"] = [
+                {"identifier": ident, "files": entry["files"], "example": entry["example"]}
+                for ident, entry in sorted(
+                    rec["strings"].items(),
+                    key=lambda kv: (-len(kv[1]["files"]), kv[0]))
+            ]
         sys.stderr.write(f"overmatch: benign scan - {note}, {len(matches)} rules fired\n")
 
     floor = BAND_ORDER[args.min_band]

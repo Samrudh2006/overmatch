@@ -65,14 +65,59 @@ def main() -> int:
     # The fixture and rule counts the page states under the tool must be the
     # ones tests/expected.json holds: a suite that grew from 6 rules to 15 while
     # the page still said 6 is a number nobody would check by hand.
-    expected_path = os.path.join(ROOT, "tests", "expected.json")
-    if os.path.exists(expected_path):
-        with open(expected_path, encoding="utf-8") as fh:
-            fixtures = json.load(fh)
-        want = "runs both over %d fixtures and %d rules" % (
-            len(fixtures), sum(len(v) for v in fixtures.values()))
-        if want not in page:
-            problems.append("the page does not state the current parity size (%r)" % want)
+    # The parity size is stated in three hand-written files. One guard for all
+    # three, because the sentence went stale in two of them at once.
+    parity_path = os.path.join(ROOT, "tests", "expected.json")
+    if os.path.exists(parity_path):
+        with open(parity_path, encoding="utf-8") as fh:
+            parity = json.load(fh)
+        nfix, nrules = len(parity), sum(len(v) for v in parity.values())
+        wanted_sentences = [
+            ("index.html", "runs both over %d fixtures and %d rules" % (nfix, nrules)),
+            ("README.md", "reports %d fixtures, %d rules, 0 mismatches" % (nfix, nrules)),
+            ("FACTS.md", "## 8. Browser and CLI agree: %d fixtures, %d rules, 0 mismatches"
+             % (nfix, nrules)),
+        ]
+        for name, sentence in wanted_sentences:
+            path = os.path.join(ROOT, name)
+            if not os.path.exists(path):
+                continue
+            with open(path, encoding="utf-8") as fh:
+                body = fh.read()
+            if sentence not in body:
+                problems.append("%s does not state the current parity size (%r)"
+                                % (name, sentence))
+
+    # The attribution figures on the page and in FACTS come from
+    # results/benign-strings.json, which is written by the scan itself.
+    attribution_path = os.path.join(ROOT, "results", "benign-strings.json")
+    if os.path.exists(attribution_path):
+        with open(attribution_path, encoding="utf-8") as fh:
+            attribution = json.load(fh)
+        fired = attribution["rules_fired"]
+        attributed = attribution["rules_attributed"]
+        flagged = attribution["rules_matched_a_flagged_string"]
+        verified = attribution["benign_verified"]
+        manifest = attribution["benign_manifest"]
+        page_sentence = ("%d of %d benign files still present and hash-checked: %d of the %d rules"
+                         % (verified, manifest, attributed, fired))
+        if page_sentence not in page:
+            problems.append("the page does not state the current attribution run (%r)"
+                            % page_sentence)
+        if "%d of those matched a string the linter already flags" % flagged not in page:
+            problems.append("the page does not state how many matched a flagged string (%d)"
+                            % flagged)
+        facts_path = os.path.join(ROOT, "FACTS.md")
+        if os.path.exists(facts_path):
+            with open(facts_path, encoding="utf-8") as fh:
+                facts = fh.read()
+            for label, value in (
+                ("Rules attributed to a string", attributed),
+                ("Attributed rules whose matched string the linter already flags", flagged),
+                ("Still present and hash-checked", verified),
+            ):
+                if "| %s | %d |" % (label, value) not in facts:
+                    problems.append("FACTS.md does not state %r as %d" % (label, value))
 
     # Any benign-match figure the page states must be the measured one. The page is
     # markup, so it is flattened first: "27<small> of 18,537</small>" hid a stale
@@ -96,7 +141,7 @@ def main() -> int:
         for problem in problems:
             print("page check: " + problem, file=sys.stderr)
         return 1
-    print("page numbers match the committed measurement (%d checks)" % (len(wanted) + 2))
+    print("page numbers match the committed measurement (%d checks)" % (len(wanted) + 11))
     return 0
 
 

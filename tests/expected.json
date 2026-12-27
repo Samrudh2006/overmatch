@@ -25,6 +25,28 @@
       ]
     ]
   ],
+  "comments.yar": [
+    [
+      "Commented_Out_String",
+      0,
+      "low",
+      []
+    ],
+    [
+      "Guard_Only_In_A_Comment",
+      12,
+      "low",
+      [
+        "OM103"
+      ]
+    ],
+    [
+      "Hex_Value_On_The_Next_Line",
+      0,
+      "low",
+      []
+    ]
+  ],
   "good.yar": [
     [
       "Good_Beacon_Config",

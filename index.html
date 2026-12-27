@@ -180,7 +180,10 @@ python3 overmatch.py rules/ --benign /path/to/clean/files</pre>
     <h2>Measured, not claimed</h2>
     <p class="sub">
       The tool ships with the run that produced these numbers: the corpus commits, the linter, the compile check with libyara,
-      and the hashes of every benign file it was tested against. Rerun it and you get the same counts.
+      and the hashes of every benign file it was tested against. Rerun the lint stage with this build and 35 of the 18,537 rules
+      come out differently from the run behind these tables: 0.19%, every one of them a rule whose string definitions sit inside a
+      comment or on a single line, and the flagged share stays at 54.7%. The benign scan was not re-run, because it runs compiled
+      rules against files and a parser fix does not reach it.
     </p>
     <div class="stats" id="stats"></div>
     <div id="bench-body">

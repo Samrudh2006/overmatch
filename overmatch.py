@@ -328,7 +328,9 @@ def parse_strings(text: str):
             break
         ident = m.group(0).split("=")[0].strip()
         j = m.end()
-        while j < n and text[j] in " \t":
+        # whitespace between the "=" and the value includes newlines: a hex
+        # pattern that opens its brace on the next line is valid YARA
+        while j < n and text[j] in " \t\r\n":
             j += 1
         if j >= n:
             break
@@ -463,6 +465,11 @@ def hex_stats(value: str):
 
 
 def lint_rule(name: str, tags: str, body: str) -> dict:
+    # Comments are blanked before anything is read, keeping every offset: a
+    # string definition commented out is not a string the rule carries, a
+    # "filesize" in a comment is not a guard, and a "description" in a comment
+    # is not a meta description.
+    body = clean(body)
     sections = split_sections(body)
     strings = parse_strings(sections["strings"])
     condition = re.sub(r"\s+", " ", sections["condition"]).strip()

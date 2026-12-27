@@ -218,7 +218,7 @@
     while ((m = STRING_DEF.exec(text)) !== null) {
       var ident = m[0].split("=")[0].trim();
       var j = m.index + m[0].length;
-      while (j < text.length && (text[j] === " " || text[j] === "\t")) j++;
+      while (j < text.length && /\s/.test(text[j])) j++;
       if (j >= text.length) break;
       var ch = text[j], entry = { id: ident, kind: null, raw: "", value: "", modifiers: "" };
       var end = j;
@@ -315,6 +315,11 @@
   }
 
   function lintRule(name, tags, body) {
+    /* Comments are blanked first, keeping every offset: a string definition
+       commented out is not a string the rule carries, a "filesize" in a
+       comment is not a guard, and a "description" in a comment is not a meta
+       description. */
+    body = blankComments(body);
     var sections = splitSections(body);
     var strings = parseStrings(sections.strings);
     var condition = sections.condition.replace(/\s+/g, " ").trim();

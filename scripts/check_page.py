@@ -42,12 +42,23 @@ def main() -> int:
         if rendered not in page:
             problems.append("%s: the measurement produces %r and the page does not show it" % (name, rendered))
 
-    # Any benign-match figure the page states must be the measured one.
-    for match in re.finditer(r"(\d+) of ([\d,]+)", page):
+    # Any benign-match figure the page states must be the measured one. The page is
+    # markup, so it is flattened first: "27<small> of 18,537</small>" hid a stale
+    # count behind a tag until this guard read the text instead of the source.
+    flat = re.sub(r"<[^>]+>", " ", page)
+    flat = re.sub(r"\s+", " ", flat)
+    for match in re.finditer(r"(\d+) of ([\d,]+)", flat):
         count, total = int(match.group(1)), int(match.group(2).replace(",", ""))
         if total == totals["rules"] and count not in (benign["rules_matching_any"], totals["files_compiled"]):
             problems.append("the page states %d of %s rules; the measurement says %d"
                             % (count, match.group(2), benign["rules_matching_any"]))
+
+    # The benign corpus size the page states must be the one the scan recorded.
+    for match in re.finditer(r"fired on ([\d,]+) benign files", flat):
+        stated = int(match.group(1).replace(",", ""))
+        if stated != benign["files"]:
+            problems.append("the page states %s benign files; the measurement scanned %d"
+                            % (match.group(1), benign["files"]))
 
     if problems:
         for problem in problems:

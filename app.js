@@ -481,7 +481,27 @@
     render(results);
   }
 
+  /* The markup this script expects. Pages serves the HTML with a ten-minute
+     cache and gives no header control, so a returning reader can run today's
+     script against yesterday's page. When that happens the script says so
+     instead of wiring listeners to elements that are not there. */
+  var MARKUP = "3";
+
+  function markupIsCurrent() {
+    return !!(document.body && document.body.getAttribute("data-markup") === MARKUP);
+  }
+
+  function sayStaleCopy() {
+    var host = document.getElementById("findings") || document.getElementById("main") || document.body;
+    if (!host) return;
+    var note = document.createElement("div");
+    note.className = "clean";
+    note.textContent = "This page is an older cached copy and the script behind it is newer, so the tool is not wired up. Reload the page to get the current one.";
+    if (host.firstChild) host.insertBefore(note, host.firstChild); else host.appendChild(note);
+  }
+
   function initTool() {
+    if (!markupIsCurrent()) { sayStaleCopy(); return; }
     els.input = document.getElementById("rules");
     els.results = document.getElementById("findings");
     els.summary = document.getElementById("summary");

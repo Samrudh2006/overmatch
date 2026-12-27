@@ -166,6 +166,20 @@ def main(argv=None):
             "matched_a_flagged_string": [s["identifier"] for s in hit_flagged],
         }
 
+    # The literals the score never names, with how many rules each one fired
+    # through: this is the list an author and a future check both want.
+    unnamed = {}
+    for name, rec in rules.items():
+        for entry in rec["strings"]:
+            if entry["flagged_by"]:
+                continue
+            key = (entry["example"] or {}).get("bytes", "")
+            slot = unnamed.setdefault(key, {"literal": key, "rules": [], "files": set()})
+            slot["rules"].append(name)
+            example_file = (entry["example"] or {}).get("file")
+            if example_file:
+                slot["files"].add(example_file)
+
     out = {
         "generated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "tool": overmatch.VERSION,
@@ -184,6 +198,12 @@ def main(argv=None):
         "rules_located": len(sources),
         "rules_attributed": len(rules),
         "rules_matched_a_flagged_string": flagged_rules,
+        "unnamed_literals": [
+            {"literal": slot["literal"], "rules": sorted(slot["rules"]),
+             "rule_count": len(set(slot["rules"])), "files": len(slot["files"])}
+            for slot in sorted(unnamed.values(),
+                               key=lambda v: (-len(set(v["rules"])), v["literal"]))
+        ],
         "rules": rules,
     }
     with open(args.out, "w", encoding="utf-8") as fh:

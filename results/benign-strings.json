@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-27T19:18:17Z",
+ "generated": "2026-12-27T19:27:08Z",
  "tool": "1.0.0",
  "libyara": "4.5.4",
  "method": "The benign scan from overmatch.py re-run for the rules that fired, recording libyara's per-string report: identifier, file, offset and the bytes matched. flagged_by is the finding whose detail names that identifier, so it says the linter had already pointed at the string the file matched, not that the match was predicted.",
@@ -11,6 +11,528 @@
  "rules_located": 87,
  "rules_attributed": 37,
  "rules_matched_a_flagged_string": 7,
+ "unnamed_literals": [
+  {
+   "literal": "From:",
+   "rules": [
+    "with_urls",
+    "without_attachments",
+    "without_images",
+    "without_urls"
+   ],
+   "rule_count": 4,
+   "files": 2
+  },
+  {
+   "literal": "Subject:",
+   "rules": [
+    "with_urls",
+    "without_attachments",
+    "without_images",
+    "without_urls"
+   ],
+   "rule_count": 4,
+   "files": 2
+  },
+  {
+   "literal": "\\x01#Eg",
+   "rules": [
+    "MD5_Constants",
+    "RIPEMD160_Constants",
+    "SHA1_Constants"
+   ],
+   "rule_count": 3,
+   "files": 2
+  },
+  {
+   "literal": "\\x89\\xab\\xcd\\xef",
+   "rules": [
+    "MD5_Constants",
+    "RIPEMD160_Constants",
+    "SHA1_Constants"
+   ],
+   "rule_count": 3,
+   "files": 2
+  },
+  {
+   "literal": "\\xfe\\xdc\\xba\\x98",
+   "rules": [
+    "MD5_Constants",
+    "RIPEMD160_Constants",
+    "SHA1_Constants"
+   ],
+   "rule_count": 3,
+   "files": 2
+  },
+  {
+   "literal": "vT2\\x10",
+   "rules": [
+    "MD5_Constants",
+    "RIPEMD160_Constants",
+    "SHA1_Constants"
+   ],
+   "rule_count": 3,
+   "files": 2
+  },
+  {
+   "literal": "VMware",
+   "rules": [
+    "VMWare_Detection",
+    "vmdetect"
+   ],
+   "rule_count": 2,
+   "files": 1
+  },
+  {
+   "literal": "\\xf0\\xe1\\xd2\\xc3",
+   "rules": [
+    "RIPEMD160_Constants",
+    "SHA1_Constants"
+   ],
+   "rule_count": 2,
+   "files": 1
+  },
+  {
+   "literal": " \\x83\\xb8\\xed",
+   "rules": [
+    "CRC32_poly_Constant"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "\"\\xae(\\xd7",
+   "rules": [
+    "SHA512_Constants"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "00102030405060708090",
+   "rules": [
+    "Big_Numbers0"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "3.0.8.335",
+   "rules": [
+    "IP"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "43333333333333333333333333333333",
+   "rules": [
+    "Big_Numbers1"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "::",
+   "rules": [
+    "IP"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": ":\\xf5O\\xa5",
+   "rules": [
+    "SHA2_BLAKE2_IVs"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": ";base64",
+   "rules": [
+    "possible_includes_base64_packed_functions"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmn...",
+   "rules": [
+    "BASE64_table"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "Borland",
+   "rules": [
+    "Borland"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "ELF",
+   "rules": [
+    "domain"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "FA0Q",
+   "rules": [
+    "possible_includes_base64_packed_functions"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "FDOPENDIR",
+   "rules": [
+    "ldpreload"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "SetThreadContext",
+   "rules": [
+    "ThreadControl__Context"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "\\x00\\x00!\\x10B c0\\x84@\\xa5P\\xc6`\\xe7p\\x08\\x81)\\x91J\\xa1k\\xb1\\x8c\\xc1\\xad\\xd1\\xce\\xe1\\xef\\xf11\\x12\\x10\\x02s2R\"...",
+   "rules": [
+    "CRC16_table"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "\\x00\\x00\\x00\\x00\\x960\\x07w,a\\x0e\\xee\\xbaQ\\x09\\x99\\x19\\xc4m\\x07",
+   "rules": [
+    "CRC32_table"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "\\x19\\xcd\\xe0[",
+   "rules": [
+    "SHA2_BLAKE2_IVs"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "\\x7fR\\x0eQ",
+   "rules": [
+    "SHA2_BLAKE2_IVs"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "\\x85\\xaeg\\xbb",
+   "rules": [
+    "SHA2_BLAKE2_IVs"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "\\x8ch\\x05\\x9b",
+   "rules": [
+    "SHA2_BLAKE2_IVs"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "\\x91D7q",
+   "rules": [
+    "SHA512_Constants"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "\\x98/\\x8aB",
+   "rules": [
+    "SHA512_Constants"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "\\xa5\\xdb\\xb5\\xe9",
+   "rules": [
+    "SHA512_Constants"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "\\xab\\xd9\\x83\\x1f",
+   "rules": [
+    "SHA2_BLAKE2_IVs"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "\\xb7\\x1d\\xc1\\x04",
+   "rules": [
+    "CRC32b_poly_Constant"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "\\xcf\\xfb\\xc0\\xb5",
+   "rules": [
+    "SHA512_Constants"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "\\xd6\\xc1b\\xca",
+   "rules": [
+    "SHA1_Constants"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "\\xe8\\x00\\x00\\x00\\x00]",
+   "rules": [
+    "maldoc_getEIP_method_1"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "accept",
+   "rules": [
+    "ldpreload"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "arenegyl",
+   "rules": [
+    "SipHash_big_endian_constants"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "base64_decode",
+   "rules": [
+    "android_meterpreter"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "cccccccccccccccccccccccccccccccccccccccc...",
+   "rules": [
+    "Big_Numbers2"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "c|w{\\xf2ko\\xc50\\x01g+\\xfe\\xd7\\xabv\\xca\\x82\\xc9}\\xfaYG\\xf0\\xad\\xd4\\xa2\\xaf\\x9c\\xa4r\\xc0",
+   "rules": [
+    "RijnDael_AES_CHAR"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "data_end",
+   "rules": [
+    "spyeye"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "deregisterTMCloneTab",
+   "rules": [
+    "contains_base64"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "dlopen",
+   "rules": [
+    "ldpreload"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "eval",
+   "rules": [
+    "android_meterpreter"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "exploit",
+   "rules": [
+    "Misc_Suspicious_Strings"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "f4556650ac31d35461610bac4ed81b1a181b2d8a...",
+   "rules": [
+    "Big_Numbers3"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "fopen64",
+   "rules": [
+    "ldpreload"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "g\\xe6\\x09j",
+   "rules": [
+    "SHA2_BLAKE2_IVs"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "http://etherx.jabber.org/streams",
+   "rules": [
+    "with_urls"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "http://www.gnu.org/software/bash",
+   "rules": [
+    "url"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "modnarod",
+   "rules": [
+    "SipHash_big_endian_constants"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "nown\\x00",
+   "rules": [
+    "RooterStrings"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "opendir",
+   "rules": [
+    "ldpreload"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "prot\\x00",
+   "rules": [
+    "RooterStrings"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "r\\xf3n<",
+   "rules": [
+    "SHA2_BLAKE2_IVs"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "readdir",
+   "rules": [
+    "ldpreload"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "readdir64",
+   "rules": [
+    "ldpreload"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "seed\\x00",
+   "rules": [
+    "RooterStrings"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "setybdet",
+   "rules": [
+    "SipHash_big_endian_constants"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "uespemos",
+   "rules": [
+    "SipHash_big_endian_constants"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "unlink",
+   "rules": [
+    "ldpreload"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "x\\xa4j\\xd7",
+   "rules": [
+    "MD5_Constants"
+   ],
+   "rule_count": 1,
+   "files": 1
+  }
+ ],
  "rules": {
   "BASE64_table": {
    "file": "corpus/yara-rules/crypto/crypto_signatures.yar",

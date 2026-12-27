@@ -213,6 +213,26 @@ without_images  [high 67/100]  corpus/yara-rules/email/image.yar
                 Subject:
 ```
 
+### The literals the score never names
+
+`results/benign-strings.json` also lists every literal that fired on an ordinary file
+without a finding naming it - 63 distinct literals across 79 rule-literals. The top of
+that list is the argument for reading it:
+
+| Literal | Rules that fired through it | Rules |
+| --- | --- | --- |
+| `From:` | 4 | with_urls, without_attachments, without_images, without_urls |
+| `Subject:` | 4 | with_urls, without_attachments, without_images, without_urls |
+| `\x01#Eg` | 3 | MD5_Constants, RIPEMD160_Constants, SHA1_Constants |
+| `\x89\xab\xcd\xef` | 3 | MD5_Constants, RIPEMD160_Constants, SHA1_Constants |
+| `\xfe\xdc\xba\x98` | 3 | MD5_Constants, RIPEMD160_Constants, SHA1_Constants |
+| `vT2\x10` | 3 | MD5_Constants, RIPEMD160_Constants, SHA1_Constants |
+
+`From:` and `Subject:` are email-header tokens that appear in `openssl` and in the
+Python standard library; the MD5 and SHA constants are the hash tables inside any crypto
+library. None of them is a short literal, so `OM101` does not name them, and none is on
+the generic list, so `OM105` does not either. They are the literals to lengthen or pair.
+
 `OM111` carries weight 0. It is only observable with files, and the score is computed
 from rule text alone, so letting it weigh anything would make two runs of the same rule
 disagree depending on which files the caller happened to pass. The same rule scores

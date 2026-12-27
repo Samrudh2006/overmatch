@@ -184,6 +184,9 @@ python3 overmatch.py rules/ --benign /path/to/clean/files</pre>
       and the hashes of every benign file it was tested against. Each stage carries its own run date in
       <code>results/measurement.json</code>, and the note under the tables says which date each number comes from: the lint stage
       is re-run whenever the linter changes, and the benign scan, which needs the files themselves, keeps the date it was taken.
+      That is why the dates differ: the compile check and the corpus scan need libyara and the pinned benign files, and this
+      environment does not hold them, so those two keep their 24 Dec date. The lint re-run on 27 Dec read the same 1,322 rule files,
+      unchanged since, so the figures beside each other describe the same corpus on two dates rather than two corpora.
     </p>
     <div class="stats" id="stats"></div>
     <div id="bench-body">
@@ -228,7 +231,7 @@ python3 overmatch.py rules/ --benign /path/to/clean/files</pre>
   </footer>
 
 </div>
-<script src="app.js?v=a04b78c78e"></script>
+<script src="app.js?v=5f05fe6ccb"></script>
 <script>
 (function(){
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;

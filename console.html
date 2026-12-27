@@ -151,7 +151,7 @@ td.f{word-break:break-word;max-width:250px;color:var(--soft)}
   (<code class="mono">--benign</code>). Both are in the CLI, and <a href="./index.html#limits">the page</a> says why.</p>
 </div></main>
 <script type="module">
-import { lintText, lintRule, summarise, VERSION } from "./lint.mjs?v=3def854476";
+import { lintText, lintRule, summarise, VERSION } from "./lint.mjs?v=d69aadff43";
 const $ = (id) => document.getElementById(id);
 const input = $("rules"), status = $("status"), lintBtn = $("lint"), results = $("results");
 
@@ -282,6 +282,9 @@ async function sha256(text) {
 }
 
 async function buildReport(text) {
+  /* The hook is exposed as window.overmatchConsole.report, so it can be called
+     with nothing; the console means "the rule in the box", not a crash. */
+  if (typeof text !== "string") text = (input && input.value) || "";
   const started = performance.now();
   const results = lintText(text);
   const ms = performance.now() - started;

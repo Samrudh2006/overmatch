@@ -413,6 +413,9 @@
   }
 
   function lintText(text) {
+    if (typeof text !== "string") {
+      throw new TypeError("lintText needs the rule source as a string");
+    }
     return findRules(text).map(function (r) { return lintRule(r.name, r.tags, text.slice(r.start, r.end)); });
   }
 

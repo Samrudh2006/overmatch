@@ -50,6 +50,8 @@ def main() -> int:
          % (_day(m["stages"]["lint"]["run"]), _day(m["stages"]["compile"]["run"]))),
         ("strip: flagged date", "lint re-run %s" % _day(m["stages"]["lint"]["run"])),
         ("strip: scan date", "Scan run %s" % _day(m["stages"]["scan"]["run"])),
+        # The dates raise "are these comparable"; the page has to answer it.
+        ("why the dates differ", "those two keep their %s date" % _day(m["stages"]["compile"]["run"])),
         # The count, not only the percentage: 10,142 and 10,134 both round to
         # 54.7%, so the percentage alone cannot catch a stale count.
         ("rules flagged count", "{:,}".format(m["summary"]["flagged"])),
@@ -120,6 +122,16 @@ def main() -> int:
         if "%d of those matched a string the linter already flags" % flagged not in page:
             problems.append("the page does not state how many matched a flagged string (%d)"
                             % flagged)
+        # The unnamed-literal table in FACTS is the measurement's own list.
+        top = (attribution.get("unnamed_literals") or [{}])[0]
+        if top:
+            row = "| `%s` | %d |" % (top["literal"].replace("|", "\\|"), top["rule_count"])
+            facts_path = os.path.join(ROOT, "FACTS.md")
+            if os.path.exists(facts_path):
+                with open(facts_path, encoding="utf-8") as fh:
+                    if row not in fh.read():
+                        problems.append("FACTS.md does not list the top unnamed literal (%r)" % row)
+
         facts_path = os.path.join(ROOT, "FACTS.md")
         if os.path.exists(facts_path):
             with open(facts_path, encoding="utf-8") as fh:

@@ -22,6 +22,20 @@ vm.createContext(ctx);
 vm.runInContext(src, ctx, { filename: "app.js" });
 
 const lint = ctx.window.overmatch.lintText;
+
+/* A caller that passes nothing should get a clear TypeError, not a crash from
+ * inside the comment scanner - the console exposes the linter as a hook. */
+let guardFailures = 0;
+try {
+  lint(undefined);
+  guardFailures++;
+  console.log("GUARD MISSING app.js lintText(undefined) returned instead of throwing");
+} catch (err) {
+  if (err.name !== "TypeError" || !/rule source/.test(err.message)) {
+    guardFailures++;
+    console.log(`GUARD WRONG app.js lintText(undefined) threw ${err.name}: ${err.message}`);
+  }
+}
 const expected = JSON.parse(fs.readFileSync(path.join(here, "expected.json"), "utf8"));
 
 let rules = 0;
@@ -84,5 +98,5 @@ for (const name of Object.keys(structureExpected).sort()) {
     console.log(`STRUCTURE MISMATCH ${name}\n  want ${JSON.stringify(structureExpected[name])}\n  got  ${JSON.stringify(got)}`);
   }
 }
-console.log(`${Object.keys(expected).length} fixtures, ${rules} rules, ${mismatches} mismatches, ${summaryMismatches} summary mismatches, ${structureMismatches} structure mismatches`);
-process.exit(mismatches || summaryMismatches || structureMismatches ? 1 : 0);
+console.log(`${Object.keys(expected).length} fixtures, ${rules} rules, ${mismatches} mismatches, ${summaryMismatches} summary mismatches, ${structureMismatches} structure mismatches, ${guardFailures} guard failures`);
+process.exit(mismatches || summaryMismatches || structureMismatches || guardFailures ? 1 : 0);

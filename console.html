@@ -81,6 +81,8 @@ td.f{word-break:break-word;max-width:250px;color:var(--soft)}
 .hidden{display:none}
 @media (max-width:720px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.fig:nth-child(2){border-right:0}
  .fig:nth-child(1),.fig:nth-child(2){border-bottom:1px solid var(--line)}h1{font-size:30px}}
+/* A thumb needs 44px; measured at 390px these buttons were 35px tall. */
+@media (max-width:700px){button{min-height:44px}.topbar .wrap{height:auto;padding:10px 0;gap:12px}.topbar a{display:inline-block;padding:12px 0}}
 </style>
 </head>
 <body>

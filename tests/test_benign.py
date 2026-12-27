@@ -66,3 +66,41 @@ class AttributeHits(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class BenignFindings(unittest.TestCase):
+    """A rule that fires on a benign file through an unnamed literal gets OM111."""
+
+    def rule(self):
+        return overmatch.lint_text(
+            'rule R : t\n{\n    meta:\n        description = "d"\n'
+            '    strings:\n        $a = "From:"\n        $b = "To:"\n'
+            '    condition:\n        any of them\n}\n')[0]
+
+    def strings(self):
+        return [
+            {"identifier": "$a", "files": ["/b/x.py"],
+             "example": {"file": "/b/x.py", "offset": 740, "bytes": "From:"}},
+            {"identifier": "$b", "files": ["/b/x.py"],
+             "example": {"file": "/b/x.py", "offset": 735, "bytes": "To:"}},
+        ]
+
+    def test_names_the_string_the_file_matched(self):
+        found = overmatch.benign_findings(self.rule(), self.strings())
+        details = [f["detail"] for f in found]
+        self.assertEqual(len(found), 1, details)
+        self.assertIn("$a matched x.py at offset 740", details[0])
+        self.assertEqual(found[0]["evidence"], "From:")
+
+    def test_a_string_a_finding_already_names_is_not_repeated(self):
+        # $b is 3 bytes, so OM101 already names it; only $a is unnamed here.
+        found = overmatch.benign_findings(self.rule(), self.strings())
+        self.assertEqual([f["detail"].split()[0] for f in found], ["$a"])
+
+    def test_it_carries_no_weight_so_no_published_score_moves(self):
+        rule = self.rule()
+        before = rule["score"]
+        for finding in overmatch.benign_findings(rule, self.strings()):
+            rule["findings"].append(finding)
+        self.assertEqual(rule["score"], before)
+        self.assertEqual(overmatch.FINDINGS["OM111"]["weight"], 0)

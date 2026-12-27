@@ -120,6 +120,47 @@ def main() -> int:
                 if "| %s | %d |" % (label, value) not in facts:
                     problems.append("FACTS.md does not state %r as %d" % (label, value))
 
+    # The README's checks table states a severity and a weight for every finding.
+    # Both live in overmatch.FINDINGS, so a weight that changes in code and not in
+    # the table is a documented number that is wrong.
+    sys.path.insert(0, ROOT)
+    try:
+        import overmatch  # noqa: E402
+    except Exception as exc:  # pragma: no cover
+        problems.append("could not import overmatch to check the findings table: %s" % exc)
+        overmatch = None
+    if overmatch is not None:
+        readme_path = os.path.join(ROOT, "README.md")
+        if os.path.exists(readme_path):
+            with open(readme_path, encoding="utf-8") as fh:
+                readme = fh.read()
+            rows = re.findall(r"^\| (OM\d{3}) \|.*\| (low|medium|high|severe) \| (\d+) \|", readme, re.M)
+            if not rows:
+                problems.append("README.md has no findings table rows to check")
+            seen = set()
+            for fid, severity, weight in rows:
+                seen.add(fid)
+                meta = overmatch.FINDINGS.get(fid)
+                if not meta:
+                    problems.append("README.md documents %s, which overmatch.py does not define" % fid)
+                    continue
+                if meta["severity"] != severity:
+                    problems.append("README.md says %s is %s; overmatch.py says %s"
+                                    % (fid, severity, meta["severity"]))
+                if meta["weight"] != int(weight):
+                    problems.append("README.md says %s weighs %s; overmatch.py says %d"
+                                    % (fid, weight, meta["weight"]))
+            for fid in overmatch.FINDINGS:
+                if fid not in seen:
+                    problems.append("overmatch.py defines %s, which README.md does not document" % fid)
+        # A finding the page names has to exist, and the file-backed one may never
+        # carry weight: it would make the same rule score differently per caller.
+        for fid in set(re.findall(r"\bOM\d{3}\b", page)):
+            if fid not in overmatch.FINDINGS:
+                problems.append("the page names %s, which overmatch.py does not define" % fid)
+        if "OM111" in page and overmatch.FINDINGS.get("OM111", {}).get("weight") != 0:
+            problems.append("OM111 is named on the page and must carry weight 0")
+
     # Any benign-match figure the page states must be the measured one. The page is
     # markup, so it is flattened first: "27<small> of 18,537</small>" hid a stale
     # count behind a tag until this guard read the text instead of the source.
@@ -142,7 +183,7 @@ def main() -> int:
         for problem in problems:
             print("page check: " + problem, file=sys.stderr)
         return 1
-    print("page numbers match the committed measurement (%d checks)" % (len(wanted) + 11))
+    print("page numbers match the committed measurement (%d checks)" % (len(wanted) + 12))
     return 0
 
 

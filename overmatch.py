@@ -127,6 +127,22 @@ FINDINGS = {
         "why": "Tags are how a rule is scoped and excluded later.",
         "fix": "Add tags such as the family, the platform and the ATT&CK technique.",
     },
+    "OM111": {
+        "title": "Fires on a benign file through a literal the generic list does not name",
+        "severity": "high",
+        "weight": 0,
+        "why": (
+            "The rule matched a file you said is benign, on a string no finding here "
+            "names. The score called the rule broad; this says which string made it "
+            "match, so the fix is that literal rather than a guess. It carries no "
+            "weight because it needs files to be observed at all, and the score is "
+            "computed from rule text alone."
+        ),
+        "fix": (
+            "Lengthen or anchor that literal, or require it next to a second string "
+            "that is not present in ordinary files."
+        ),
+    },
 }
 
 BANDS = [
@@ -664,6 +680,54 @@ def attribute_hits(hits, path):
     return out
 
 
+def named_identifiers(rule):
+    """Identifiers that a finding on this rule already names, with the finding id.
+
+    The finding detail names the string ("$a is 2 byte(s)", "$b is a generic
+    literal"), so the link from a matched string to the finding about it is read
+    from the finding rather than re-derived from the literal.
+    """
+    out = {}
+    for finding in rule.get("findings", []):
+        for token in (finding.get("detail") or "").split():
+            if token.startswith("$") and len(token) > 1:
+                out.setdefault(token.strip(",.;:"), finding["id"])
+    return out
+
+
+def benign_findings(rule, strings):
+    """OM111 for each benign match the rule's own findings do not already name.
+
+    Pure: takes a linted rule and the attribution from scan_benign, so it is
+    testable without yara-python. The score is not touched - OM111 carries weight
+    0 - because a finding that needs files cannot be part of a score computed
+    from rule text.
+    """
+    named = named_identifiers(rule)
+    out = []
+    for entry in strings or []:
+        ident = entry.get("identifier")
+        if not ident or ident in named:
+            continue
+        example = entry.get("example") or {}
+        files = entry.get("files") or []
+        where = os.path.basename(example.get("file") or (files[0] if files else ""))
+        detail = (
+            "%s matched %s at offset %s in %d benign file(s); no finding here names it"
+            % (ident, where, example.get("offset", 0), len(files)))
+        out.append({
+            "id": "OM111",
+            "title": FINDINGS["OM111"]["title"],
+            "severity": FINDINGS["OM111"]["severity"],
+            "weight": FINDINGS["OM111"]["weight"],
+            "why": FINDINGS["OM111"]["why"],
+            "fix": FINDINGS["OM111"]["fix"],
+            "detail": detail,
+            "evidence": example.get("bytes", ""),
+        })
+    return out
+
+
 def scan_benign(rule_files, benign_dir, chunk=150, timeout=30):
     """Return (matches, note).
 
@@ -818,6 +882,10 @@ def main(argv=None) -> int:
                     rec["strings"].items(),
                     key=lambda kv: (-len(kv[1]["files"]), kv[0]))
             ]
+            for finding in benign_findings(r, r["benign_strings"]):
+                if not any(f["id"] == "OM111" and f["detail"] == finding["detail"]
+                           for f in r["findings"]):
+                    r["findings"].append(finding)
         sys.stderr.write(f"overmatch: benign scan - {note}, {len(matches)} rules fired\n")
 
     floor = BAND_ORDER[args.min_band]

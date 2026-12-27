@@ -82,19 +82,7 @@ def rule_sources(names):
     return found
 
 
-def flagged_identifiers(rule):
-    """Identifiers the linter itself already complains about.
-
-    The finding detail names the string ("$a is 2 byte(s)"), so the link from
-    "this string matched" to "this finding was about it" is read from the
-    finding rather than re-derived.
-    """
-    out = {}
-    for finding in rule.get("findings", []):
-        for token in (finding.get("detail") or "").split():
-            if token.startswith("$") and len(token) > 1:
-                out.setdefault(token.strip(",.;"), finding["id"])
-    return out
+flagged_identifiers = overmatch.named_identifiers
 
 
 def main(argv=None):

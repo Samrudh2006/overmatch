@@ -85,8 +85,9 @@ flowchart LR
 | OM108 | Rule rests on a single string | medium | 15 | Add a second, independent string |
 | OM109 | No meta description | low | 3 | Add `description`, `author`, `reference` |
 | OM110 | No tags | low | 2 | Add family, platform and technique tags |
+| OM111 | Fires on a benign file through a literal the generic list does not name | high | 0 | Lengthen or anchor that literal, or pair it with a string ordinary files do not carry |
 
-Every finding carries the reason it matters and the fix, not just the ID.
+Every finding carries the reason it matters and the fix, not just the ID. `OM111` is the one finding that needs files: it only appears with `--benign`, it names the string, the file and the offset where an ordinary file matched, and it carries weight 0 so it can never move a score that was measured from rule text.
 
 ## Quick start
 

@@ -199,3 +199,21 @@ attributed rules, 7 matched a string the linter names (OM101, OM105) and the res
 matched literals it scores but never names - `From:` in `openssl` and in
 `email/base64mime.py`, for the four email-header rules. That is a gap in the generic
 list, and it is stated as one.
+
+The CLI reports that case as `OM111`, so the author is not left with "your rule is broad":
+
+```
+$ python3 overmatch.py corpus/yara-rules/email/image.yar --benign <dir of files you trust>
+without_images  [high 67/100]  corpus/yara-rules/email/image.yar
+  OM101  high   String shorter than 4 bytes - $eml_02 is 3 byte(s)
+  OM111  high   Fires on a benign file through a literal the generic list does not name
+                - $eml_01 matched base64mime.py at offset 740 in 2 benign file(s); no finding here names it
+                From:
+  OM111  high   ... $eml_03 matched base64mime.py at offset 776 in 2 benign file(s) ...
+                Subject:
+```
+
+`OM111` carries weight 0. It is only observable with files, and the score is computed
+from rule text alone, so letting it weigh anything would make two runs of the same rule
+disagree depending on which files the caller happened to pass. The same rule scores
+67/100 with and without `--benign`; only the findings list grows.

@@ -513,7 +513,9 @@
     if (!run) return "at an unrecorded time";
     var d = new Date(run);
     if (isNaN(d.getTime())) return esc(run);
-    return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+    /* UTC, so the date on the page is the date in the file and not the
+       reader's midnight. */
+    return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
   }
 
   function initBench() {

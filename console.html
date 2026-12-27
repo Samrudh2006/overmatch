@@ -105,6 +105,7 @@ td.f{word-break:break-word;max-width:250px;color:var(--soft)}
       <button class="ghost" id="sample">Weak example</button>
       <button class="ghost" id="sample-good">Strong example</button>
       <button class="ghost" id="clear">Clear</button>
+      <button class="ghost" id="export" disabled>Download report</button>
       <span class="hint">runs in this tab &middot; nothing leaves the page</span>
     </div>
     <div class="figs hidden" id="figs">
@@ -146,7 +147,7 @@ td.f{word-break:break-word;max-width:250px;color:var(--soft)}
   (<code class="mono">--benign</code>). Both are in the CLI, and <a href="./index.html#limits">the page</a> says why.</p>
 </div></main>
 <script type="module">
-import { lintText, lintRule } from "./lint.mjs?v=7ca4f3d20d";
+import { lintText, lintRule, summarise, VERSION } from "./lint.mjs?v=edab00ab8f";
 const $ = (id) => document.getElementById(id);
 const input = $("rules"), status = $("status"), lintBtn = $("lint"), results = $("results");
 
@@ -252,6 +253,7 @@ $("clear").addEventListener("click", () => { input.value = ""; run(); input.focu
    there is nothing to wait for here: a failed import would have stopped the
    module before this line. */
 lintBtn.disabled = false;
+$("export").disabled = false;
 {
   /* A stranger should see a real result before typing anything, and the first
      keystroke should replace it: the example is selected, not just present. */
@@ -260,6 +262,65 @@ lintBtn.disabled = false;
   input.focus();
   status.textContent = "example loaded - replace it with your own rule, or click Clear";
 }
+
+/* ---- the report: the same shape the CLI writes with --json ---- */
+async function sha256(text) {
+  const bytes = new TextEncoder().encode(text);
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function buildReport(text) {
+  const started = performance.now();
+  const results = lintText(text);
+  const ms = performance.now() - started;
+  return {
+    tool: "overmatch",
+    version: VERSION,
+    summary: summarise(results),
+    rules: results,
+    source: {
+      sha256: await sha256(text),
+      characters: text.length,
+      lint_ms: Math.round(ms * 10) / 10,
+      checked: new Date().toISOString(),
+      where: "browser console, this page"
+    }
+  };
+}
+
+async function downloadReport() {
+  const text = input.value || "";
+  let report;
+  try {
+    report = await buildReport(text);
+  } catch (err) {
+    status.textContent = "the linter threw on this input: " + err.message;
+    return;
+  }
+  if (!report.rules.length) {
+    status.textContent = "nothing to export: no rule in this text";
+    return;
+  }
+  const blob = new Blob([JSON.stringify(report, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
+  a.href = url;
+  a.download = "overmatch-report-" + stamp + ".json";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+  status.textContent = "report written: " + report.rules.length +
+    (report.rules.length === 1 ? " rule" : " rules") + ", same shape as overmatch --json";
+}
+
+/* Exposed so the report can be checked from outside the page: the same object
+   the download writes is what a reader can compare with overmatch --json. */
+window.overmatchConsole = { report: buildReport };
+
+$("export").addEventListener("click", downloadReport);
 
 /* ---- the committed slice, unchanged in what it checks ---- */
 const sliceStatus = $("slice-status"), runBtn = $("run");

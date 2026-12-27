@@ -584,5 +584,28 @@
     initTool(); initBench();
   }
 
-  window.overmatch = { lintText: lintText, FINDINGS: FINDINGS, VERSION: VERSION };
+  /* The same aggregate overmatch.py prints under "summary" in --json, so a
+     report exported from this page and a report from the CLI carry the same
+     numbers for the same rules. */
+  function summarise(results) {
+    var byFinding = {}, bands = { low: 0, moderate: 0, high: 0, severe: 0 };
+    Object.keys(FINDINGS).forEach(function (fid) { byFinding[fid] = 0; });
+    var total = 0;
+    results.forEach(function (r) {
+      bands[r.band] += 1;
+      total += r.score;
+      r.findings.forEach(function (f) { byFinding[f.id] += 1; });
+    });
+    var flagged = results.length - bands.low;
+    return {
+      rules: results.length,
+      flagged: flagged,
+      flagged_pct: results.length ? Math.round(1000 * flagged / results.length) / 10 : 0,
+      bands: bands,
+      by_finding: byFinding,
+      mean_score: results.length ? Math.round(10 * total / results.length) / 10 : 0
+    };
+  }
+
+  window.overmatch = { lintText: lintText, summarise: summarise, FINDINGS: FINDINGS, VERSION: VERSION };
 })();

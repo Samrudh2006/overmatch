@@ -36,5 +36,40 @@ for (const name of Object.keys(expected).sort()) {
     console.log(`MISMATCH ${name}\n  want ${JSON.stringify(want)}\n  got  ${JSON.stringify(got)}`);
   }
 }
-console.log(`${Object.keys(expected).length} fixtures, ${rules} rules, ${mismatches} mismatches`);
-process.exit(mismatches ? 1 : 0);
+/* The summary the page puts in an exported report has to be the summary the CLI
+ * prints, and expected.json already holds the per-rule score, band and finding
+ * ids that Python produced. So the summary is rebuilt here from those rows and
+ * compared with summarise() over the same text: if the two disagree, a report
+ * from the page and a report from the CLI would carry different numbers for the
+ * same rules. */
+const summarise = ctx.window.overmatch.summarise;
+let summaryMismatches = 0;
+for (const name of Object.keys(expected).sort()) {
+  const text = fs.readFileSync(path.join(here, "fixtures", name), "utf8");
+  const rows = expected[name];
+  const bands = { low: 0, moderate: 0, high: 0, severe: 0 };
+  const byFinding = {};
+  let total = 0;
+  for (const [, score, band, ids] of rows) {
+    bands[band] += 1;
+    total += score;
+    for (const id of ids) byFinding[id] = (byFinding[id] || 0) + 1;
+  }
+  const flagged = rows.length - bands.low;
+  const want = {
+    rules: rows.length,
+    flagged,
+    flagged_pct: rows.length ? Math.round(1000 * flagged / rows.length) / 10 : 0,
+    bands,
+    by_finding: byFinding,
+    mean_score: rows.length ? Math.round(10 * total / rows.length) / 10 : 0,
+  };
+  const got = summarise(lint(text));
+  const trim = (o) => ({ ...o, by_finding: Object.fromEntries(Object.entries(o.by_finding).filter(([, n]) => n > 0).sort(([a], [b]) => a.localeCompare(b))) });
+  if (JSON.stringify(trim(want)) !== JSON.stringify(trim(got))) {
+    summaryMismatches++;
+    console.log(`SUMMARY MISMATCH ${name}\n  want ${JSON.stringify(trim(want))}\n  got  ${JSON.stringify(trim(got))}`);
+  }
+}
+console.log(`${Object.keys(expected).length} fixtures, ${rules} rules, ${mismatches} mismatches, ${summaryMismatches} summary mismatches`);
+process.exit(mismatches || summaryMismatches ? 1 : 0);

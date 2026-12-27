@@ -2,7 +2,7 @@
  "banner": {
   "file": "banner.png",
   "source": "banner.html",
-  "source_sha256": "0205eb5edb060992ff29e60ed298148c1641389b709d662fc6fd211a69a6b95a"
+  "source_sha256": "3576b2b9955be0dc227c502c4a0170da1cb5a321da2b4d01bcd0ec8249879f65"
  },
  "images": {
   "docs/img/om-hero-1440.png": {

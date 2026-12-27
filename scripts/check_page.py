@@ -122,7 +122,9 @@ def main() -> int:
             ("README.md", "reports %d fixtures, %d rules, 0 mismatches" % (nfix, nrules)),
             ("FACTS.md", "## 8. Browser and CLI agree: %d fixtures, %d rules, 0 mismatches"
              % (nfix, nrules)),
-            ("banner.html", "%d fixtures &middot; 0 mismatches" % nfix),
+            # The banner's count is a placeholder filled from the parity data, so what
+            # is checked here is that it stayed a template rather than a typed number.
+            ("banner.html", "{{fixtures}} fixtures &middot; 0 mismatches"),
         ]
         for name, sentence in wanted_sentences:
             path = os.path.join(ROOT, name)

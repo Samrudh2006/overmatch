@@ -56,7 +56,7 @@ def guards() -> list:
     # Generators that can verify their own output belong in the run, not only in the
     # meta-guard: a file that is checked only by the guard that proves guards fail is
     # checked once removed from the list.
-    for name in ("make_favicon.py",):
+    for name in ("make_favicon.py", "make_banner.py"):
         path = os.path.join(ROOT, "scripts", name)
         if os.path.exists(path) and _supports(path, "--check"):
             found.append((path, ["--check"]))

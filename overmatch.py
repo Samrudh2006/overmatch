@@ -127,6 +127,21 @@ FINDINGS = {
         "why": "Tags are how a rule is scoped and excluded later.",
         "fix": "Add tags such as the family, the platform and the ATT&CK technique.",
     },
+    "OM112": {
+        "title": "Literal is a well-known algorithm or format constant",
+        "severity": "medium",
+        "weight": 0,
+        "why": (
+            "This literal is a published constant - an initialisation vector, a table "
+            "opening, a container magic - so every implementation of that algorithm or "
+            "format contains it. A rule built on it matches libraries that have nothing "
+            "to do with the thing you are hunting."
+        ),
+        "fix": (
+            "Keep the constant only if it is paired with a string unique to the family, "
+            "and anchor it to a structural test such as the header the constant lives in."
+        ),
+    },
     "OM111": {
         "title": "Fires on a benign file through a literal the generic list does not name",
         "severity": "high",
@@ -144,6 +159,51 @@ FINDINGS = {
         ),
     },
 }
+
+# A curated list, deliberately short: constants whose presence in ordinary software is
+# structural rather than accidental. A long list of hex strings would be the generic
+# literal check again, and would say nothing an author could act on.
+CONSTANTS = [
+    ("the MD5 initialisation vector, word 1", bytes.fromhex("01234567")),
+    ("the MD5 initialisation vector, word 2", bytes.fromhex("89abcdef")),
+    ("the MD5 initialisation vector, word 3", bytes.fromhex("fedcba98")),
+    ("the MD5 initialisation vector, word 4", bytes.fromhex("76543210")),
+    ("the SHA-1 initialisation vector, word 1", bytes.fromhex("67452301")),
+    ("the SHA-1 initialisation vector, word 2", bytes.fromhex("efcdab89")),
+    ("the SHA-256 initialisation vector, word 1", bytes.fromhex("6a09e667")),
+    ("the MD5/SHA-1 round constant", bytes.fromhex("d76aa478")),
+    ("the AES S-box opening", bytes.fromhex("637c777b")),
+    ("the base64 alphabet", b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"),
+    ("the ZIP local-file header", b"PK\x03\x04"),
+    ("the gzip header", bytes.fromhex("1f8b08")),
+    ("the ELF header", bytes.fromhex("7f454c46")),
+    ("the PNG signature", bytes.fromhex("89504e47")),
+]
+
+
+def hex_bytes(value: str):
+    """Decode a hex string with no wildcards or jumps to bytes, else None."""
+    body = value.strip()
+    if body.startswith("{"):
+        body = body[1:]
+    if body.endswith("}"):
+        body = body[:-1]
+    tokens = body.split()
+    out = bytearray()
+    for token in tokens:
+        if len(token) != 2 or any(c not in "0123456789abcdefABCDEF" for c in token):
+            return None
+        out.append(int(token, 16))
+    return bytes(out) if out else None
+
+
+def constant_for(raw: bytes):
+    """The curated constant a literal is, or None."""
+    for name, value in CONSTANTS:
+        if raw == value:
+            return name
+    return None
+
 
 BANDS = [
     (70, "severe"),
@@ -539,6 +599,15 @@ def lint_rule(name: str, tags: str, body: str) -> dict:
         )
 
     for s in strings:
+        raw_for_constant = None
+        if s["kind"] == "text":
+            raw_for_constant = literal_bytes(s["value"])
+        elif s["kind"] == "hex":
+            raw_for_constant = hex_bytes(s["value"])
+        if raw_for_constant:
+            constant = constant_for(raw_for_constant)
+            if constant:
+                add("OM112", f"{s['id']} is {constant}", s["raw"])
         if s["kind"] == "text":
             raw = literal_bytes(s["value"])
             mods = s["modifiers"].lower()

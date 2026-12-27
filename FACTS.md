@@ -135,14 +135,14 @@ A flagged literal is 6.8x more likely to appear in an ordinary file than a contr
 The sample is small (38), and this measures the premise of one check, not the accuracy of
 the score.
 
-## 8. Browser and CLI agree: 8 fixtures, 15 rules, 0 mismatches
+## 8. Browser and CLI agree: 9 fixtures, 16 rules, 0 mismatches
 
 `tests/expected.json` pins the score, band and finding IDs for every fixture. Both builds
 are tested against it.
 
 ```bash
 python3 -m unittest discover -s tests -p 'test_*.py'   # the runner check_all and CI both use
-node tests/parity.mjs                                  # 8 fixtures, 15 rules, 0 mismatches
+node tests/parity.mjs                                  # 9 fixtures, 16 rules, 0 mismatches
 ```
 
 ## 9. Weights and bands
@@ -232,6 +232,14 @@ that list is the argument for reading it:
 Python standard library; the MD5 and SHA constants are the hash tables inside any crypto
 library. None of them is a short literal, so `OM101` does not name them, and none is on
 the generic list, so `OM105` does not either. They are the literals to lengthen or pair.
+
+`OM112` names the constant instead: a curated table of published values - the MD5, SHA-1
+and SHA-256 initialisation vectors, the MD5/SHA-1 round constant, the AES S-box opening,
+the base64 alphabet, ZIP, gzip, ELF and PNG magics - and a rule whose string is one of
+them is told which one, and that every implementation of that algorithm contains it. It
+is rule text only, so the browser runs it too, and `tests/test_constants.py` checks that
+`lint.mjs` carries the same table: a constant added to one build and not the other is a
+page that disagrees with the CLI about the same rule.
 
 `OM111` carries weight 0. It is only observable with files, and the score is computed
 from rule text alone, so letting it weigh anything would make two runs of the same rule

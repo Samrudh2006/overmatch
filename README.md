@@ -9,7 +9,7 @@ Measured: **18,537 rules** linted from two public corpora, pinned at their upstr
 
 A linter for YARA rules that fire too easily.
 
-**Use it now in the browser: https://samrudh2006.github.io/overmatch/** — paste a rule, get the score, the findings and a fix for each one. The page runs the same checks and weights as `overmatch.py`; `node tests/parity.mjs` reports 8 fixtures, 15 rules, 0 mismatches.
+**Use it now in the browser: https://samrudh2006.github.io/overmatch/** — paste a rule, get the score, the findings and a fix for each one. The page runs the same checks and weights as `overmatch.py`; `node tests/parity.mjs` reports 9 fixtures, 16 rules, 0 mismatches.
 
 Install: `pip install git+https://github.com/Samrudh2006/overmatch.git` - then `overmatch rules/`
 
@@ -86,6 +86,7 @@ flowchart LR
 | OM109 | No meta description | low | 3 | Add `description`, `author`, `reference` |
 | OM110 | No tags | low | 2 | Add family, platform and technique tags |
 | OM111 | Fires on a benign file through a literal the generic list does not name | high | 0 | Lengthen or anchor that literal, or pair it with a string ordinary files do not carry |
+| OM112 | Literal is a well-known algorithm or format constant | medium | 0 | Pair it with a family-unique string and a structural test |
 
 Every finding carries the reason it matters and the fix, not just the ID. `OM111` is the one finding that needs files: it only appears with `--benign`, it names the string, the file and the offset where an ordinary file matched, and it carries weight 0 so it can never move a score that was measured from rule text.
 

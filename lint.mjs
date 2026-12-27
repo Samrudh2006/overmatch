@@ -59,6 +59,11 @@
       title: "No tags", severity: "low", weight: 2,
       why: "Tags are how a rule is scoped and excluded later.",
       fix: "Add tags such as the family, the platform and the ATT&CK technique."
+    },
+    OM112: {
+      title: "Literal is a well-known algorithm or format constant", severity: "medium", weight: 0,
+      why: "This literal is a published constant - an initialisation vector, a table opening, a container magic - so every implementation of that algorithm or format contains it. A rule built on it matches libraries that have nothing to do with the thing you are hunting.",
+      fix: "Keep the constant only if it is paired with a string unique to the family, and anchor it to a structural test such as the header the constant lives in."
     }
   };
 
@@ -75,6 +80,60 @@
     "\\x00", "%s%s", "%d%d", "password", "admin", "root", "error", "warning",
     "software\\", "currentversion", "temp", "appdata", "system32"
   ].forEach(function (s) { GENERIC_LITERALS[s] = true; });
+
+  /* A curated list, deliberately short: constants whose presence in ordinary software
+     is structural rather than accidental. A long list of hex strings would be the
+     generic literal check again. Kept identical to CONSTANTS in overmatch.py. */
+  var CONSTANTS = [
+    ["the MD5 initialisation vector, word 1", [0x01, 0x23, 0x45, 0x67]],
+    ["the MD5 initialisation vector, word 2", [0x89, 0xab, 0xcd, 0xef]],
+    ["the MD5 initialisation vector, word 3", [0xfe, 0xdc, 0xba, 0x98]],
+    ["the MD5 initialisation vector, word 4", [0x76, 0x54, 0x32, 0x10]],
+    ["the SHA-1 initialisation vector, word 1", [0x67, 0x45, 0x23, 0x01]],
+    ["the SHA-1 initialisation vector, word 2", [0xef, 0xcd, 0xab, 0x89]],
+    ["the SHA-256 initialisation vector, word 1", [0x6a, 0x09, 0xe6, 0x67]],
+    ["the MD5/SHA-1 round constant", [0xd7, 0x6a, 0xa4, 0x78]],
+    ["the AES S-box opening", [0x63, 0x7c, 0x77, 0x7b]],
+    ["the base64 alphabet", "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"],
+    ["the ZIP local-file header", [0x50, 0x4b, 0x03, 0x04]],
+    ["the gzip header", [0x1f, 0x8b, 0x08]],
+    ["the ELF header", [0x7f, 0x45, 0x4c, 0x46]],
+    ["the PNG signature", [0x89, 0x50, 0x4e, 0x47]]
+  ];
+
+  function sameBytes(a, b) {
+    if (a.length !== b.length) return false;
+    for (var i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+    return true;
+  }
+
+  /* Hex with no wildcards or jumps, as bytes; null when the pattern is not a
+     fixed sequence, because a wildcard is not the constant. */
+  function hexBytes(value) {
+    var body = String(value).replace(/[{}]/g, "").trim();
+    if (!body) return null;
+    var tokens = body.split(/\s+/);
+    var out = [];
+    for (var i = 0; i < tokens.length; i++) {
+      if (!/^[0-9a-fA-F]{2}$/.test(tokens[i])) return null;
+      out.push(parseInt(tokens[i], 16));
+    }
+    return out.length ? out : null;
+  }
+
+  function constantFor(bytes) {
+    if (!bytes) return null;
+    for (var i = 0; i < CONSTANTS.length; i++) {
+      var want = CONSTANTS[i][1];
+      if (typeof want === "string") {
+        var codes = [];
+        for (var j = 0; j < want.length; j++) codes.push(want.charCodeAt(j));
+        want = codes;
+      }
+      if (sameBytes(bytes, want)) return CONSTANTS[i][0];
+    }
+    return null;
+  }
 
   function bandFor(score) {
     for (var i = 0; i < BANDS.length; i++) {
@@ -369,6 +428,10 @@
     }
 
     strings.forEach(function (s) {
+      var constantBytes = s.kind === "text" ? literalBytes(s.value)
+        : (s.kind === "hex" ? hexBytes(s.value) : null);
+      var constantName = constantFor(constantBytes);
+      if (constantName) add("OM112", s.id + " is " + constantName, s.raw);
       if (s.kind === "text") {
         var bytes = literalBytes(s.value);
         var mods = s.modifiers.toLowerCase();

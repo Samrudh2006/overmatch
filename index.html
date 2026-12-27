@@ -131,7 +131,7 @@
 
   <p class="sub" style="margin-top:-26px">
     The linter above is <code>app.js</code>, the same checks and the same weights as <code>overmatch.py</code>.
-    <code>node tests/parity.mjs</code> runs both over 8 fixtures and 15 rules: <strong>0 mismatches</strong>.
+    <code>node tests/parity.mjs</code> runs both over 9 fixtures and 16 rules: <strong>0 mismatches</strong>.
   </p>
 
   <section class="mech-sec" id="mechanisms">
@@ -187,6 +187,10 @@ python3 overmatch.py rules/ --benign /path/to/clean/files</pre>
       That is why the dates differ: the compile check and the corpus scan need libyara and the pinned benign files, and this
       environment does not hold them, so those two keep their 24 Dec date. The lint re-run on 27 Dec read the same 1,322 rule files,
       unchanged since, so the figures beside each other describe the same corpus on two dates rather than two corpora.
+      The other half of that run is in <code>results/benign-strings.json</code>: 63 distinct literals fired on an ordinary file
+      with no finding naming them, across 79 rule-literals. The two most common are `From:` and `Subject:`, four rules each - email-header tokens
+      that match <code>openssl</code> and the Python standard library. They are what <code>OM111</code> reports, and they are
+      the list a generic-literal check would be extended from. The MD5 and SHA entries are reported as <code>OM112</code>, which names the constant and says every implementation of that algorithm contains it - a different statement from "this literal is generic", and like <code>OM111</code> it carries no weight.
     </p>
     <div class="stats" id="stats"></div>
     <div id="bench-body">
@@ -231,7 +235,7 @@ python3 overmatch.py rules/ --benign /path/to/clean/files</pre>
   </footer>
 
 </div>
-<script src="app.js?v=5f05fe6ccb"></script>
+<script src="app.js?v=3ddf047fc9"></script>
 <script>
 (function(){
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;

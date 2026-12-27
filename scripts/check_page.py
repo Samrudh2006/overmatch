@@ -122,6 +122,9 @@ def main() -> int:
         if "%d of those matched a string the linter already flags" % flagged not in page:
             problems.append("the page does not state how many matched a flagged string (%d)"
                             % flagged)
+        # The page states the same count and the same top literal.
+        if "%d distinct literals fired on an ordinary file" % len(attribution.get("unnamed_literals") or []) not in page:
+            problems.append("the page does not state the unnamed-literal count")
         # The unnamed-literal table in FACTS is the measurement's own list.
         top = (attribution.get("unnamed_literals") or [{}])[0]
         if top:
@@ -182,8 +185,9 @@ def main() -> int:
         for fid in set(re.findall(r"\bOM\d{3}\b", page)):
             if fid not in overmatch.FINDINGS:
                 problems.append("the page names %s, which overmatch.py does not define" % fid)
-        if "OM111" in page and overmatch.FINDINGS.get("OM111", {}).get("weight") != 0:
-            problems.append("OM111 is named on the page and must carry weight 0")
+        for fid in ("OM111", "OM112"):
+            if fid in page and overmatch.FINDINGS.get(fid, {}).get("weight") != 0:
+                problems.append("%s is named on the page and must carry weight 0" % fid)
 
     # Any benign-match figure the page states must be the measured one. The page is
     # markup, so it is flattened first: "27<small> of 18,537</small>" hid a stale

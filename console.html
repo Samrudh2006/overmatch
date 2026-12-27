@@ -6,7 +6,7 @@
 <title>overmatch console - paste a YARA rule, get its score and the fix</title>
 <meta name="description" content="Paste your own YARA rules and read the score, the band and every finding that makes them match benign files. Runs in your browser, nothing is uploaded, no key, no sign-in.">
 <meta name="theme-color" content="#f7f4ec">
-<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="fonts/fonts.css?v=ac05500df7">
 <style>
 :root{--paper:#f7f4ec;--card:#fffdf8;--ink:#14140e;--soft:#33322a;--muted:#67665c;--line:#ddd6c8;--line2:#b9ae98;--accent:#8a2f1d;--ochre:#8a5a2b;
 --low:#1d6b3a;--moderate:#8a5a2b;--high:#a8442a;--severe:#8a2f1d;
@@ -142,7 +142,7 @@ td.f{word-break:break-word;max-width:250px;color:var(--soft)}
   (<code class="mono">--benign</code>). Both are in the CLI, and <a href="./index.html#limits">the page</a> says why.</p>
 </div></main>
 <script type="module">
-import { lintText, lintRule } from "./lint.mjs";
+import { lintText, lintRule } from "./lint.mjs?v=7ca4f3d20d";
 const $ = (id) => document.getElementById(id);
 const input = $("rules"), status = $("status"), lintBtn = $("lint"), results = $("results");
 
@@ -244,17 +244,17 @@ $("sample").addEventListener("click", () => { input.value = WEAK; run(); });
 $("sample-good").addEventListener("click", () => { input.value = STRONG; run(); });
 $("clear").addEventListener("click", () => { input.value = ""; run(); input.focus(); });
 
-try {
-  await import("./lint.mjs");
-  lintBtn.disabled = false;
+/* The static import at the top of this module already resolved lint.mjs, so
+   there is nothing to wait for here: a failed import would have stopped the
+   module before this line. */
+lintBtn.disabled = false;
+{
   /* A stranger should see a real result before typing anything, and the first
      keystroke should replace it: the example is selected, not just present. */
   input.value = WEAK;
   run();
   input.focus();
   status.textContent = "example loaded - replace it with your own rule, or click Clear";
-} catch (e) {
-  status.textContent = "could not load the linter - " + e.message;
 }
 
 /* ---- the committed slice, unchanged in what it checks ---- */

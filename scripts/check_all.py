@@ -108,8 +108,20 @@ def run_all(verbose: bool = True) -> int:
         for line in (tests.stderr or tests.stdout).strip().splitlines()[-8:]:
             print("     " + line, file=sys.stderr)
     elif verbose:
+        # The count and the runner, every time. A suite that quietly collects
+        # fewer tests than it did yesterday is a pass that reads like the last
+        # one, and unittest and pytest do not collect the same set.
         ran = re.search(r"Ran (\d+) test", tests.stderr or "")
-        print("ok   the test suite  %s tests" % (ran.group(1) if ran else ""))
+        skipped = re.search(r"skipped=(\d+)", tests.stderr or "")
+        count = int(ran.group(1)) if ran else 0
+        skips = int(skipped.group(1)) if skipped else 0
+        print("ok   the test suite  %d tests, %d skipped (unittest discover)" % (count, skips))
+        if count == 0:
+            failures += 1
+            print("FAIL the test suite collected no tests", file=sys.stderr)
+        elif skips == count:
+            failures += 1
+            print("FAIL every test was skipped; a green suite of skips is not a pass", file=sys.stderr)
     after = _tree_state()
     if after != before:
         changed = sorted({line[3:] for line in after.splitlines()} -

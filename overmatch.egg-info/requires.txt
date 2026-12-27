@@ -1,0 +1,3 @@
+
+[match]
+yara-python>=4.3

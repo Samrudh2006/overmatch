@@ -148,16 +148,65 @@
     return out;
   }
 
+  var SECTION_KEYWORD = /(?:^|[\s{}])(meta|strings|condition)\s*:/g;
+
+  /* The body with comments and string bodies blanked, every offset kept, so a
+     literal that contains "condition:" cannot open a section. */
+  function maskForSections(text) {
+    var out = text.split("");
+    var i = 0, n = text.length, state = "normal", prev = "";
+    while (i < n) {
+      var ch = text[i];
+      if (state === "line") {
+        if (ch === "\n") { state = "normal"; } else { out[i] = " "; }
+        i++; continue;
+      }
+      if (state === "block") {
+        if (ch === "*" && text[i + 1] === "/") {
+          out[i] = " "; out[i + 1] = " "; i += 2; state = "normal"; continue;
+        }
+        if (ch !== "\n") out[i] = " ";
+        i++; continue;
+      }
+      if (state === "dq") {
+        if (ch === "\\") { out[i] = " "; if (i + 1 < n) out[i + 1] = " "; i += 2; continue; }
+        if (ch === '"') { out[i] = " "; state = "normal"; prev = '"'; i++; continue; }
+        out[i] = " "; i++; continue;
+      }
+      if (state === "regex") {
+        if (ch === "\\") { out[i] = " "; if (i + 1 < n) out[i + 1] = " "; i += 2; continue; }
+        if (ch === "/") { out[i] = " "; state = "normal"; prev = "/"; i++; continue; }
+        out[i] = " "; i++; continue;
+      }
+      if (ch === "/" && text[i + 1] === "/") { out[i] = " "; state = "line"; i++; continue; }
+      if (ch === "/" && text[i + 1] === "*") { out[i] = " "; state = "block"; i++; continue; }
+      if (ch === '"') { out[i] = " "; state = "dq"; i++; continue; }
+      if (ch === "/" && prev === "=") { out[i] = " "; state = "regex"; i++; continue; }
+      if (!/\s/.test(ch)) prev = ch;
+      i++;
+    }
+    return out.join("");
+  }
+
+  /* Split a rule body into meta / strings / condition text. The keywords are
+     found wherever they sit, not only at the start of a line: a rule written on
+     one line is valid YARA, and a line-anchored split read that whole body as
+     meta and reported a rule with a two-byte literal as nearly clean. */
   function splitSections(body) {
+    var masked = maskForSections(body);
+    var marks = [], seen = {}, m;
+    SECTION_KEYWORD.lastIndex = 0;
+    while ((m = SECTION_KEYWORD.exec(masked)) !== null) {
+      var name = m[1];
+      if (seen[name]) continue;
+      seen[name] = true;
+      marks.push({ name: name, start: m.index + m[0].indexOf(name), end: m.index + m[0].length });
+    }
     var sections = { meta: "", strings: "", condition: "" };
-    var current = null;
-    body.split(/(?<=\n)/).forEach(function (line) {
-      var probe = line.trim();
-      if (probe.indexOf("meta:") === 0) { current = "meta"; sections.meta += line.slice(line.indexOf("meta:") + 5); }
-      else if (probe.indexOf("strings:") === 0) { current = "strings"; sections.strings += line.slice(line.indexOf("strings:") + 8); }
-      else if (probe.indexOf("condition:") === 0) { current = "condition"; sections.condition += line.slice(line.indexOf("condition:") + 10); }
-      else if (current) { sections[current] += line; }
-    });
+    for (var i = 0; i < marks.length; i++) {
+      var stop = i + 1 < marks.length ? marks[i + 1].start : body.length;
+      sections[marks[i].name] += body.slice(marks[i].end, stop);
+    }
     return sections;
   }
 
@@ -203,11 +252,14 @@
       } else {
         continue;
       }
-      var lineEnd = text.indexOf("\n", end);
-      if (lineEnd < 0) lineEnd = text.length;
-      entry.modifiers = text.slice(end, lineEnd).trim();
+      /* Modifiers run to the next string definition, not to the end of the
+         line: a rule written on one line has every string on that one line. */
+      STRING_DEF.lastIndex = end;
+      var nxt = STRING_DEF.exec(text);
+      var stop = nxt ? nxt.index : text.length;
+      entry.modifiers = text.slice(end, stop).trim();
       strings.push(entry);
-      STRING_DEF.lastIndex = lineEnd;
+      STRING_DEF.lastIndex = end;
     }
     return strings;
   }
@@ -366,10 +418,16 @@
     });
   }
 
+  function emptyMessage(text) {
+    if (!text.trim()) return "Paste a YARA rule in the box: a block that starts with <code>rule Name {</code> and ends with <code>}</code>.";
+    if (/\brule\b/.test(text)) return "There is a <code>rule</code> in this text but no complete rule body. A rule needs a name and a closing brace.";
+    return "No rule found in this text. Paste a YARA rule (a block starting with <code>rule Name {</code>) and lint again.";
+  }
+
   function render(results) {
     var host = els.results;
     if (!results.length) {
-      host.innerHTML = '<div class="clean">No rule found in this text. Paste a YARA rule (a block starting with <code>rule Name {</code>) and lint again.</div>';
+      host.innerHTML = '<div class="clean">' + emptyMessage(els.input.value) + '</div>';
       els.summary.hidden = true;
       return;
     }

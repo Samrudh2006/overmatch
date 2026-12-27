@@ -44,6 +44,37 @@
       ]
     ]
   ],
+  "oneline.yar": [
+    [
+      "Oneline_Short_Literal",
+      57,
+      "high",
+      [
+        "OM101",
+        "OM103",
+        "OM108",
+        "OM109",
+        "OM110"
+      ]
+    ],
+    [
+      "Oneline_Clean",
+      0,
+      "low",
+      []
+    ],
+    [
+      "Oneline_Keyword_In_Literal",
+      32,
+      "moderate",
+      [
+        "OM103",
+        "OM108",
+        "OM109",
+        "OM110"
+      ]
+    ]
+  ],
   "regex.yar": [
     [
       "Loose_Regex",

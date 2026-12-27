@@ -276,25 +276,44 @@ def find_rules(text: str):
     return rules
 
 
+SECTION_KEYWORD = re.compile(r"(?:^|[\s{}])(meta|strings|condition)\s*:")
+
+
+def masked_sections_view(body: str) -> str:
+    """The body with comments and string bodies blanked, every offset kept.
+
+    Section keywords are looked for in this view so a literal that happens to
+    contain "condition:" cannot open a section.
+    """
+    out = list(body)
+    for i, ch, state in _scan_states(body):
+        if state in ("line", "block", "dq", "regex") and ch != "\n":
+            out[i] = " "
+    return "".join(out)
+
+
 def split_sections(body: str):
-    """Split a rule body into meta / strings / condition text."""
+    """Split a rule body into meta / strings / condition text.
+
+    The keywords are found wherever they sit, not only at the start of a line.
+    A rule written on one line - `rule X { strings: $a = "abcdef" condition: $a }`
+    - is valid YARA, and a line-anchored split read that whole body as meta,
+    found no strings and no condition, and reported a rule with a two-byte
+    literal as nearly clean.
+    """
+    masked = masked_sections_view(body)
+    marks = []
+    seen = set()
+    for m in SECTION_KEYWORD.finditer(masked):
+        name = m.group(1)
+        if name in seen:
+            continue
+        seen.add(name)
+        marks.append((name, m.start(1), m.end()))
     sections = {"meta": "", "strings": "", "condition": ""}
-    current = None
-    offset = 0
-    for line in body.splitlines(keepends=True):
-        probe = line.strip()
-        if probe.startswith("meta:"):
-            current = "meta"
-            sections[current] += line[line.index("meta:") + 5:]
-        elif probe.startswith("strings:"):
-            current = "strings"
-            sections[current] += line[line.index("strings:") + 8:]
-        elif probe.startswith("condition:"):
-            current = "condition"
-            sections[current] += line[line.index("condition:") + 10:]
-        elif current:
-            sections[current] += line
-        offset += len(line)
+    for pos, (name, _start, end) in enumerate(marks):
+        stop = marks[pos + 1][1] if pos + 1 < len(marks) else len(body)
+        sections[name] += body[end:stop]
     return sections
 
 
@@ -369,13 +388,14 @@ def parse_strings(text: str):
         else:
             i = m.end()
             continue
-        # modifiers run to end of line
-        line_end = text.find("\n", end)
-        if line_end < 0:
-            line_end = n
-        entry["modifiers"] = text[end:line_end].strip()
+        # modifiers run to the next string definition, not to the end of the
+        # line: a rule written on one line has every string on that one line,
+        # and stopping at the newline read only the first of them.
+        nxt = STRING_DEF.search(text, end)
+        stop = nxt.start() if nxt else n
+        entry["modifiers"] = text[end:stop].strip()
         strings.append(entry)
-        i = line_end
+        i = end
     return strings
 
 

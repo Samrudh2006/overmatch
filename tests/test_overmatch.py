@@ -50,10 +50,6 @@ rule Everything : t
         self.assertLessEqual(res[0]["score"], 100)
 
 
-if __name__ == "__main__":
-    unittest.main(verbosity=2)
-
-
 class ScanIntegrityTests(unittest.TestCase):
     """A scan that compiled nothing must not look like a clean measurement.
 
@@ -63,6 +59,10 @@ class ScanIntegrityTests(unittest.TestCase):
     """
 
     def setUp(self):
+        try:
+            import yara  # noqa: F401
+        except ImportError:
+            self.skipTest("measure.py needs yara-python: python3 -m pip install '.[match]'")
         import importlib.util
         import os
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -100,3 +100,10 @@ class PageNumberTests(unittest.TestCase):
         result = subprocess.run([sys.executable, os.path.join(root, "scripts", "check_page.py")],
                                 cwd=root, capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+
+if __name__ == "__main__":
+    # Last line of the file on purpose: unittest.main() discovers the classes
+    # defined above it, so a guard in the middle of the file silently skipped
+    # every test defined below it - which is what the CI step was running.
+    unittest.main(verbosity=2)

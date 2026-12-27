@@ -89,6 +89,31 @@ class ScanIntegrityTests(unittest.TestCase):
         self.assertEqual(self.measure.scan_integrity(1251, [], 1251), [])
         self.assertEqual(self.measure.scan_integrity(1251, [], None), [])
 
+    def test_a_lint_only_refresh_takes_one_benign_set(self):
+        entries = [
+            {"benign": "aaa", "files": ["r1", "r2"], "matches": {"R": ["b1"]}},
+            {"benign": "bbb", "files": ["r1", "r2"], "matches": {"R": ["b1", "b2"]}},
+        ]
+        matches, key, problems = self.measure.matches_from_cache(["r1", "r2"], entries)
+        self.assertEqual(problems, [])
+        self.assertIn(key, ("aaa", "bbb"))
+        self.assertEqual(len(matches["R"]), 1, "two scans must not be averaged into one count")
+
+    def test_a_cache_that_misses_a_compiled_file_is_refused(self):
+        entries = [{"benign": "aaa", "files": ["r1"], "matches": {}}]
+        matches, key, problems = self.measure.matches_from_cache(["r1", "r2"], entries)
+        self.assertTrue(problems)
+        self.assertIn("cached scan covers", problems[0])
+
+    def test_a_file_in_two_chunks_of_one_set_is_refused(self):
+        entries = [
+            {"benign": "aaa", "files": ["r1"], "matches": {}},
+            {"benign": "aaa", "files": ["r1"], "matches": {}},
+        ]
+        matches, key, problems = self.measure.matches_from_cache(["r1"], entries)
+        self.assertTrue(problems)
+        self.assertIn("more than one cached chunk", problems[0])
+
 
 class PageNumberTests(unittest.TestCase):
     """The page's figures must be the ones the committed measurement produces."""

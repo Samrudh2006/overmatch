@@ -29,32 +29,32 @@ practice, not a random sample of all rules in existence.
 Counted by `overmatch.find_rules` over every `.yar`/`.yara` file in both corpora.
 1,322 files contain 18,537 rule blocks.
 
-## 3. Flagged: 10,142 rules (54.7%)
+## 3. Flagged: 10,134 rules (54.7%)
 
 A rule is "flagged" when its score reaches the `moderate` band or above (20+).
 
 | Band | Rules |
 | --- | --- |
-| severe (70-100) | 63 |
-| high (45-69) | 770 |
-| moderate (20-44) | 9,309 |
-| low (0-19) | 8,395 |
+| severe (70-100) | 61 |
+| high (45-69) | 773 |
+| moderate (20-44) | 9,300 |
+| low (0-19) | 8,403 |
 
-Mean score across all rules: 21.5.
+Mean score across all rules: 21.4.
 
 ## 4. Findings by property
 
 | ID | Property | Rules carrying it |
 | --- | --- | --- |
-| OM103 | No file-size or file-type guard | 12,810 |
+| OM103 | No file-size or file-type guard | 12,811 |
 | OM110 | No tags | 10,120 |
 | OM109 | No meta description | 9,885 |
-| OM108 | Rule rests on a single string | 9,664 |
-| OM104 | Wildcard-heavy hex, or a jump of 64+ bytes | 852 |
-| OM102 | `any of them` with fewer than three strings | 720 |
-| OM101 | String shorter than 4 bytes | 281 |
-| OM106 | `nocase` on a string of five bytes or less | 175 |
-| OM105 | Generic literal | 140 |
+| OM108 | Rule rests on a single string | 9,677 |
+| OM104 | Wildcard-heavy hex, or a jump of 64+ bytes | 851 |
+| OM102 | `any of them` with fewer than three strings | 723 |
+| OM101 | String shorter than 4 bytes | 254 |
+| OM106 | `nocase` on a string of five bytes or less | 165 |
+| OM105 | Generic literal | 136 |
 | OM107 | Unbounded regex | 1 |
 
 A rule can carry several properties, so these counts do not sum to the number of rules.
@@ -107,10 +107,13 @@ high:
 What this does and does not show: a rule that fires on a system binary has matched
 something that is not malware. The correction is the useful part of the number: the
 150 rule files that were being skipped held the worst offenders in the corpora -
-`ldpreload` matches 24 of the 700 ordinary files, `DebuggerException__SetConsoleCtrl`
-18, `DebuggerException__ConsoleCtrl` 6, `without_images` 9 - so a scan that dropped
-them reported 27 where the truth was 87, a third of the real figure. Nine of the 833
-high-or-severe rules fire on ordinary files, and 45 of the 8,395 low-band rules do.
+`ldpreload` matches 8 of the 700 ordinary files, `DebuggerException__SetConsoleCtrl`
+6, `without_images` 3, `DebuggerException__ConsoleCtrl` 2 - so a scan that dropped
+them reported 27 where the truth was 87, a third of the real figure. Nine of the 834
+high-or-severe rules fire on ordinary files, and 45 of the 8,403 low-band rules do.
+The per-rule counts here are distinct files. An earlier version of this table counted
+the same file once per rule chunk, which inflated a rule defined in several files:
+`ldpreload` was published as 24.
 
 The set is still underpowered for a threshold: 87 positives out of 18,537 rules is
 enough to list and not enough to fit a cutoff on and hold a split out, which is why

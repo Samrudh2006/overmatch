@@ -16,6 +16,7 @@ import json
 import os
 import re
 import sys
+from datetime import datetime
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAGE = os.path.join(ROOT, "index.html")
@@ -36,8 +37,27 @@ def main() -> int:
         ("rules linted", "{:,}".format(totals["rules"])),
         ("rule files compiled", "{:,} of {:,}".format(totals["files_compiled"], totals["rule_files"])),
         ("rules flagged", "%.1f%%" % m["summary"]["flagged_pct"]),
+        # The count, not only the percentage: 10,142 and 10,134 both round to
+        # 54.7%, so the percentage alone cannot catch a stale count.
+        ("rules flagged count", "{:,}".format(m["summary"]["flagged"])),
     ]
     problems = []
+    # Every stage carries its own run date. A file with one undated number in it
+    # cannot say which run a number came from, and the lint stage is the one
+    # that moves whenever the linter does.
+    stages = m.get("stages") or {}
+    for stage in ("lint", "compile", "scan", "literal_check"):
+        run = (stages.get(stage) or {}).get("run")
+        if not run:
+            problems.append("stage %s has no run date" % stage)
+            continue
+        try:
+            datetime.strptime(run, "%Y-%m-%dT%H:%M:%SZ")
+        except ValueError:
+            problems.append("stage %s run date %r is not an ISO timestamp" % (stage, run))
+    if (stages.get("lint") or {}).get("run") and (stages.get("scan") or {}).get("run"):
+        if stages["lint"]["run"] < stages["scan"]["run"]:
+            problems.append("the lint stage is older than the scan it is reported with")
     for name, rendered in wanted:
         if rendered not in page:
             problems.append("%s: the measurement produces %r and the page does not show it" % (name, rendered))

@@ -508,6 +508,14 @@
 
   /* ------------------------------------------------------- benchmark panel */
 
+  function stageDate(data, stage) {
+    var run = ((data.stages || {})[stage] || {}).run || data.generated;
+    if (!run) return "at an unrecorded time";
+    var d = new Date(run);
+    if (isNaN(d.getTime())) return esc(run);
+    return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+  }
+
   function initBench() {
     var host = document.getElementById("bench-body");
     if (!host) return;
@@ -532,7 +540,8 @@
         "<tr><th>ID</th><th>Property</th><th class='num'>Severity</th><th class='num'>Rules</th></tr>" + rows;
 
       document.getElementById("method-note").innerHTML =
-        "Run on " + esc(data.generated) + " with libyara " + esc(data.libyara) + ". " +
+        "Each stage carries its own run date. The lint stage ran " + stageDate(data, "lint") +
+        "; the compile check and the benign scan ran " + stageDate(data, "scan") + " with libyara " + esc(data.libyara) + ". " +
         "Corpora pinned at <code>" + esc(data.corpora["yara-rules"].commit.slice(0, 10)) + "</code> " +
         "(Yara-Rules/rules) and <code>" + esc(data.corpora["signature-base"].commit.slice(0, 10)) + "</code> " +
         "(Neo23x0/signature-base). " + t.files_compiled + " rule files compile with libyara, " +
@@ -544,8 +553,7 @@
     });
   }
 
-  function stat(n, label) {
-    return '<div class="stat"><div class="n">' + n + '</div><div class="l">' + esc(label) + "</div></div>";
+  function stat(n, label) {    return '<div class="stat"><div class="n">' + n + '</div><div class="l">' + esc(label) + "</div></div>";
   }
 
   if (document.readyState === "loading") {

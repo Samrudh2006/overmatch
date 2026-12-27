@@ -86,7 +86,7 @@
     Every finding carries a severity, a weight and a fix. It reads rule source, so it works on a rule you have not compiled yet.
   </p>
 
-<div class="scoreline"><div><b>18,537<small> rules</small></b><i>linted from 1,322 rule files, 1,251 compiled</i><span>two pinned public corpora</span></div><div><b>10,142<small> flagged</small></b><i>54.7% of 18,537 rules</i><span>at least one overmatching property</span></div><div><b>87<small> of 18,537 rules</small></b><i>fired on 700 benign files</i><span>0.5% of the corpus, every file pinned by sha256. An existence proof, not a rate</span></div></div>
+<div class="scoreline"><div><b>18,537<small> rules</small></b><i>linted from 1,322 rule files, 1,251 compiled</i><span>two pinned public corpora</span></div><div><b>10,134<small> flagged</small></b><i>54.7% of 18,537 rules</i><span>at least one overmatching property</span></div><div><b>87<small> of 18,537 rules</small></b><i>fired on 700 benign files</i><span>0.5% of the corpus, every file pinned by sha256. An existence proof, not a rate</span></div></div>
   <div class="actions" style="padding:0 0 26px">
     <a class="btn-primary" href="./console.html" style="font:600 13px/1 var(--sans);padding:12px 18px;background:var(--hot);color:#fbfbfc;border-radius:2px;text-decoration:none">Lint your own rule</a>
     <a href="https://github.com/Samrudh2006/overmatch" style="font:600 13px/1 var(--sans);padding:12px 18px;border:1px solid var(--line2);border-radius:2px;text-decoration:none;color:var(--fg)">Read the source</a>
@@ -145,7 +145,7 @@
       <li><div><h3>Literal check</h3><p>a rule carrying a literal string is the one that fires on ordinary files.</p></div><div class="proof">24 of 38 with &middot; 14 of 150 without</div></li>
       <li class="beat"><p>But 700 files is not the world.</p></li>
       <li><div><h3>Both sides of every finding</h3><p>each finding is measured on the rules that carry it and the rules that do not.</p></div><div class="proof">OM106 7.4% vs 0.4%</div></li>
-      <li><div><h3>Band from the corpus</h3><p>the band is what the corpus did, not what the rule looks like.</p></div><div class="proof">severe 63 rules &middot; 0.0%</div></li>
+      <li><div><h3>Band from the corpus</h3><p>the band is what the corpus did, not what the rule looks like.</p></div><div class="proof">severe 61 rules &middot; 0.0%</div></li>
       <li class="beat"><p>Now the part that is not a score.</p></li>
       <li><div><h3>Invalid is a number</h3><p>a rule file that does not compile is counted, not skipped.</p></div><div class="proof">71 of 1,322 files</div></li>
       <li><div><h3>No warning channel</h3><p>yara-python surfaces no libyara warning, so none is claimed here.</p></div><div class="proof">results/yara-warnings.json</div></li>
@@ -180,10 +180,9 @@ python3 overmatch.py rules/ --benign /path/to/clean/files</pre>
     <h2>Measured, not claimed</h2>
     <p class="sub">
       The tool ships with the run that produced these numbers: the corpus commits, the linter, the compile check with libyara,
-      and the hashes of every benign file it was tested against. Rerun the lint stage with this build and 35 of the 18,537 rules
-      come out differently from the run behind these tables: 0.19%, every one of them a rule whose string definitions sit inside a
-      comment or on a single line, and the flagged share stays at 54.7%. The benign scan was not re-run, because it runs compiled
-      rules against files and a parser fix does not reach it.
+      and the hashes of every benign file it was tested against. Each stage carries its own run date in
+      <code>results/measurement.json</code>, and the note under the tables says which date each number comes from: the lint stage
+      is re-run whenever the linter changes, and the benign scan, which needs the files themselves, keeps the date it was taken.
     </p>
     <div class="stats" id="stats"></div>
     <div id="bench-body">
@@ -207,9 +206,9 @@ python3 overmatch.py rules/ --benign /path/to/clean/files</pre>
           here: there is no yara binary in the environment these numbers were measured in, no root to install one,
           and <code>yara-python</code> 4.5.4 compiles a deliberately slow rule without surfacing the warning the CLI
           prints. So this page does not claim a comparison with <code>-w</code>, and the honest comparison it can
-          make is the one below. The nine highest-scoring rules carry between 1 and 62 strings and between 10 and
-          542 bytes of literal text, 99 strings and 1,302 literal bytes in total, against a corpus mean score of
-          21.5 across 18,537 rules, 10,142 of them flagged. A band says how much a rule matches; a compiler warning
+          make is the one below. The nine highest-scoring rules carry between 1 and 62 strings and between 4 and
+          526 bytes of literal, 99 strings and 830 literal bytes in total, against a corpus mean score of
+          21.4 across 18,537 rules, 10,134 of them flagged. A band says how much a rule matches; a compiler warning
           says how expensive it is to run. They are different measurements and this page only makes the first.
         </p>
       </div>

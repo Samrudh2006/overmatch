@@ -1,4 +1,4 @@
-<p align="center"><img src="https://raw.githubusercontent.com/Samrudh2006/overmatch/main/docs/img/overmatch-header.svg" alt="overmatch: 18,537 rules linted from 1,322 files, 10,142 flagged, 87 of 18,537 fired on 700 ordinary files" width="940"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/Samrudh2006/overmatch/main/docs/img/overmatch-header.svg" alt="overmatch: 18,537 rules linted from 1,322 files, 10,134 flagged, 87 of 18,537 fired on 700 ordinary files" width="940"></p>
 
 # overmatch
 
@@ -112,8 +112,8 @@ From `results/measurement.json`, produced by `measure.py` (method and reproducti
 
 - **18,537 rules** linted from two public corpora, pinned at
   `Yara-Rules/rules@0f93570` and `Neo23x0/signature-base@a64d708`.
-- **54.7%** carry at least one overmatch property. **833** score high or severe.
-- The most common property is a missing file-size or file-type guard: **12,810 rules**.
+- **54.7%** carry at least one overmatch property. **834** score high or severe.
+- The most common property is a missing file-size or file-type guard: **12,811 rules**.
 - **1,251 of 1,322** rule files compile with libyara. The other 71 are reported as invalid
   rather than as clean.
 - Every rule that compiles was run against **700 ordinary files** - system binaries, Python sources, Windows PE files from public wheels, and 300 files sampled from six pinned public source releases with per-file provenance. **87** fired on files that are not malware. That is the whole positive class, which is why it is reported as a count and not as a rate.
@@ -123,8 +123,8 @@ From `results/measurement.json`, produced by `measure.py` (method and reproducti
   thing to this check, and there is no yara binary in the environment these numbers were measured
   in, no root to install one, and `yara-python` 4.5.4 compiles a deliberately slow rule without
   surfacing the warning the CLI prints. The comparison the committed files do support: the nine
-  highest-scoring rules carry between 1 and 62 strings and between 10 and 542 bytes of literal text,
-  **99 strings and 1,302 literal bytes** in total, against a corpus mean score of **21.5**. A band
+  rules in `slice/` carry between 1 and 62 strings and between 4 and 526 bytes of literal (796 bytes
+  of text and 34 of hex, **830 in total**), against a corpus mean score of **21.4**. A band
   says how much a rule matches; a warning says how expensive it is to run.
 
 ## How the score works

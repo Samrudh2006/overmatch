@@ -463,6 +463,17 @@
     return "No rule found in this text. Paste a YARA rule (a block starting with <code>rule Name {</code>) and lint again.";
   }
 
+  /* The same four codes the console shows, in the in-page tool: a visitor who
+     pastes a rule that would not compile should be told that here too. */
+  function structureBlock(r) {
+    if (!r.structure || !r.structure.length) return "";
+    return '<div class="struct"><b>Would not compile</b><ul>' +
+      r.structure.map(function (i) {
+        return "<li><code>" + esc(i.code) + "</code> " + esc(i.detail) + "</li>";
+      }).join("") +
+      '</ul><span class="sub">These are definite YARA errors, a subset of what libyara rejects. A rule that passes here can still fail to compile: this page does not compile anything.</span></div>';
+  }
+
   function render(results) {
     var host = els.results;
     if (!results.length) {
@@ -487,9 +498,9 @@
         '<span class="id">' + r.strings + " strings</span>" +
         '<span class="sev">' + r.band + " " + r.score + "/100</span></div>";
       if (!r.findings.length) {
-        return head + '<div class="detail">No overmatch properties found.</div></div>';
+        return head + structureBlock(r) + '<div class="detail">No overmatch properties found.</div></div>';
       }
-      return head + r.findings.map(function (f) {
+      return head + structureBlock(r) + r.findings.map(function (f) {
         return '<div class="finding ' + f.severity + '" style="margin:10px 0 0">' +
           '<div class="head"><span class="id">' + f.id + '</span><span class="title">' + esc(f.title) + '</span>' +
           '<span class="sev">' + f.severity + " +" + f.weight + "</span></div>" +

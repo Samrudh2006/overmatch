@@ -684,6 +684,8 @@ def render_text(results: list, stream=sys.stdout) -> None:
             continue
         where = r.get("file", "")
         stream.write(f"\n{r['rule']}  [{r['band']} {r['score']}/100]  {where}\n")
+        for issue in r.get("structure") or []:
+            stream.write(f"  {issue['code']}  WOULD NOT COMPILE  {issue['detail']}\n")
         for f in r["findings"]:
             stream.write(f"  {f['id']}  {f['severity']:<6} {f['title']} - {f['detail']}\n")
             if f["evidence"]:

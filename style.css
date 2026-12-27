@@ -70,6 +70,10 @@ button.primary:hover{background:var(--hot2);color:#fbfbfc}
 .finding .fix{color:var(--fg);font-size:12.5px;margin:6px 0 0;border-left:2px solid var(--hot);padding-left:9px}
 .finding .detail{font:11.5px/1.5 var(--mono);color:var(--muted)}
 .clean{padding:18px 14px;color:var(--ok);font:12.5px/1.6 var(--mono)}
+.struct{margin:12px 0 0;border:1px solid var(--hot);border-left:4px solid var(--hot);background:var(--ink2);padding:9px 12px}
+.struct b{font:600 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--hot)}
+.struct ul{margin:6px 0 0;padding-left:18px;font-size:13px;color:var(--soft)}
+.struct .sub{display:block;margin-top:6px;font-size:12px;color:var(--muted)}
 .bench{border-top:1px solid var(--line);padding-top:30px}
 .sub{color:var(--muted);max-width:78ch;margin:0 0 20px;font-size:14px}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin:0 0 20px}

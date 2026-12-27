@@ -287,3 +287,24 @@ rasteriser for the two shapes the icon is made of - so the check re-runs the gen
 compares bytes rather than trusting the committed file. That closes the last artefact with
 no owning check: the meta-guard now reports 13 of 13 broken artefacts rejected and nothing
 unguarded.
+
+## 12. The working tree is not evidence
+
+`scripts/check_worktree_matches_index.py` hashes every tracked file and compares it with the
+blob the index holds. Git decides a file is unchanged from its stat cache - size, mtime,
+ctime - and does not read it, so a file written by something that restores mtimes can be
+committed as "unmodified" while the working tree holds different content. The commit message
+then describes a change the commit does not contain, and the working tree cannot show it
+because there the file is correct.
+
+Only a file git calls clean while its content differs is a failure; ordinary uncommitted work
+is reported by `git status` and is not this guard's business. Proven by marking a file
+`git update-index --assume-unchanged`, editing it, watching `git status` call the tree clean,
+and watching the guard reject it: "scripts/check_assets.py differs from the blob the index
+holds (d18d168dd097) and git calls it clean".
+
+The other half of the practice is verifying a push from a fresh clone rather than from the
+working tree. That found a real bug the first time it was used here: `check_assets.py` derived
+the repository name from `os.path.basename(ROOT)`, so `/overmatch/` in `404.html` resolved in a
+checkout named `overmatch` and did not resolve in a clone named anything else. It now reads the
+name from `git remote get-url origin`.

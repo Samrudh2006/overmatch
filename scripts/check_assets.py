@@ -85,6 +85,25 @@ def pages(publish: str, exclude: list[str]) -> list[str]:
     return sorted(out)
 
 
+def _repo_name() -> str:
+    """The repository's name, from git, not from the directory it happens to sit in.
+
+    It was os.path.basename(ROOT), which is the same string only in a clone named
+    after the repository. A clone into /tmp/verify-clone resolved nothing: the guard
+    passed in the working tree and failed in the fresh clone used to verify the push.
+    """
+    out = subprocess.run(["git", "-C", ROOT, "remote", "get-url", "origin"],
+                         capture_output=True, text=True)
+    url = (out.stdout or "").strip()
+    if url:
+        name = url.rstrip("/").split("/")[-1]
+        if name.endswith(".git"):
+            name = name[:-4]
+        if name:
+            return name
+    return os.path.basename(ROOT)
+
+
 def main() -> int:
     publish, exclude = load_config()
     scanned = pages(publish, exclude)
@@ -92,7 +111,7 @@ def main() -> int:
         print("no pages found under %s: the check would pass on nothing"
               % os.path.relpath(publish, ROOT))
         return 1
-    repo_name = os.path.basename(ROOT)
+    repo_name = _repo_name()
     missing: list[str] = []
     refs = 0
     for path in scanned:

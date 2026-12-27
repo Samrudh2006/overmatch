@@ -197,6 +197,21 @@ check that rebuilds the artefact in memory and validates that passes on a broken
 python3 scripts/check_guards_can_fail.py    # every guard rejects a broken artefact
 ```
 
+Read the result by exit code, not by the last line. `python3 scripts/check_all.py 2>&1 |
+tail -3` takes its status from `tail`, which is always 0, and through a pipe stdout is
+block-buffered while stderr is not, so a FAIL is flushed first and is the first thing a
+tail cuts away. Both were seen here: with the page deliberately broken the pipeline
+printed three `ok` lines and exited 0 while the run had exited 1.
+
+```bash
+python3 scripts/check_all.py > /tmp/check.log 2>&1; echo $?   # or: set -o pipefail
+```
+
+`check_all.py` prints how many guards ran and the floor it enforces (`9 guards ran (floor
+9)`). Enumerating guards by glob stops one being dropped from a list; the floor stops one
+being dropped from the repository, which is the quieter failure - the run goes green with
+one fewer check in it.
+
 ## Licence
 
 MIT, see [LICENSE](LICENSE).

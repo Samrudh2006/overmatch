@@ -20,7 +20,7 @@ a commit:
   * CI - .github/workflows/ci.yml, on every push
   * scripts/check_all.py - enumerated like every other scripts/check_*.py
 
-    python scripts/check_commit_identity.py                  # the last 50 commits
+    python scripts/check_commit_identity.py                  # the whole history
     python scripts/check_commit_identity.py --limit 500      # a longer history
     python scripts/check_commit_identity.py --staged-identity # what a commit would use now
 """
@@ -85,13 +85,18 @@ def identity_problems(name: str, email: str, role: str, ref: str = "") -> List[s
     return problems
 
 
-def history(limit: int = 50) -> List[Tuple[str, str, str, str, str]]:
-    """(ref, author name, author email, committer name, committer email) per commit."""
-    out = subprocess.run(
-        ["git", "-C", ROOT, "log", "-n", str(limit), "--format=%h%x00%an%x00%ae%x00%cn%x00%ce"],
-        capture_output=True,
-        text=True,
-    )
+def history(limit: int = None) -> List[Tuple[str, str, str, str, str]]:
+    """(ref, author name, author email, committer name, committer email) per commit.
+
+    The whole history by default. A window means the commits that matter most in a
+    long session - the ones at the far end of it - are exactly the ones not read, and
+    two other repositories found commits outside a 30- and a 50-commit window that
+    had been checked only by hand.
+    """
+    args = ["git", "-C", ROOT, "log", "--format=%h%x00%an%x00%ae%x00%cn%x00%ce"]
+    if limit:
+        args[3:3] = ["-n", str(limit)]
+    out = subprocess.run(args, capture_output=True, text=True)
     if out.returncode != 0:
         return []
     commits = []
@@ -102,7 +107,7 @@ def history(limit: int = 50) -> List[Tuple[str, str, str, str, str]]:
     return commits
 
 
-def check_history(limit: int = 50) -> List[str]:
+def check_history(limit: int = None) -> List[str]:
     problems: List[str] = []
     commits = history(limit)
     if not commits:
@@ -164,7 +169,8 @@ def hook_problems() -> List[str]:
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="fail when a commit is not his")
-    parser.add_argument("--limit", type=int, default=50)
+    parser.add_argument("--limit", type=int, default=None,
+                        help="only the last N commits; default is the whole history")
     parser.add_argument("--staged-identity", action="store_true")
     args = parser.parse_args(argv)
 
@@ -180,8 +186,9 @@ def main(argv=None) -> int:
     if args.staged_identity:
         print("identity ok: %s <%s>" % (NAME, EMAIL))
     else:
-        print("every one of the last %d commits is %s <%s> as author and committer"
-              % (min(args.limit, len(history(args.limit))), NAME, EMAIL))
+        commits = history(args.limit)
+        where = ("all %d commits" % len(commits)) if not args.limit else ("the last %d commits" % len(commits))
+        print("every one of %s is %s <%s> as author and committer" % (where, NAME, EMAIL))
     return 0
 
 

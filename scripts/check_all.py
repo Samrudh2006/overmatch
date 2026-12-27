@@ -59,6 +59,18 @@ def guards() -> list:
     return found
 
 
+def _guard_floor() -> int:
+    """How many guards must run. Enumerating by glob stops a guard being dropped
+    from a list; the floor stops it being dropped from the repository, which is a
+    quieter failure - the run goes green with one fewer check in it.
+    """
+    try:
+        with open(CONFIG, encoding="utf-8") as fh:
+            return int(json.load(fh).get("guard_floor", 1))
+    except (OSError, ValueError):
+        return 1
+
+
 def _floor() -> int:
     """The number of broken figures the self-test must reject in this repository.
 
@@ -83,10 +95,12 @@ def _tree_state() -> str:
 
 def run_all(verbose: bool = True) -> int:
     failures = 0
+    guards_ran = 0
     before = _tree_state()
     for path, extra in guards():
         result = _run(path, *extra)
         name = os.path.relpath(path, ROOT)
+        guards_ran += 1
         if result.returncode != 0 and "the following arguments are required" in result.stderr:
             # a guard that needs a fixture or a run directory cannot be called
             # blind; say so instead of pretending it passed or failed
@@ -128,10 +142,16 @@ def run_all(verbose: bool = True) -> int:
                          {line[3:] for line in before.splitlines()})
         print("\nnote: running the guards rewrote %d file(s): %s"
               % (len(changed), ", ".join(changed[:5])), file=sys.stderr)
+    floor = _guard_floor()
+    print("\n%d guards ran (floor %d)" % (guards_ran, floor))
+    if guards_ran < floor:
+        failures += 1
+        print("FAIL %d guards ran and the floor is %d: a guard was removed from the "
+              "repository, not only from a list" % (guards_ran, floor), file=sys.stderr)
     if failures:
         print("\n%d guard(s) failed" % failures, file=sys.stderr)
         return 1
-    print("\nall guards pass")
+    print("all guards pass")
     return 0
 
 
@@ -240,6 +260,13 @@ def self_test() -> int:
 
 
 def main(argv=None) -> int:
+    # Line-buffer stdout. Redirected to a file it is block-buffered while stderr is
+    # not, so a FAIL written to stderr lands in the file above the ok lines that
+    # came before it, and the last line reads like a pass.
+    try:
+        sys.stdout.reconfigure(line_buffering=True)
+    except AttributeError:  # pragma: no cover
+        pass
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--self-test", action="store_true",
                         help="prove every page guard fails when a number is broken")

@@ -158,7 +158,13 @@ def main(argv=None) -> int:
         try:
             with open(path, "w", encoding="utf-8") as fh:
                 fh.write(broken)
-            result = subprocess.run(check, cwd=ROOT, capture_output=True, text=True)
+            try:
+                result = subprocess.run(check, cwd=ROOT, capture_output=True, text=True)
+            except OSError as exc:
+                failures += 1
+                print("FAIL %s  could not run %s: %s" % (label, " ".join(check[1:]), exc),
+                      file=sys.stderr)
+                continue
         finally:
             with open(path, "w", encoding="utf-8") as fh:
                 fh.write(original)

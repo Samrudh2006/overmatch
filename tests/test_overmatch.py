@@ -35,6 +35,15 @@ class FixtureTests(unittest.TestCase):
         self.assertEqual(got[0]["score"], 0)
         self.assertEqual(got[0]["findings"], [])
 
+    def test_structure_checks_match_the_shared_expectation(self):
+        """Both builds must report the same "would not compile" subset."""
+        with open(os.path.join(HERE, "expected-structure.json"), encoding="utf-8") as fh:
+            want = json.load(fh)
+        for name, rows in sorted(want.items()):
+            got = [[r["rule"], [i["code"] for i in r["structure"]]]
+                   for r in overmatch.lint_file(os.path.join(HERE, "fixtures", name))]
+            self.assertEqual(got, rows, f"{name} structure changed")
+
     def test_score_is_capped(self):
         text = """
 rule Everything : t

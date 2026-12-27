@@ -57,6 +57,10 @@ button:disabled{opacity:.45;cursor:default}
 .badge{font:600 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;padding:4px 7px;border:1px solid currentColor}
 .badge.low{color:var(--low)}.badge.moderate{color:var(--moderate)}.badge.high{color:var(--high)}.badge.severe{color:var(--severe)}
 .clean{font:13px/1.5 var(--sans);color:var(--low);margin:8px 0 0}
+.struct{margin:12px 0 0;border:1px solid var(--high);border-left:4px solid var(--high);background:#fdf4ef;padding:9px 12px}
+.struct b{font:600 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--high)}
+.struct ul{margin:6px 0 0;padding-left:18px;font-size:13.5px;color:var(--soft)}
+.struct .sub{display:block;margin-top:6px;font-size:12px;color:var(--muted)}
 .findings{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}
 .findings li{border:1px solid var(--line);border-top:1px solid var(--line);padding:10px 12px;background:#fffefb}
 .fhead{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;font:600 13.5px/1.4 var(--sans)}
@@ -85,7 +89,7 @@ td.f{word-break:break-word;max-width:250px;color:var(--soft)}
   <p class="kicker">console &middot; your rule, your result</p>
   <h1>Paste a rule. Read what makes it fire.</h1>
   <p class="lede">This is the linter itself, running in your tab. Paste one rule or a whole file: each rule gets a score, a band and
-  every finding with the property, the evidence and the fix. Nothing is uploaded, nothing is compiled, and there is no key and no sign-in.
+  every finding with the property, the evidence and the fix. Nothing is uploaded, nothing is compiled, and there is no key and no sign-in. What the page can tell you is whether a rule is structurally broken (no condition, a string used but never defined, a duplicate identifier); that is a subset of what libyara rejects, and it is labelled as such.
   The same checks and the same weights are in <code class="mono">overmatch.py</code>, so the number you get here is the number the CLI gives you.</p>
 
   <div class="panel">
@@ -147,7 +151,7 @@ td.f{word-break:break-word;max-width:250px;color:var(--soft)}
   (<code class="mono">--benign</code>). Both are in the CLI, and <a href="./index.html#limits">the page</a> says why.</p>
 </div></main>
 <script type="module">
-import { lintText, lintRule, summarise, VERSION } from "./lint.mjs?v=edab00ab8f";
+import { lintText, lintRule, summarise, VERSION } from "./lint.mjs?v=3def854476";
 const $ = (id) => document.getElementById(id);
 const input = $("rules"), status = $("status"), lintBtn = $("lint"), results = $("results");
 
@@ -192,6 +196,13 @@ function diagnose(text) {
   return "No rule found in this text. A rule starts with <code>rule Name {</code> and ends with <code>}</code>.";
 }
 
+function structure(r) {
+  if (!r.structure || !r.structure.length) return "";
+  return '<div class="struct"><b>Would not compile</b><ul>' +
+    r.structure.map((i) => "<li><code>" + i.code + "</code> " + esc(i.detail) + "</li>").join("") +
+    "</ul><span class=\"sub\">These are definite YARA errors, a subset of what libyara rejects. A rule that passes here can still fail to compile: this page does not compile anything.</span></div>";
+}
+
 function card(r) {
   const findings = r.findings.length
     ? '<ol class="findings">' + r.findings.map((f) =>
@@ -206,7 +217,7 @@ function card(r) {
     '<span class="rmeta">' + r.strings + (r.strings === 1 ? " string" : " strings") + " &middot; " +
     r.findings.length + (r.findings.length === 1 ? " finding" : " findings") + "</span>" +
     '<span class="rscore">' + r.score + "/100 <span class=\"badge " + r.band + '">' + r.band + "</span></span>" +
-    "</header>" + findings + "</article>";
+    "</header>" + structure(r) + findings + "</article>";
 }
 
 function run() {

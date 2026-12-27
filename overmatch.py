@@ -464,6 +464,37 @@ def hex_stats(value: str):
 # --------------------------------------------------------------------------
 
 
+def structure_issues(body: str):
+    """Definite YARA syntax problems, never style.
+
+    This is a subset of what libyara rejects, not a compile check: a rule that
+    passes here can still fail to compile. It exists so a reader who pastes a
+    broken rule is told which part is broken instead of being given findings
+    about a rule that would never run.
+    """
+    issues = []
+    cleaned = clean(body)
+    sections = split_sections(cleaned)
+    strings = parse_strings(sections["strings"])
+    condition = sections["condition"].strip()
+    if not condition:
+        issues.append({"code": "Y001", "detail": "no condition section"})
+    if "strings:" in masked_sections_view(cleaned) and not strings:
+        issues.append({"code": "Y002", "detail": "strings section defines no string"})
+    ids = [s["id"] for s in strings]
+    duplicate = sorted({i for i in ids if ids.count(i) > 1})
+    if duplicate:
+        issues.append({"code": "Y003", "detail": "duplicate string identifier " + ", ".join(duplicate)})
+    defined = set(ids)
+    if condition:
+        used = set(re.findall(r"\$[A-Za-z0-9_]+", condition))
+        missing = sorted(u for u in used if u not in defined)
+        if missing:
+            issues.append({"code": "Y004",
+                           "detail": "condition uses " + ", ".join(missing) + ", which is not defined"})
+    return issues
+
+
 def lint_rule(name: str, tags: str, body: str) -> dict:
     # Comments are blanked before anything is read, keeping every offset: a
     # string definition commented out is not a string the rule carries, a
@@ -545,6 +576,7 @@ def lint_rule(name: str, tags: str, body: str) -> dict:
         "score": score,
         "band": band_for(score),
         "findings": findings,
+        "structure": structure_issues(body),
     }
 
 

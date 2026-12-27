@@ -1,0 +1,84 @@
+{
+  "bad.yar": [
+    [
+      "Bad_Generic_MZ",
+      []
+    ],
+    [
+      "Bad_Hex_Wild",
+      []
+    ]
+  ],
+  "broken.yar": [
+    [
+      "No_Condition",
+      [
+        "Y001"
+      ]
+    ],
+    [
+      "Undefined_In_Condition",
+      [
+        "Y004"
+      ]
+    ],
+    [
+      "Duplicate_Identifier",
+      [
+        "Y003"
+      ]
+    ]
+  ],
+  "comments.yar": [
+    [
+      "Commented_Out_String",
+      []
+    ],
+    [
+      "Guard_Only_In_A_Comment",
+      []
+    ],
+    [
+      "Hex_Value_On_The_Next_Line",
+      []
+    ]
+  ],
+  "good.yar": [
+    [
+      "Good_Beacon_Config",
+      []
+    ]
+  ],
+  "nocase.yar": [
+    [
+      "Short_Nocase",
+      []
+    ]
+  ],
+  "oneline.yar": [
+    [
+      "Oneline_Short_Literal",
+      []
+    ],
+    [
+      "Oneline_Clean",
+      []
+    ],
+    [
+      "Oneline_Keyword_In_Literal",
+      []
+    ]
+  ],
+  "regex.yar": [
+    [
+      "Loose_Regex",
+      []
+    ]
+  ],
+  "single.yar": [
+    [
+      "Single_String_Only",
+      []
+    ]
+  ]
+}

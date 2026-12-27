@@ -140,7 +140,12 @@ that scores low can still be wrong for reasons no linter sees.
 ## Limits
 
 - It reads rule source with a small state machine. It is not a YARA parser and it does not
-  compile rules, so a rule that libyara rejects can still be linted.
+  compile rules, so a rule that libyara rejects can still be linted. Four structural errors are
+  named separately because they are definite: no condition section (`Y001`), a strings section
+  that defines no string (`Y002`), a duplicate string identifier (`Y003`), and a condition that
+  uses a string that is not defined (`Y004`). That is a subset of what libyara rejects, not a
+  compile check, and the console labels it that way: a rule that passes all four can still fail
+  to compile.
 - The checks are heuristics with stated reasons. `OM103` will fire on rules that are
   deliberately format-agnostic.
 - The benign corpus in the shipped measurement is small (499 files) and drawn from one

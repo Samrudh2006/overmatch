@@ -314,6 +314,40 @@
     return { total: total, wild: wild, jump: jump };
   }
 
+  /* Definite YARA syntax problems, never style. A subset of what libyara
+     rejects, not a compile check: a rule that passes here can still fail to
+     compile. It exists so a reader who pastes a broken rule is told which part
+     is broken instead of being given findings about a rule that would never
+     run. */
+  function structureIssues(body) {
+    var issues = [];
+    var cleaned = blankComments(body);
+    var sections = splitSections(cleaned);
+    var strings = parseStrings(sections.strings);
+    var condition = sections.condition.trim();
+    if (!condition) issues.push({ code: "Y001", detail: "no condition section" });
+    if (maskForSections(cleaned).indexOf("strings:") >= 0 && !strings.length) {
+      issues.push({ code: "Y002", detail: "strings section defines no string" });
+    }
+    var ids = strings.map(function (s) { return s.id; });
+    var duplicate = [];
+    ids.forEach(function (id, i) {
+      if (ids.indexOf(id) !== i && duplicate.indexOf(id) < 0) duplicate.push(id);
+    });
+    if (duplicate.length) {
+      issues.push({ code: "Y003", detail: "duplicate string identifier " + duplicate.sort().join(", ") });
+    }
+    if (condition) {
+      var used = condition.match(/\$[A-Za-z0-9_]+/g) || [];
+      var missing = [];
+      used.forEach(function (u) { if (ids.indexOf(u) < 0 && missing.indexOf(u) < 0) missing.push(u); });
+      if (missing.length) {
+        issues.push({ code: "Y004", detail: "condition uses " + missing.sort().join(", ") + ", which is not defined" });
+      }
+    }
+    return issues;
+  }
+
   function lintRule(name, tags, body) {
     /* Comments are blanked first, keeping every offset: a string definition
        commented out is not a string the rule carries, a "filesize" in a
@@ -375,7 +409,7 @@
     findings.forEach(function (f) { score += f.weight; });
     score = Math.min(100, score);
 
-    return { rule: name, tags: tags.split(/\s+/).filter(Boolean), strings: strings.length, score: score, band: bandFor(score), findings: findings };
+    return { rule: name, tags: tags.split(/\s+/).filter(Boolean), strings: strings.length, score: score, band: bandFor(score), findings: findings, structure: structureIssues(body) };
   }
 
   function lintText(text) {

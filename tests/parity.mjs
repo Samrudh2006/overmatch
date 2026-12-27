@@ -71,5 +71,18 @@ for (const name of Object.keys(expected).sort()) {
     console.log(`SUMMARY MISMATCH ${name}\n  want ${JSON.stringify(trim(want))}\n  got  ${JSON.stringify(trim(got))}`);
   }
 }
-console.log(`${Object.keys(expected).length} fixtures, ${rules} rules, ${mismatches} mismatches, ${summaryMismatches} summary mismatches`);
-process.exit(mismatches || summaryMismatches ? 1 : 0);
+/* The structure checks ("would not compile") are a subset of what libyara
+ * rejects, and both builds have to report the same subset. expected-structure.json
+ * is produced by the Python build over the same fixtures. */
+const structureExpected = JSON.parse(fs.readFileSync(path.join(here, "expected-structure.json"), "utf8"));
+let structureMismatches = 0;
+for (const name of Object.keys(structureExpected).sort()) {
+  const text = fs.readFileSync(path.join(here, "fixtures", name), "utf8");
+  const got = lint(text).map((r) => [r.rule, r.structure.map((i) => i.code)]);
+  if (JSON.stringify(got) !== JSON.stringify(structureExpected[name])) {
+    structureMismatches++;
+    console.log(`STRUCTURE MISMATCH ${name}\n  want ${JSON.stringify(structureExpected[name])}\n  got  ${JSON.stringify(got)}`);
+  }
+}
+console.log(`${Object.keys(expected).length} fixtures, ${rules} rules, ${mismatches} mismatches, ${summaryMismatches} summary mismatches, ${structureMismatches} structure mismatches`);
+process.exit(mismatches || summaryMismatches || structureMismatches ? 1 : 0);

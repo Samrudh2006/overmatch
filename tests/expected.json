@@ -25,6 +25,33 @@
       ]
     ]
   ],
+  "broken.yar": [
+    [
+      "No_Condition",
+      12,
+      "low",
+      [
+        "OM103"
+      ]
+    ],
+    [
+      "Undefined_In_Condition",
+      27,
+      "moderate",
+      [
+        "OM103",
+        "OM108"
+      ]
+    ],
+    [
+      "Duplicate_Identifier",
+      12,
+      "low",
+      [
+        "OM103"
+      ]
+    ]
+  ],
   "comments.yar": [
     [
       "Commented_Out_String",

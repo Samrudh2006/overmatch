@@ -62,6 +62,18 @@ def main() -> int:
         if rendered not in page:
             problems.append("%s: the measurement produces %r and the page does not show it" % (name, rendered))
 
+    # The fixture and rule counts the page states under the tool must be the
+    # ones tests/expected.json holds: a suite that grew from 6 rules to 15 while
+    # the page still said 6 is a number nobody would check by hand.
+    expected_path = os.path.join(ROOT, "tests", "expected.json")
+    if os.path.exists(expected_path):
+        with open(expected_path, encoding="utf-8") as fh:
+            fixtures = json.load(fh)
+        want = "runs both over %d fixtures and %d rules" % (
+            len(fixtures), sum(len(v) for v in fixtures.values()))
+        if want not in page:
+            problems.append("the page does not state the current parity size (%r)" % want)
+
     # Any benign-match figure the page states must be the measured one. The page is
     # markup, so it is flattened first: "27<small> of 18,537</small>" hid a stale
     # count behind a tag until this guard read the text instead of the source.
@@ -84,7 +96,7 @@ def main() -> int:
         for problem in problems:
             print("page check: " + problem, file=sys.stderr)
         return 1
-    print("page numbers match the committed measurement (%d checks)" % (len(wanted) + 1))
+    print("page numbers match the committed measurement (%d checks)" % (len(wanted) + 2))
     return 0
 
 

@@ -26,6 +26,7 @@ import argparse
 import os
 import re
 import sys
+import time
 import urllib.error
 import urllib.request
 
@@ -73,6 +74,18 @@ class Net:
                     pass
         except Exception:
             code = None
+        if code in (500, 502, 503, 504):
+            # A 5xx from a CDN is usually the CDN, not the image: one retry
+            # before a transient error fails a commit.
+            time.sleep(1.0)
+            try:
+                req = urllib.request.Request(url, headers={"User-Agent": "readme-render-check"})
+                with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+                    code = r.status
+            except urllib.error.HTTPError as e:
+                code = e.code
+            except Exception:
+                pass
         if code is None:
             self.offline = True
             self.skipped += 1

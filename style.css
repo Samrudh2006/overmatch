@@ -52,6 +52,10 @@ button.primary:hover{background:var(--hot2);color:#fbfbfc}
 .bar i{display:block;height:100%;background:var(--hot);width:0}
 .counts{font:11.5px/1.6 var(--mono);color:var(--muted);letter-spacing:.02em}
 .findings{max-height:420px;overflow:auto}
+/* On a phone the panel is taller than the screen and sits inside the page
+   scroll: a 420px box inside a scrolling page is a scroll trap, so the findings
+   grow with the page instead. */
+@media (max-width:700px){.findings{max-height:none;overflow:visible}}
 .finding{border-top:1px solid var(--line);padding:12px 14px}
 .finding:first-child{border-top:0}
 .finding .head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}

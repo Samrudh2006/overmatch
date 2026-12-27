@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-27T18:08:00Z",
+  "generated": "2026-12-27T22:09:46Z",
   "tool": {
     "name": "overmatch",
     "version": "1.0.0"
@@ -7,18 +7,18 @@
   "libyara": "4.5.4",
   "stages": {
     "lint": {
-      "run": "2026-12-27T18:08:00Z",
+      "run": "2026-12-27T22:09:46Z",
       "mode": "lint-only",
       "linter": {
         "name": "overmatch",
         "version": "1.0.0"
       },
       "linter_source": {
-        "commit": "c243d596b3b2676257846453c17cc8a8c6dc5c51",
+        "commit": "005c32bdd9a0960a5302ea7a51c12c2faa6393b7",
         "dirty_worktree": true
       },
       "rule_files": 1322,
-      "rules": 18537
+      "rules": 18825
     },
     "compile": {
       "run": "2026-12-24T18:45:47Z"
@@ -45,56 +45,58 @@
   },
   "totals": {
     "rule_files": 1322,
-    "rules": 18537,
+    "rules": 18825,
     "files_compiled": 1251,
     "files_invalid": 71,
     "scan_errors": 0
   },
   "bands": {
     "low": {
-      "rules": 8403,
+      "rules": 8704,
       "matched_benign": 45,
       "pct": 0.5
     },
     "moderate": {
-      "rules": 9300,
+      "rules": 9285,
       "matched_benign": 33,
       "pct": 0.4
     },
     "high": {
-      "rules": 773,
+      "rules": 771,
       "matched_benign": 9,
       "pct": 1.2
     },
     "severe": {
-      "rules": 61,
+      "rules": 65,
       "matched_benign": 0,
       "pct": 0.0
     }
   },
   "summary": {
-    "rules": 18537,
-    "flagged": 10134,
-    "flagged_pct": 54.7,
+    "rules": 18825,
+    "flagged": 10121,
+    "flagged_pct": 53.8,
     "bands": {
-      "low": 8403,
-      "moderate": 9300,
-      "high": 773,
-      "severe": 61
+      "low": 8704,
+      "moderate": 9285,
+      "high": 771,
+      "severe": 65
     },
     "by_finding": {
-      "OM101": 254,
-      "OM102": 723,
-      "OM103": 12811,
+      "OM101": 256,
+      "OM102": 727,
+      "OM103": 12970,
       "OM104": 851,
-      "OM105": 136,
-      "OM106": 165,
+      "OM105": 143,
+      "OM106": 183,
       "OM107": 1,
-      "OM108": 9677,
-      "OM109": 9885,
-      "OM110": 10120
+      "OM108": 9672,
+      "OM109": 9889,
+      "OM110": 10386,
+      "OM112": 14,
+      "OM111": 0
     },
-    "mean_score": 21.4
+    "mean_score": 21.3
   },
   "benign": {
     "files": 700,
@@ -104,40 +106,40 @@
     "rules_matching_any": 87,
     "pct_rules_matching_any": 0.5,
     "high_matching": 9,
-    "high_total": 834,
+    "high_total": 836,
     "high_pct": 1.1,
     "low_matching": 45,
-    "low_total": 8403,
+    "low_total": 8704,
     "low_pct": 0.5
   },
   "by_finding_benign": {
     "OM101": {
       "title": "String shorter than 4 bytes",
       "severity": "high",
-      "rules_with": 146,
+      "rules_with": 137,
       "matched_with": 4,
-      "pct_with": 2.7,
-      "rules_without": 18391,
+      "pct_with": 2.9,
+      "rules_without": 18688,
       "matched_without": 83,
-      "pct_without": 0.5
+      "pct_without": 0.4
     },
     "OM102": {
       "title": "any of them with fewer than three strings",
       "severity": "high",
-      "rules_with": 723,
+      "rules_with": 727,
       "matched_with": 7,
       "pct_with": 1.0,
-      "rules_without": 17814,
+      "rules_without": 18098,
       "matched_without": 80,
       "pct_without": 0.4
     },
     "OM103": {
       "title": "No file-size or file-type guard",
       "severity": "medium",
-      "rules_with": 12811,
+      "rules_with": 12970,
       "matched_with": 76,
       "pct_with": 0.6,
-      "rules_without": 5726,
+      "rules_without": 5855,
       "matched_without": 11,
       "pct_without": 0.2
     },
@@ -147,27 +149,27 @@
       "rules_with": 763,
       "matched_with": 3,
       "pct_with": 0.4,
-      "rules_without": 17774,
+      "rules_without": 18062,
       "matched_without": 84,
       "pct_without": 0.5
     },
     "OM105": {
       "title": "Generic literal",
       "severity": "high",
-      "rules_with": 100,
+      "rules_with": 105,
       "matched_with": 5,
-      "pct_with": 5.0,
-      "rules_without": 18437,
+      "pct_with": 4.8,
+      "rules_without": 18720,
       "matched_without": 82,
       "pct_without": 0.4
     },
     "OM106": {
       "title": "Case-insensitive match on a short string",
       "severity": "medium",
-      "rules_with": 81,
+      "rules_with": 88,
       "matched_with": 6,
-      "pct_with": 7.4,
-      "rules_without": 18456,
+      "pct_with": 6.8,
+      "rules_without": 18737,
       "matched_without": 81,
       "pct_without": 0.4
     },
@@ -177,39 +179,59 @@
       "rules_with": 1,
       "matched_with": 0,
       "pct_with": 0.0,
-      "rules_without": 18536,
+      "rules_without": 18824,
       "matched_without": 87,
       "pct_without": 0.5
     },
     "OM108": {
       "title": "Rule rests on a single string",
       "severity": "medium",
-      "rules_with": 9677,
+      "rules_with": 9672,
       "matched_with": 27,
       "pct_with": 0.3,
-      "rules_without": 8860,
+      "rules_without": 9153,
       "matched_without": 60,
       "pct_without": 0.7
     },
     "OM109": {
       "title": "No meta description",
       "severity": "low",
-      "rules_with": 9885,
+      "rules_with": 9889,
       "matched_with": 19,
       "pct_with": 0.2,
-      "rules_without": 8652,
+      "rules_without": 8936,
       "matched_without": 68,
       "pct_without": 0.8
     },
     "OM110": {
       "title": "No tags",
       "severity": "low",
-      "rules_with": 10120,
+      "rules_with": 10386,
       "matched_with": 60,
       "pct_with": 0.6,
-      "rules_without": 8417,
+      "rules_without": 8439,
       "matched_without": 27,
       "pct_without": 0.3
+    },
+    "OM112": {
+      "title": "Literal is a well-known algorithm or format constant",
+      "severity": "medium",
+      "rules_with": 14,
+      "matched_with": 1,
+      "pct_with": 7.1,
+      "rules_without": 18811,
+      "matched_without": 86,
+      "pct_without": 0.5
+    },
+    "OM111": {
+      "title": "Fires on a benign file through a literal the generic list does not name",
+      "severity": "high",
+      "rules_with": 0,
+      "matched_with": 0,
+      "pct_with": 0.0,
+      "rules_without": 18825,
+      "matched_without": 87,
+      "pct_without": 0.5
     }
   },
   "literal_check": {

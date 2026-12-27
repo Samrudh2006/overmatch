@@ -315,17 +315,33 @@ def _scan_states(text: str):
 
 
 def clean(text: str) -> str:
-    """Replace comments and string bodies with spaces, keeping offsets."""
+    """Replace comments with spaces, keeping offsets.
+
+    String bodies are left alone: the linter reads them, so a literal has to
+    survive. Use mask() where a literal would be mistaken for syntax.
+    """
+    return mask(text, ("line", "block"))
+
+
+def mask(text: str, states=("line", "block", "dq", "regex")) -> str:
+    """Blank the given lexical states, keeping every offset."""
     out = list(text)
     for i, ch, state in _scan_states(text):
-        if state in ("line", "block") and ch != "\n":
+        if state in states and ch != "\n":
             out[i] = " "
     return "".join(out)
 
 
 def find_rules(text: str):
-    """Return [(name, tags, body_start, body_end)] for each rule in text."""
-    stripped = clean(text)
+    """Return [(name, tags, body_start, body_end)] for each rule in text.
+
+    Braces are matched in mask(), which blanks string and regex bodies as well as
+    comments. Matching them in the text itself lost whole rules: a string such as
+    "type={" opens a brace that never closes, the body scan runs to the end of the
+    file, and the rule is dropped - 15 corpus files parsed as zero rules that way,
+    and 132 had fewer rules than they contain.
+    """
+    stripped = mask(text)
     rules = []
     for m in re.finditer(r"(?m)^[ \t]*(?:private\s+|global\s+)*rule\s+([A-Za-z_][A-Za-z0-9_]*)", stripped):
         name = m.group(1)

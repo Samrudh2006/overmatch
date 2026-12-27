@@ -8,12 +8,12 @@
 <meta name="theme-color" content="#0f1113" media="(prefers-color-scheme: dark)">
 <script>try{if(localStorage.getItem("theme")==="dark")document.documentElement.setAttribute("data-theme","dark");}catch(e){}</script>
 <title>overmatch - lint YARA rules for overmatching</title>
-<meta name="description" content="overmatch is a linter for YARA rules that fire too easily: it reports the properties that make a rule match files that are not malware, with the evidence and a fix for each. Measured on 18,537 public rules.">
+<meta name="description" content="overmatch is a linter for YARA rules that fire too easily: it reports the properties that make a rule match files that are not malware, with the evidence and a fix for each. Measured on 18,825 public rules.">
 <meta property="og:title" content="overmatch - lint YARA rules for overmatching">
 <meta property="og:description" content="A linter for YARA rules that fire too easily. Paste a rule and get its score, its band and every finding with the evidence and the fix - in the browser, no install, no account, no key.">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="overmatch - lint YARA rules for overmatching">
-<meta name="twitter:description" content="A linter for YARA rules that fire too easily. Measured on 18,537 public rules.">
+<meta name="twitter:description" content="A linter for YARA rules that fire too easily. Measured on 18,825 public rules.">
 <meta property="og:type" content="website">
 <link rel="stylesheet" href="style.css?v=0225e4456f">
 <link rel="icon" href="favicon.ico" sizes="any">
@@ -90,7 +90,7 @@
     Every finding carries a severity, a weight and a fix. It reads rule source, so it works on a rule you have not compiled yet.
   </p>
 
-<div class="scoreline"><div><b>18,537<small> rules</small></b><i>linted from 1,322 rule files, 1,251 compiled</i><span>two pinned public corpora. Linted 27 Dec, compiled 24 Dec</span></div><div><b>10,134<small> flagged</small></b><i>54.7% of 18,537 rules</i><span>at least one overmatching property, lint re-run 27 Dec</span></div><div><b>87<small> of 18,537 rules</small></b><i>fired on 700 benign files</i><span>0.5% of the corpus, every file pinned by sha256. An existence proof, not a rate. Scan run 24 Dec</span></div></div>
+<div class="scoreline"><div><b>18,825<small> rules</small></b><i>linted from 1,322 rule files, 1,251 compiled</i><span>two pinned public corpora. Linted 27 Dec, compiled 24 Dec</span></div><div><b>10,121<small> flagged</small></b><i>53.8% of 18,825 rules</i><span>at least one overmatching property, lint re-run 27 Dec</span></div><div><b>87<small> of 18,825 rules</small></b><i>fired on 700 benign files</i><span>0.5% of the corpus, every file pinned by sha256. An existence proof, not a rate. Scan run 24 Dec</span></div></div>
   <div class="actions" style="padding:0 0 26px">
     <a class="btn-primary" href="./console.html" style="font:600 13px/1 var(--sans);padding:12px 18px;background:var(--hot);color:#fbfbfc;border-radius:2px;text-decoration:none">Lint your own rule</a>
     <a href="https://github.com/Samrudh2006/overmatch" style="font:600 13px/1 var(--sans);padding:12px 18px;border:1px solid var(--line2);border-radius:2px;text-decoration:none;color:var(--fg)">Read the source</a>
@@ -134,7 +134,7 @@
 
   <p class="sub" style="margin-top:-26px">
     The linter above is <code>app.js</code>, the same checks and the same weights as <code>overmatch.py</code>.
-    <code>node tests/parity.mjs</code> runs both over 9 fixtures and 16 rules: <strong>0 mismatches</strong>.
+    <code>node tests/parity.mjs</code> runs both over 10 fixtures and 17 rules: <strong>0 mismatches</strong>.
   </p>
 
   <section class="mech-sec" id="mechanisms">
@@ -142,10 +142,10 @@
     <div class="mech-hud" id="mech-hud">
       <span class="stage">stage <b id="hud-stage">1</b> / 6</span>
       <span class="seg" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i><i></i></span>
-      <span class="live"><span class="wide">18,537 rules, 700 ordinary files</span><span class="narrow">18,537 rules</span></span>
+      <span class="live"><span class="wide">18,825 rules, 700 ordinary files</span><span class="narrow">18,825 rules</span></span>
     </div>
     <ol class="mech">
-      <li><div><h3>Benign replay</h3><p>every rule that compiles is run against 700 ordinary files.</p></div><div class="proof">87 of 18,537 &middot; 0.5%</div></li>
+      <li><div><h3>Benign replay</h3><p>every rule that compiles is run against 700 ordinary files.</p></div><div class="proof">87 of 18,825 &middot; 0.5%</div></li>
       <li><div><h3>Literal check</h3><p>a rule carrying a literal string is the one that fires on ordinary files.</p></div><div class="proof">24 of 38 with &middot; 14 of 150 without</div></li>
       <li class="beat"><p>But 700 files is not the world.</p></li>
       <li><div><h3>Both sides of every finding</h3><p>each finding is measured on the rules that carry it and the rules that do not.</p></div><div class="proof">OM106 7.4% vs 0.4%</div></li>
@@ -163,7 +163,7 @@
       <ol>
         <li><strong><code>--benign</code></strong> scans a directory of files you trust with your compiled rules, and reports the string that matched and its offset, so the fix points at the string a real file hit. The browser has no directory and no libyara. Re-run on the 400 of 700 benign files still present and hash-checked: 37 of the 87 rules that fired were attributed to a string, and 7 of those matched a string the linter already flags. The other 30 matched a literal it scores but does not name, which is a gap in the generic list, not a pass. Those are reported as OM111, with the string, the file and the offset: it carries no weight, so no score moves, and the browser cannot produce it because it has no files.</li>
         <li><strong>The compile check.</strong> 1,251 of 1,322 rule files compile with libyara; the page cannot compile anything, so it lints a rule libyara would reject.</li>
-        <li><strong>The corpus run.</strong> 18,537 rules linted from two pinned public corpora, and 700 ordinary files scanned. The page lints what you paste, not a corpus.</li>
+        <li><strong>The corpus run.</strong> 18,825 rules linted from two pinned public corpora, and 700 ordinary files scanned. The page lints what you paste, not a corpus.</li>
       </ol>
     </div>
   </section>
@@ -219,7 +219,7 @@ python3 overmatch.py rules/ --benign /path/to/clean/files</pre>
           prints. So this page does not claim a comparison with <code>-w</code>, and the honest comparison it can
           make is the one below. The nine highest-scoring rules carry between 1 and 62 strings and between 4 and
           526 bytes of literal, 99 strings and 830 literal bytes in total, against a corpus mean score of
-          21.4 across 18,537 rules, 10,134 of them flagged. A band says how much a rule matches; a compiler warning
+          21.4 across 18,825 rules, 10,121 of them flagged. A band says how much a rule matches; a compiler warning
           says how expensive it is to run. They are different measurements and this page only makes the first.
         </p>
       </div>
@@ -238,7 +238,7 @@ python3 overmatch.py rules/ --benign /path/to/clean/files</pre>
   </footer>
 
 </div>
-<script src="app.js?v=3ddf047fc9"></script>
+<script src="app.js?v=61fc156ca5"></script>
 <script>
 (function(){
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;

@@ -24,12 +24,12 @@ git -C corpus/signature-base sparse-checkout set yara
 These are two of the most widely used public YARA corpora. They are a sample of community
 practice, not a random sample of all rules in existence.
 
-## 2. Rules linted: 18,537 in 1,322 files
+## 2. Rules linted: 18,825 in 1,322 files
 
 Counted by `overmatch.find_rules` over every `.yar`/`.yara` file in both corpora.
-1,322 files contain 18,537 rule blocks.
+1,322 files contain 18,825 rule blocks.
 
-## 3. Flagged: 10,134 rules (54.7%)
+## 3. Flagged: 10,121 rules (53.8%)
 
 A rule is "flagged" when its score reaches the `moderate` band or above (20+).
 
@@ -38,7 +38,7 @@ A rule is "flagged" when its score reaches the `moderate` band or above (20+).
 | severe (70-100) | 61 |
 | high (45-69) | 773 |
 | moderate (20-44) | 9,300 |
-| low (0-19) | 8,403 |
+| low (0-19) | 8,704 |
 
 Mean score across all rules: 21.4.
 
@@ -96,7 +96,7 @@ cd /tmp/pew && for w in *.whl; do unzip -q "$w" -d "x_${w%.whl}"; done
 The public part is in the repository already; `python3 fetch_benign.py` re-derives it
 from the six pinned archives and rewrites the provenance file.
 
-Result: **87 of 18,537 rules (0.5%) matched at least one benign file**. Nine of them score
+Result: **87 of 18,825 rules (0.5%) matched at least one benign file**. Nine of them score
 high:
 
 | Rule | Corpus | Score | Benign files it matched |
@@ -109,13 +109,13 @@ something that is not malware. The correction is the useful part of the number: 
 150 rule files that were being skipped held the worst offenders in the corpora -
 `ldpreload` matches 8 of the 700 ordinary files, `DebuggerException__SetConsoleCtrl`
 6, `without_images` 3, `DebuggerException__ConsoleCtrl` 2 - so a scan that dropped
-them reported 27 where the truth was 87, a third of the real figure. Nine of the 834
-high-or-severe rules fire on ordinary files, and 45 of the 8,403 low-band rules do.
+them reported 27 where the truth was 87, a third of the real figure. Nine of the 836
+high-or-severe rules fire on ordinary files, and 45 of the 8,704 low-band rules do.
 The per-rule counts here are distinct files. An earlier version of this table counted
 the same file once per rule chunk, which inflated a rule defined in several files:
 `ldpreload` was published as 24.
 
-The set is still underpowered for a threshold: 87 positives out of 18,537 rules is
+The set is still underpowered for a threshold: 87 positives out of 18,825 rules is
 enough to list and not enough to fit a cutoff on and hold a split out, which is why
 this page reports a count with its denominator and never a rate. Most rules in these
 corpora target Windows malware, so a low count is expected rather than reassuring,
@@ -135,14 +135,14 @@ A flagged literal is 6.8x more likely to appear in an ordinary file than a contr
 The sample is small (38), and this measures the premise of one check, not the accuracy of
 the score.
 
-## 8. Browser and CLI agree: 9 fixtures, 16 rules, 0 mismatches
+## 8. Browser and CLI agree: 10 fixtures, 17 rules, 0 mismatches
 
 `tests/expected.json` pins the score, band and finding IDs for every fixture. Both builds
 are tested against it.
 
 ```bash
 python3 -m unittest discover -s tests -p 'test_*.py'   # the runner check_all and CI both use
-node tests/parity.mjs                                  # 9 fixtures, 16 rules, 0 mismatches
+node tests/parity.mjs                                  # 10 fixtures, 17 rules, 0 mismatches
 ```
 
 ## 9. Weights and bands
@@ -264,7 +264,7 @@ restores the file - verifying by hash that the restore is exact. 11 of 11 today:
 
 It found three holes on its first runs:
 
-1. **The headline figure was not guarded.** `check_page.py` asked whether `18,537`
+1. **The headline figure was not guarded.** `check_page.py` asked whether `18,825`
    appeared on the page. It appears twice - the strip and the sentence below it - so
    changing the strip to `18,538` left the check green. The strip is now read cell by
    cell and each cell's own number compared, and the meta description's copy of the
@@ -308,3 +308,30 @@ working tree. That found a real bug the first time it was used here: `check_asse
 the repository name from `os.path.basename(ROOT)`, so `/overmatch/` in `404.html` resolved in a
 checkout named `overmatch` and did not resolve in a clone named anything else. It now reads the
 name from `git remote get-url origin`.
+
+## 13. The parser was dropping 288 rules, so the corpus count was wrong
+
+`find_rules` matched braces in the raw text. A literal containing a brace - `$a = "type={"`,
+or a regex with a `{2,4}` quantifier - opened a brace that never closed, the body scan ran
+to the end of the file, and the rule was dropped. Consequences, measured over the two
+pinned corpora:
+
+| | before | after |
+| --- | --- | --- |
+| rules found | 18,537 | 18,825 |
+| files that parsed as zero rules | 15 | 0 |
+| files with fewer rules than they contain | 46 | 0 |
+| flagged | 10,134 (54.7%) | 10,121 (53.8%) |
+| bands low / moderate / high / severe | 8,403 / 9,300 / 773 / 61 | 8,704 / 9,285 / 771 / 65 |
+
+The fix is `mask()`: braces are matched in a view where comments, string bodies and regex
+bodies are blanked, with every offset kept, so the body slice is still taken from the real
+text. `clean()` keeps its narrower job - blanking comments only - because the linter reads
+string bodies and a literal has to survive.
+
+Every published figure came from the smaller set, so the lint stage was re-run on 27 Dec
+(`measure.py --lint-only`) and the page, README, FACTS and banner were updated to the new
+numbers. The benign scan keeps its 24 Dec run, and the strip says so per cell: it was taken
+when the parser found 18,537 rules, which is why its denominator moved and its numerator did
+not. A test fixture with braces in its literals pins the behaviour in both builds, and
+`tests/expected.json` now has 10 fixtures and 17 rules.

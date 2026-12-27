@@ -25,6 +25,17 @@
    ]
   ]
  ],
+ "braces_in_strings.yar": [
+  [
+   "Braces_In_Strings",
+   37,
+   "moderate",
+   [
+    "OM101",
+    "OM103"
+   ]
+  ]
+ ],
  "broken.yar": [
   [
    "No_Condition",

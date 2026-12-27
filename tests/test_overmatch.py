@@ -141,3 +141,29 @@ if __name__ == "__main__":
     # defined above it, so a guard in the middle of the file silently skipped
     # every test defined below it - which is what the CI step was running.
     unittest.main(verbosity=2)
+
+
+class BracesInStrings(unittest.TestCase):
+    """A literal containing a brace used to swallow the rest of the file.
+
+    find_rules matched braces in the raw text, so `$a = "type={"` opened a brace that
+    never closed, the body scan ran to the end of the file and the rule was dropped:
+    15 corpus files parsed as zero rules and 46 more lost rules, which is 288 rules
+    the published count never included.
+    """
+
+    def test_a_rule_with_braces_in_its_literals_is_found(self):
+        with open(os.path.join("tests", "fixtures", "braces_in_strings.yar"), encoding="utf-8") as fh:
+            text = fh.read()
+        rules = overmatch.find_rules(text)
+        self.assertEqual([r[0] for r in rules], ["Braces_In_Strings"])
+
+    def test_the_rule_still_gets_its_findings(self):
+        with open(os.path.join("tests", "fixtures", "braces_in_strings.yar"), encoding="utf-8") as fh:
+            linted = overmatch.lint_text(fh.read())
+        self.assertEqual(len(linted), 1)
+        self.assertTrue(linted[0]["findings"])
+
+    def test_a_brace_in_a_string_does_not_end_the_rule_early(self):
+        text = 'rule A : t\n{\n    strings:\n        $a = "}"\n    condition:\n        $a\n}\nrule B : t\n{\n    strings:\n        $b = "x"\n    condition:\n        $b\n}\n'
+        self.assertEqual([r[0] for r in overmatch.find_rules(text)], ["A", "B"])

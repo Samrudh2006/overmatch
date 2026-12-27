@@ -180,7 +180,11 @@
   }
 
   function findRules(text) {
-    var cleaned = blankComments(text);
+    /* Braces are matched in the masked view, where string and regex bodies are blank
+     * too: a literal such as "type={" otherwise opens a brace that never closes, the
+     * body scan runs to the end of the file and the rule is dropped. That lost 288
+     * corpus rules from the count. */
+    var cleaned = maskForSections(text);
     var re = /(^|\n)[ \t]*(?:private\s+|global\s+)*rule\s+([A-Za-z_][A-Za-z0-9_]*)/g;
     var out = [], m;
     while ((m = re.exec(cleaned)) !== null) {

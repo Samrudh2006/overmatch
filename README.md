@@ -1,15 +1,15 @@
-<p align="center"><img src="https://raw.githubusercontent.com/Samrudh2006/overmatch/main/docs/img/overmatch-header.svg" alt="overmatch: 18,537 rules linted from 1,322 files, 10,134 flagged, 87 of 18,537 fired on 700 ordinary files" width="940"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/Samrudh2006/overmatch/main/docs/img/overmatch-header.svg" alt="overmatch: 18,825 rules linted from 1,322 files, 10,121 flagged, 87 of 18,825 fired on 700 ordinary files" width="940"></p>
 
 # overmatch
 
 **[Live page: samrudh2006.github.io/overmatch](https://samrudh2006.github.io/overmatch/)** &nbsp;·&nbsp; runs in the browser, no install, no account, no key
 
-Measured: **18,537 rules** linted from two public corpora, pinned at their upstream commits.
+Measured: **18,825 rules** linted from two public corpora, pinned at their upstream commits.
 
 
 A linter for YARA rules that fire too easily.
 
-**Use it now in the browser: https://samrudh2006.github.io/overmatch/** — paste a rule, get the score, the findings and a fix for each one. The page runs the same checks and weights as `overmatch.py`; `node tests/parity.mjs` reports 9 fixtures, 16 rules, 0 mismatches.
+**Use it now in the browser: https://samrudh2006.github.io/overmatch/** — paste a rule, get the score, the findings and a fix for each one. The page runs the same checks and weights as `overmatch.py`; `node tests/parity.mjs` reports 10 fixtures, 17 rules, 0 mismatches.
 
 Install: `pip install git+https://github.com/Samrudh2006/overmatch.git` - then `overmatch rules/`
 
@@ -31,7 +31,7 @@ not compiled yet, on one rule or on eighteen thousand.
 | The page, with the measured strip | The six mechanisms, and what each one catches |
 | --- | --- |
 | <img src="https://raw.githubusercontent.com/Samrudh2006/overmatch/main/docs/img/om-hero-1440.png" alt="overmatch landing page at 1440" width="640"> | <img src="https://raw.githubusercontent.com/Samrudh2006/overmatch/main/docs/img/om-mech-1440.png" alt="The six checks and the property each one reports" width="640"> |
-| What a visitor sees: the claim, and the numbers behind it - 18,537 rules, 54.7% carrying an overmatch property, and 87 rules that fired on ordinary files. | The six mechanisms, each doing one thing, with the property it reports. Captured from <https://samrudh2006.github.io/overmatch/>, not from a local build. |
+| What a visitor sees: the claim, and the numbers behind it - 18,825 rules, 53.8% carrying an overmatch property, and 87 rules that fired on ordinary files. | The six mechanisms, each doing one thing, with the property it reports. Captured from <https://samrudh2006.github.io/overmatch/>, not from a local build. |
 
 ### Why the live page can look broken
 
@@ -129,9 +129,9 @@ browser build and the CLI report the same findings on the same fixtures.
 From `results/measurement.json`, produced by `measure.py` (method and reproduction in
 [FACTS.md](FACTS.md)):
 
-- **18,537 rules** linted from two public corpora, pinned at
+- **18,825 rules** linted from two public corpora, pinned at
   `Yara-Rules/rules@0f93570` and `Neo23x0/signature-base@a64d708`.
-- **54.7%** carry at least one overmatch property. **834** score high or severe.
+- **53.8%** carry at least one overmatch property. **836** score high or severe.
 - The most common property is a missing file-size or file-type guard: **12,811 rules**.
 - **1,251 of 1,322** rule files compile with libyara. The other 71 are reported as invalid
   rather than as clean.

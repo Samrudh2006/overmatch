@@ -122,6 +122,7 @@ def main() -> int:
             ("README.md", "reports %d fixtures, %d rules, 0 mismatches" % (nfix, nrules)),
             ("FACTS.md", "## 8. Browser and CLI agree: %d fixtures, %d rules, 0 mismatches"
              % (nfix, nrules)),
+            ("banner.html", "%d fixtures &middot; 0 mismatches" % nfix),
         ]
         for name, sentence in wanted_sentences:
             path = os.path.join(ROOT, name)

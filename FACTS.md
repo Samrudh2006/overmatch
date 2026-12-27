@@ -141,8 +141,8 @@ the score.
 are tested against it.
 
 ```bash
-python3 tests/test_overmatch.py   # 3 tests, all pass
-node tests/parity.mjs             # 5 fixtures, 6 rules, 0 mismatches
+python3 -m unittest discover -s tests -p 'test_*.py'   # 16 tests, 0 skipped
+node tests/parity.mjs                                  # 7 fixtures, 12 rules, 0 mismatches
 ```
 
 ## 9. Weights and bands

@@ -150,10 +150,18 @@ that scores low can still be wrong for reasons no linter sees.
 ## Tests
 
 ```bash
-python3 tests/test_overmatch.py   # fixture expectations
-pip install . && python3 tests/test_cli.py   # the console script itself
-node tests/parity.mjs             # browser build matches the CLI
+python3 -m unittest discover -s tests -p 'test_*.py'   # every test, one runner
+python3 scripts/check_all.py                          # every guard, plus that suite
+node tests/parity.mjs                                 # browser build matches the CLI
 ```
+
+Run the suite with discovery, not by naming a file. `python3 tests/test_overmatch.py`
+collects only the classes in that file: when CI ran two files by name it collected 15
+of the 16 tests and `tests/test_cited_sources.py` never ran at all. Any new test file
+added to `tests/` is collected by discovery and invisible to a file-by-file run, so a
+second test file is exactly how that gap comes back. `scripts/check_all.py` prints the
+count and the runner every time ("16 tests, 0 skipped (unittest discover)") and fails
+when the suite collects nothing or when every test was skipped.
 
 ## Licence
 

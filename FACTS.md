@@ -277,6 +277,9 @@ It found three holes on its first runs:
    left listed, failed nothing. `check_sitemap.py` now compares the sitemap to the pages
    that exist.
 
-Three artefacts still have no owning check, and the script prints them every run rather
-than leaving the gap implicit: `docs/img/*.png` (README screenshots), `banner.png`, and
-`favicon.ico` (checked for existence, not for matching `favicon.svg`).
+The README screenshots are covered by a different kind of check, `scripts/check_screenshots.py`:
+it records the figures the page stated when each image was captured and fails when the page
+states different ones, so a README screenshot cannot quietly show last week's numbers.
+`banner.png` is compared with `banner.html` by hash for the same reason. `favicon.ico` is
+the one artefact left: it is checked for existence, not for matching `favicon.svg`, and
+the meta-guard prints that every run rather than leaving it implicit.

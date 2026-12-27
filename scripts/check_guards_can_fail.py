@@ -109,13 +109,13 @@ CASES = [
      bump(r'("published":\s*\{\s*"score":\s*)(\d+)', 2), [PY, "scripts/check_slice.py"]),
     ("sitemap.xml: a listed page", "sitemap.xml", rename_listed_page,
      [PY, "scripts/check_sitemap.py"]),
+    ("docs/img/screenshots.json: the figures an image shows", "docs/img/screenshots.json",
+     bump(r'("page_fingerprint": "[^"]*?)(\d)', 2), [PY, "scripts/check_screenshots.py"]),
 ]
 
 # Generated or published artefacts this repository has no check for. Listed so the
 # coverage of this guard is a number rather than an impression.
 UNGUARDED = [
-    ("docs/img/*.png", "README screenshots; nothing fails when the page moves and they do not"),
-    ("banner.png", "rendered from banner.html; no check compares it to a fresh render"),
     ("favicon.ico", "checked for existence only, not for matching favicon.svg"),
 ]
 

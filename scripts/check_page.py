@@ -37,6 +37,7 @@ def main() -> int:
         ("rules linted", "{:,}".format(totals["rules"])),
         ("rule files compiled", "{:,} of {:,}".format(totals["files_compiled"], totals["rule_files"])),
         ("rules flagged", "%.1f%%" % m["summary"]["flagged_pct"]),
+        ("benign files scanned", "%d ordinary files scanned" % benign["files"]),
         # The count, not only the percentage: 10,142 and 10,134 both round to
         # 54.7%, so the percentage alone cannot catch a stale count.
         ("rules flagged count", "{:,}".format(m["summary"]["flagged"])),

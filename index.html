@@ -160,7 +160,7 @@
       <ol>
         <li><strong><code>--benign</code></strong> scans a directory of files you trust with your compiled rules, and reports the string that matched and its offset, so the fix points at the string a real file hit. The browser has no directory and no libyara. Re-run on the 400 of 700 benign files still present and hash-checked: 37 of the 87 rules that fired were attributed to a string, and 7 of those matched a string the linter already flags. The other 30 matched a literal it scores but does not name, which is a gap in the generic list, not a pass.</li>
         <li><strong>The compile check.</strong> 1,251 of 1,322 rule files compile with libyara; the page cannot compile anything, so it lints a rule libyara would reject.</li>
-        <li><strong>The corpus run.</strong> 18,537 rules linted from two pinned public corpora, and 799 ordinary files scanned. The page lints what you paste, not a corpus.</li>
+        <li><strong>The corpus run.</strong> 18,537 rules linted from two pinned public corpora, and 700 ordinary files scanned. The page lints what you paste, not a corpus.</li>
       </ol>
     </div>
   </section>

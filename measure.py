@@ -42,7 +42,7 @@ BINARY_DIRS = ["/usr/bin", "/usr/lib/x86_64-linux-gnu"]
 TEXT_DIR = "/usr/lib/python3.10"
 PE_DIR = "/tmp/pew"
 PUBLIC_DIR = os.path.join(ROOT, "corpus", "public")
-PUBLIC_LIMIT = 300  # the 799-file benign set the README describes
+PUBLIC_LIMIT = 300  # the public slice of the 700-file benign set in results/measurement.json
 MAX_SECONDS = int(os.environ.get("OVERMATCH_MAX_SECONDS", "0"))  # 0 = no budget
 CHUNK = 150
 

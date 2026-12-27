@@ -11,6 +11,12 @@ tree is the one place it cannot be seen, because there the file is correct.
 This hashes every tracked file and compares it with the blob the index holds, so the
 comparison does not go through the stat cache at all.
 
+Line endings are normalised to LF on both sides before hashing. A Windows checkout with
+core.autocrlf=true writes CRLF for blobs that hold LF, and git is right to call those
+files clean; without the normalisation every one of them is reported as an edit. The cost
+is stated because it is real: a change to line endings alone is not caught by this guard.
+A change to content is.
+
     python3 scripts/check_worktree_matches_index.py
     python3 scripts/check_worktree_matches_index.py --quiet   # only failures
 """
@@ -26,15 +32,20 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
-def git_blob_sha(path: str) -> str:
-    """The sha1 git would give this content: sha1("blob <len>\\0" + bytes)."""
-    digest = hashlib.sha1()
-    size = os.path.getsize(path)
-    digest.update(b"blob %d\0" % size)
+def _sha(data: bytes) -> str:
+    return hashlib.sha256(data.replace(b"\r\n", b"\n")).hexdigest()
+
+
+def worktree_sha(path: str) -> str:
     with open(path, "rb") as fh:
-        for chunk in iter(lambda: fh.read(1 << 20), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
+        return _sha(fh.read())
+
+
+def index_sha(blob: str) -> str:
+    out = subprocess.run(["git", "-C", ROOT, "cat-file", "blob", blob], capture_output=True)
+    if out.returncode != 0:
+        return ""
+    return _sha(out.stdout)
 
 
 def index_entries():
@@ -79,7 +90,7 @@ def main(argv=None) -> int:
         if not os.path.exists(full):
             problems.append("%s is in the index and not on disk" % path)
             continue
-        if git_blob_sha(full) != blob and path not in dirty:
+        if worktree_sha(full) != index_sha(blob) and path not in dirty:
             problems.append("%s differs from the blob the index holds (%s) and git calls it clean"
                             % (path, blob[:12]))
     if problems:

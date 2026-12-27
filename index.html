@@ -8,9 +8,12 @@
 <meta name="theme-color" content="#0f1113" media="(prefers-color-scheme: dark)">
 <script>try{if(localStorage.getItem("theme")==="dark")document.documentElement.setAttribute("data-theme","dark");}catch(e){}</script>
 <title>overmatch - lint YARA rules for overmatching</title>
-<meta name="description" content="overmatch reads YARA rules and reports the properties that make them match benign files: short literals, generic strings, wildcard-heavy hex, unbounded regexes, missing size guards. Measured on 18,537 public rules.">
+<meta name="description" content="overmatch is a linter for YARA rules that fire too easily: it reports the properties that make a rule match files that are not malware, with the evidence and a fix for each. Measured on 18,537 public rules.">
 <meta property="og:title" content="overmatch - lint YARA rules for overmatching">
-<meta property="og:description" content="The YARA rule linter that tells you which rules will fire on files that are not malware.">
+<meta property="og:description" content="A linter for YARA rules that fire too easily. Paste a rule and get its score, its band and every finding with the evidence and the fix - in the browser, no install, no account, no key.">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="overmatch - lint YARA rules for overmatching">
+<meta name="twitter:description" content="A linter for YARA rules that fire too easily. Measured on 18,537 public rules.">
 <meta property="og:type" content="website">
 <link rel="stylesheet" href="style.css?v=aa00b8b1f2">
 <link rel="icon" href="favicon.ico" sizes="any">

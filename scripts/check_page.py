@@ -44,6 +44,9 @@ def main() -> int:
         # The same count is written in the meta description, where a search result
         # carries it; the strip check does not reach it.
         ("meta description", "Measured on {:,} public rules".format(totals["rules"])),
+        # The tagline is hidden below 700px, so the sentence has to survive where it
+        # is not decoration: a search result and a shared link.
+        ("the tagline in a meta tag", "a linter for YARA rules that fire too easily"),
         ("rule files compiled", "{:,} of {:,}".format(totals["files_compiled"], totals["rule_files"])),
         ("rules flagged", "%.1f%%" % m["summary"]["flagged_pct"]),
         ("benign files scanned", "%d ordinary files scanned" % benign["files"]),

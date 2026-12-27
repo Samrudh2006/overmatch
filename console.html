@@ -71,6 +71,11 @@ button:disabled{opacity:.45;cursor:default}
 .findings .fix b{color:var(--accent)}
 .empty{border:1px dashed var(--line2);padding:16px;font-size:14px;color:var(--soft)}
 table{width:100%;border-collapse:collapse;font:13px/1.5 var(--sans);margin-top:14px}
+/* Seven columns are 661px wide at 390px, which made the whole page scroll sideways
+   (scrollWidth 712 on a 390px viewport). The table scrolls inside its own box now. */
+.table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:14px}
+.table-scroll table{margin-top:0;min-width:640px}
+.swipe-hint{display:none;margin:8px 0 0;font:11px/1.4 var(--mono);color:var(--muted);letter-spacing:.02em}
 th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font:500 10.5px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 td.n{font-family:var(--mono);white-space:nowrap}
@@ -82,7 +87,7 @@ td.f{word-break:break-word;max-width:250px;color:var(--soft)}
 @media (max-width:720px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.fig:nth-child(2){border-right:0}
  .fig:nth-child(1),.fig:nth-child(2){border-bottom:1px solid var(--line)}h1{font-size:30px}}
 /* A thumb needs 44px; measured at 390px these buttons were 35px tall. */
-@media (max-width:700px){button{min-height:44px}.topbar .wrap{height:auto;padding:10px 0;gap:12px}.topbar a{display:inline-block;padding:12px 0}}
+@media (max-width:700px){button{min-height:44px}.topbar .wrap{height:auto;padding:10px 0;gap:12px}.topbar a{display:inline-block;padding:12px 0}.swipe-hint{display:block}}
 </style>
 </head>
 <body>
@@ -139,10 +144,13 @@ td.f{word-break:break-word;max-width:250px;color:var(--soft)}
       <div class="fig"><b id="s-findings">-</b><span>finding sets matching</span></div>
       <div class="fig"><b id="s-band">-</b><span>bands matching</span></div>
     </div>
-    <table id="table" class="hidden">
-      <thead><tr><th>rule</th><th>file</th><th>score here</th><th>published</th><th>band</th><th>findings</th><th></th></tr></thead>
-      <tbody id="rows"></tbody>
-    </table>
+    <div class="table-scroll">
+      <table id="table" class="hidden">
+        <thead><tr><th>rule</th><th>file</th><th>score here</th><th>published</th><th>band</th><th>findings</th><th></th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p class="swipe-hint">seven columns do not fit a phone - swipe the table sideways</p>
   </div>
   <p class="note">The slice is nine of the 18,537 rules across 566 files in the Yara-Rules corpus the measurement names,
   pinned at commit <code class="mono">0f93570</code>. The nine are the top offenders the committed results list, not a random sample.

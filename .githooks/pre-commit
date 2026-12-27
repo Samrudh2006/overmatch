@@ -1,0 +1,11 @@
+#!/bin/sh
+# Block a commit that is not his, before it lands.
+#
+# This hook cannot fire in a sandbox that disables hooks: the environment sets
+# GIT_CONFIG_PARAMETERS with core.hookspath=/dev/null on every git call, so no hook
+# in this repository runs there. That is not a reason to delete the file - a real
+# clone can install it with `git config core.hooksPath .githooks` and then a bad
+# identity is stopped rather than reported afterwards. Where it cannot run, the
+# read-back guard in scripts/check_commit_identity.py (run by check_all and by CI)
+# is the only check, and it looks at commits after they exist.
+exec python3 "$(git rev-parse --show-toplevel)/scripts/check_commit_identity.py" --staged-identity

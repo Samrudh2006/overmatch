@@ -6,9 +6,19 @@ It was broken twice by accident - once by a clone with no identity configured,
 once by a co-author trailer - and both times it was caught by reading the commit
 back rather than by anything in the repository.
 
-This is that reading, in three places: a test that runs on every `python -m
-unittest`, a CI step that runs on every push, and a pre-commit hook for a clone
-that has `git config core.hooksPath .githooks`.
+So this script reads commits back. It cannot prevent one, and in the sandbox this
+was written in nothing can: the environment sets GIT_CONFIG_PARAMETERS with
+core.hookspath=/dev/null on every git call, so no hook in this repository runs
+there at all. A hook exists at .githooks/pre-commit for a real clone that installs
+it with `git config core.hooksPath .githooks`; here it is a file that cannot fire,
+and the read-back below is the only check there is.
+
+It runs in three places, and every one of them reads history rather than blocking
+a commit:
+
+  * `python -m unittest` - tests/test_commit_identity.py, so the suite covers it
+  * CI - .github/workflows/ci.yml, on every push
+  * scripts/check_all.py - enumerated like every other scripts/check_*.py
 
     python scripts/check_commit_identity.py                  # the last 50 commits
     python scripts/check_commit_identity.py --limit 500      # a longer history
@@ -130,6 +140,28 @@ def staged_identity() -> List[str]:
     return problems
 
 
+def hook_problems() -> List[str]:
+    """The pre-commit hook the docstring promises has to exist, and have to be runnable.
+
+    It cannot fire in this sandbox - the environment disables hooks - but a file
+    that is promised and missing is a reader being told a check exists when it does
+    not, which is the failure this whole script is about.
+    """
+    path = os.path.join(ROOT, ".githooks", "pre-commit")
+    if not os.path.exists(path):
+        return [".githooks/pre-commit is missing; the docstring offers it for real clones"]
+    problems = []
+    if not os.access(path, os.X_OK):
+        problems.append(".githooks/pre-commit is not executable, so git would ignore it")
+    with open(path, encoding="utf-8") as fh:
+        body = fh.read()
+    if "--staged-identity" not in body:
+        problems.append(".githooks/pre-commit does not run this guard with --staged-identity")
+    if "core.hookspath=/dev/null" not in body.lower() and "hooks" not in body.lower():
+        problems.append(".githooks/pre-commit does not say that hooks can be disabled")
+    return problems
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="fail when a commit is not his")
     parser.add_argument("--limit", type=int, default=50)
@@ -137,6 +169,7 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
 
     problems = staged_identity() if args.staged_identity else check_history(args.limit)
+    problems += hook_problems()
     if problems:
         for problem in problems:
             print("FAIL: %s" % problem, file=sys.stderr)

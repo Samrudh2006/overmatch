@@ -1,5 +1,5 @@
 {
  "self_test_floor": 1,
  "note": "self_test_floor: broken figures the self-test proves; guard_floor: guards that must run. Raising either is welcome, lowering either is a red build.",
- "guard_floor": 9
+ "guard_floor": 10
 }

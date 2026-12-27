@@ -195,7 +195,18 @@ check that rebuilds the artefact in memory and validates that passes on a broken
 
 ```bash
 python3 scripts/check_guards_can_fail.py    # every guard rejects a broken artefact
+python3 scripts/check_live.py               # what Pages serves, against this checkout
 ```
+
+`check_live.py` is the one guard that looks outside the repository. Every other check
+reads a file from disk, which proves the repo is self-consistent and says nothing about
+the page a visitor gets; a deploy that did not happen leaves stale numbers on the live
+page with every guard green. It fetches the served pages, asks GitHub which commit Pages
+built from, and compares the figures cell by cell. When the deployment is not this
+checkout - normal for a minute or two after a push - it prints `unverified: GitHub Pages
+last deployed X and this checkout is Y` and passes, because a guard that goes red every
+time you change the page is one people learn to ignore. A fetch that fails prints
+`unverified: could not fetch` for the same reason.
 
 Read the result by exit code, not by the last line. `python3 scripts/check_all.py 2>&1 |
 tail -3` takes its status from `tail`, which is always 0, and through a pipe stdout is

@@ -245,3 +245,38 @@ page that disagrees with the CLI about the same rule.
 from rule text alone, so letting it weigh anything would make two runs of the same rule
 disagree depending on which files the caller happened to pass. The same rule scores
 67/100 with and without `--benign`; only the findings list grows.
+
+## 11. The guards are tested against broken artefacts
+
+`scripts/check_guards_can_fail.py`, run by `check_all.py`, takes each generated artefact,
+changes one figure on disk, runs the check that owns it, requires a non-zero exit, and
+restores the file - verifying by hash that the restore is exact. 11 of 11 today:
+
+| Artefact | Broken by | Rejected by |
+| --- | --- | --- |
+| `index.html` | the headline rule count, the strip's date, an asset stamp | `check_page.py`, `check_asset_stamps.py` |
+| `README.md`, `FACTS.md` | the parity size, the attribution table | `check_page.py` |
+| `results/benign-strings.json` | rules attributed | `check_page.py` |
+| `results/measurement.json` | rules flagged, a stage run date | `check_page.py` |
+| `tests/expected.json` | a pinned score | `tests/parity.mjs` |
+| `slice/rules.json` | a published score | `check_slice.py` |
+| `sitemap.xml` | a listed page renamed | `check_sitemap.py` |
+
+It found three holes on its first runs:
+
+1. **The headline figure was not guarded.** `check_page.py` asked whether `18,537`
+   appeared on the page. It appears twice - the strip and the sentence below it - so
+   changing the strip to `18,538` left the check green. The strip is now read cell by
+   cell and each cell's own number compared, and the meta description's copy of the
+   count has its own check.
+2. **Nothing verified the console's slice.** `console.html` re-lints `slice/rules.json`
+   in the browser and shows "match" or "differs" against the `published` values in that
+   file, so a stale `published` score was found by a visitor rather than by CI.
+   `check_slice.py` now runs the same comparison against `overmatch.py`.
+3. **Nothing verified the sitemap.** A page added and not listed, or a page renamed and
+   left listed, failed nothing. `check_sitemap.py` now compares the sitemap to the pages
+   that exist.
+
+Three artefacts still have no owning check, and the script prints them every run rather
+than leaving the gap implicit: `docs/img/*.png` (README screenshots), `banner.png`, and
+`favicon.ico` (checked for existence, not for matching `favicon.svg`).

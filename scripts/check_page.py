@@ -41,6 +41,9 @@ def main() -> int:
 
     wanted = [
         ("rules linted", "{:,}".format(totals["rules"])),
+        # The same count is written in the meta description, where a search result
+        # carries it; the strip check does not reach it.
+        ("meta description", "Measured on {:,} public rules".format(totals["rules"])),
         ("rule files compiled", "{:,} of {:,}".format(totals["files_compiled"], totals["rule_files"])),
         ("rules flagged", "%.1f%%" % m["summary"]["flagged_pct"]),
         ("benign files scanned", "%d ordinary files scanned" % benign["files"]),
@@ -73,6 +76,30 @@ def main() -> int:
     if (stages.get("lint") or {}).get("run") and (stages.get("scan") or {}).get("run"):
         if stages["lint"]["run"] < stages["scan"]["run"]:
             problems.append("the lint stage is older than the scan it is reported with")
+    # The strip, cell by cell. A presence check is not enough: 18,537 is written
+    # twice on the page, so breaking the headline figure left the check green while
+    # the strip said 18,538 and the sentence below it still said 18,537.
+    cells = re.findall(r"<div><b>([^<]+)<small>([^<]*)</small></b><i>([^<]*)</i>", page)
+    if len(cells) != 3:
+        problems.append("the measured strip has %d cells, not 3" % len(cells))
+    else:
+        expect = [
+            ("{:,}".format(totals["rules"]),
+             ["{:,} compiled".format(totals["files_compiled"]),
+              "{:,}".format(totals["rule_files"])]),
+            ("{:,}".format(m["summary"]["flagged"]),
+             ["%.1f%%" % m["summary"]["flagged_pct"]]),
+            ("%d" % benign["rules_matching_any"], ["%d benign files" % benign["files"]]),
+        ]
+        for index, (headline, notes) in enumerate(expect):
+            got_headline, _small, got_note = cells[index]
+            if got_headline != headline:
+                problems.append("strip cell %d says %r; the measurement produces %r"
+                                % (index + 1, got_headline, headline))
+            for note in notes:
+                if note not in got_note:
+                    problems.append("strip cell %d does not carry %r" % (index + 1, note))
+
     for name, rendered in wanted:
         if rendered not in page:
             problems.append("%s: the measurement produces %r and the page does not show it" % (name, rendered))

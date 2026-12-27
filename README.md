@@ -184,8 +184,18 @@ collects only the classes in that file: when CI ran two files by name it collect
 of the 16 tests and `tests/test_cited_sources.py` never ran at all. Any new test file
 added to `tests/` is collected by discovery and invisible to a file-by-file run, so a
 second test file is exactly how that gap comes back. `scripts/check_all.py` prints the
-count and the runner every time ("16 tests, 0 skipped (unittest discover)") and fails
-when the suite collects nothing or when every test was skipped.
+count and the runner every time and fails when the suite collects nothing or when every
+test was skipped.
+
+A guard that passes on everything is a script that prints OK, so `check_all.py` also runs
+`scripts/check_guards_can_fail.py`: it breaks one figure in each generated artefact on
+disk, runs the check that owns it, requires a non-zero exit, and restores the file,
+verifying the restore by hash. It reads the committed file rather than a copy, because a
+check that rebuilds the artefact in memory and validates that passes on a broken export.
+
+```bash
+python3 scripts/check_guards_can_fail.py    # every guard rejects a broken artefact
+```
 
 ## Licence
 

@@ -1,0 +1,193 @@
+#!/usr/bin/env python3
+"""Prove the guards can fail: break one number in each artefact, require its check to reject it.
+
+A guard that passes on everything is a script that prints OK. Every check in this
+repository exists to notice drift between a generated artefact and the thing that owns
+it, and nothing so far tested that the noticing works. This does: for each artefact,
+change one figure on disk, run the check that owns it, require a non-zero exit, then put
+the file back and verify by hash that the restore is exact.
+
+Breaking the file on disk rather than a copy is deliberate. A check that rebuilds the
+artefact in memory and validates that - instead of reading the committed file - passes
+on a broken copy and is the hole this guard exists to find.
+
+Usage:
+    python3 scripts/check_guards_can_fail.py
+    python3 scripts/check_guards_can_fail.py --list
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import os
+import re
+import subprocess
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PY = sys.executable
+
+
+class MutationNotFound(Exception):
+    pass
+
+
+def _bump_digits(text: str, pattern: str, group: int = 1, delta: int = 1, commas: bool = False):
+    """Add delta to the number captured by `pattern`, keeping the rest of the file."""
+    match = re.search(pattern, text)
+    if not match:
+        raise MutationNotFound(pattern)
+    raw = match.group(group)
+    value = int(raw.replace(",", "")) + delta
+    new = "{:,}".format(value) if commas else str(value)
+    start, end = match.span(group)
+    return text[:start] + new + text[end:], "%s -> %s" % (raw, new)
+
+
+def bump_comma_number(text: str):
+    """The headline figure in the measured strip: the first cell's <b> number."""
+    return _bump_digits(text, r"<div><b>(\d{1,3}(?:,\d{3})+)<small>", 1, 1, True)
+
+
+def bump(pattern: str, group: int = 1):
+    return lambda text: _bump_digits(text, pattern, group)
+
+
+def flip_stamp(text: str):
+    """Change one character of an asset stamp: the page then points at bytes it does not have."""
+    match = re.search(r"(app\.js\?v=)([0-9a-f]{8})", text)
+    if not match:
+        raise MutationNotFound("app.js?v=")
+    stamp = match.group(2)
+    new = ("1" if stamp[0] != "1" else "2") + stamp[1:]
+    start, end = match.span(2)
+    return text[:start] + new + text[end:], "stamp %s -> %s" % (stamp, new)
+
+
+def bump_date(text: str):
+    """Change the day of a stage run date in the measurement."""
+    match = re.search(r'"run": "(\d{4})-(\d{2})-(\d{2})', text)
+    if not match:
+        raise MutationNotFound('"run": date')
+    day = int(match.group(3))
+    new_day = "%02d" % (day - 1 if day > 1 else day + 1)
+    start, end = match.span(3)
+    return text[:start] + new_day + text[end:], "day %s -> %s" % (match.group(3), new_day)
+
+
+def rename_listed_page(text: str):
+    """List a page under a name that is not there: the sitemap then points at nothing."""
+    match = re.search(r"<loc>([^<]*?)(console\.html)</loc>", text)
+    if not match:
+        raise MutationNotFound("console.html in the sitemap")
+    start, end = match.span(2)
+    return text[:start] + "console2.html" + text[end:], "console.html -> console2.html"
+
+
+# (label, file, mutation, the command that must reject it)
+CASES = [
+    ("index.html: the corpus rule count in the strip", "index.html", bump_comma_number,
+     [PY, "scripts/check_page.py"]),
+    ("index.html: the date under the strip", "index.html", bump(r"Scan run (\d{1,2}) "),
+     [PY, "scripts/check_page.py"]),
+    ("index.html: an asset stamp", "index.html", flip_stamp,
+     [PY, "scripts/check_asset_stamps.py"]),
+    ("README.md: the parity size", "README.md", bump(r"reports (\d+) fixtures"),
+     [PY, "scripts/check_page.py"]),
+    ("FACTS.md: the attribution table", "FACTS.md", bump(r"\| Rules attributed to a string \| (\d+) \|"),
+     [PY, "scripts/check_page.py"]),
+    ("results/benign-strings.json: rules attributed", "results/benign-strings.json",
+     bump(r'"rules_attributed": (\d+)'), [PY, "scripts/check_page.py"]),
+    ("results/measurement.json: rules flagged", "results/measurement.json",
+     bump(r'"flagged": (\d+)'), [PY, "scripts/check_page.py"]),
+    ("results/measurement.json: a stage run date", "results/measurement.json", bump_date,
+     [PY, "scripts/check_page.py"]),
+    ("tests/expected.json: a pinned score", "tests/expected.json",
+     bump(r'("Constants",\s*)(\d+)', 2), ["node", "tests/parity.mjs"]),
+    ("slice/rules.json: a published score", "slice/rules.json",
+     bump(r'("published":\s*\{\s*"score":\s*)(\d+)', 2), [PY, "scripts/check_slice.py"]),
+    ("sitemap.xml: a listed page", "sitemap.xml", rename_listed_page,
+     [PY, "scripts/check_sitemap.py"]),
+]
+
+# Generated or published artefacts this repository has no check for. Listed so the
+# coverage of this guard is a number rather than an impression.
+UNGUARDED = [
+    ("docs/img/*.png", "README screenshots; nothing fails when the page moves and they do not"),
+    ("banner.png", "rendered from banner.html; no check compares it to a fresh render"),
+    ("favicon.ico", "checked for existence only, not for matching favicon.svg"),
+]
+
+
+def _sha(path: str) -> str:
+    with open(path, "rb") as fh:
+        return hashlib.sha256(fh.read()).hexdigest()
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description="prove each guard rejects a broken artefact")
+    ap.add_argument("--list", action="store_true", help="print the cases and exit")
+    args = ap.parse_args(argv)
+
+    if args.list:
+        for label, path, _mutate, check in CASES:
+            print("%-55s %-30s %s" % (label, path, " ".join(check[1:])))
+        return 0
+
+    checked = 0
+    failures = 0
+    for label, rel, mutate, check in CASES:
+        path = os.path.join(ROOT, rel)
+        if not os.path.exists(path):
+            print("skip %s  (%s is not here)" % (label, rel))
+            continue
+        before = _sha(path)
+        with open(path, encoding="utf-8") as fh:
+            original = fh.read()
+        try:
+            broken, note = mutate(original)
+        except MutationNotFound as exc:
+            failures += 1
+            print("FAIL %s  could not find what to break (%s)" % (label, exc), file=sys.stderr)
+            continue
+        if broken == original:
+            failures += 1
+            print("FAIL %s  the mutation changed nothing" % label, file=sys.stderr)
+            continue
+        try:
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write(broken)
+            result = subprocess.run(check, cwd=ROOT, capture_output=True, text=True)
+        finally:
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write(original)
+        if _sha(path) != before:
+            print("FAIL %s  the file was not restored exactly; stopping" % label, file=sys.stderr)
+            return 1
+        checked += 1
+        if result.returncode == 0:
+            failures += 1
+            print("FAIL %s  %s PASSED on a broken artefact (%s)"
+                  % (label, " ".join(check[1:]), note), file=sys.stderr)
+        else:
+            first = (result.stdout + result.stderr).strip().splitlines()
+            print("ok   %s  %s rejected it  (%s%s)"
+                  % (label, " ".join(check[1:]), note, (": " + first[0][:70]) if first else ""))
+
+    if failures:
+        print("\n%d guard(s) do not reject a broken artefact" % failures, file=sys.stderr)
+        return 1
+    # One line, because check_all prints the last line of every guard as its summary
+    # and the coverage belongs in that sentence rather than under it.
+    tail = ""
+    if UNGUARDED:
+        tail = "; %d artefact(s) with no owning check: %s" % (
+            len(UNGUARDED), ", ".join(name for name, _why in UNGUARDED))
+    print("every guard rejects a broken artefact: %d of %d checked%s"
+          % (checked, len(CASES), tail))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

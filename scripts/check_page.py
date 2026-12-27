@@ -23,6 +23,12 @@ PAGE = os.path.join(ROOT, "index.html")
 RESULTS = os.path.join(ROOT, "results", "measurement.json")
 
 
+def _day(iso: str) -> str:
+    """A stage's run date as it is written on the page: 27 Dec."""
+    when = datetime.strptime(iso[:10], "%Y-%m-%d")
+    return "%d %s" % (when.day, when.strftime("%b"))
+
+
 def main() -> int:
     with open(PAGE, encoding="utf-8") as fh:
         page = fh.read()
@@ -38,6 +44,12 @@ def main() -> int:
         ("rule files compiled", "{:,} of {:,}".format(totals["files_compiled"], totals["rule_files"])),
         ("rules flagged", "%.1f%%" % m["summary"]["flagged_pct"]),
         ("benign files scanned", "%d ordinary files scanned" % benign["files"]),
+        # The strip pairs figures from two runs. Each figure says which run it
+        # came from, so a reader is never left to assume they are one measurement.
+        ("strip: lint date", "Linted %s, compiled %s"
+         % (_day(m["stages"]["lint"]["run"]), _day(m["stages"]["compile"]["run"]))),
+        ("strip: flagged date", "lint re-run %s" % _day(m["stages"]["lint"]["run"])),
+        ("strip: scan date", "Scan run %s" % _day(m["stages"]["scan"]["run"])),
         # The count, not only the percentage: 10,142 and 10,134 both round to
         # 54.7%, so the percentage alone cannot catch a stale count.
         ("rules flagged count", "{:,}".format(m["summary"]["flagged"])),

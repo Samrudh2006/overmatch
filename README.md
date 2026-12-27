@@ -9,7 +9,7 @@ Measured: **18,825 rules** linted from two public corpora, pinned at their upstr
 
 A linter for YARA rules that fire too easily.
 
-**Use it now in the browser: https://samrudh2006.github.io/overmatch/** — paste a rule, get the score, the findings and a fix for each one. The page runs the same checks and weights as `overmatch.py`; `node tests/parity.mjs` reports 10 fixtures, 17 rules, 0 mismatches.
+**Use it now in the browser: https://samrudh2006.github.io/overmatch/** — paste a rule, get the score, the findings and a fix for each one. The page runs the same checks and weights as `overmatch.py`; `node tests/parity.mjs` reports 11 fixtures, 21 rules, 0 mismatches.
 
 Install: `pip install git+https://github.com/Samrudh2006/overmatch.git` - then `overmatch rules/`
 
@@ -167,9 +167,10 @@ that scores low can still be wrong for reasons no linter sees.
   to compile.
 - The checks are heuristics with stated reasons. `OM103` will fire on rules that are
   deliberately format-agnostic.
-- The benign corpus in the shipped measurement is small (499 files) and drawn from one
-  Linux build image. It can show that a rule overmatches. It cannot estimate a
-  false-positive rate. That is what `--benign` is for.
+- The benign corpus in the shipped measurement is small: 700 ordinary files, most of them
+  from one Linux build image plus 300 files sampled from six pinned public source releases.
+  It can show that a rule overmatches. It cannot estimate a false-positive rate. That is
+  what `--benign` is for.
 
 ## Tests
 

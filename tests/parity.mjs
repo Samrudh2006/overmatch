@@ -98,5 +98,30 @@ for (const name of Object.keys(structureExpected).sort()) {
     console.log(`STRUCTURE MISMATCH ${name}\n  want ${JSON.stringify(structureExpected[name])}\n  got  ${JSON.stringify(got)}`);
   }
 }
-console.log(`${Object.keys(expected).length} fixtures, ${rules} rules, ${mismatches} mismatches, ${summaryMismatches} summary mismatches, ${structureMismatches} structure mismatches, ${guardFailures} guard failures`);
-process.exit(mismatches || summaryMismatches || structureMismatches || guardFailures ? 1 : 0);
+/* console.html loads lint.mjs, a third copy of the same checks, and nothing
+ * compared it with the other two: this file read app.js only, so a fix applied
+ * to two builds left the console scoring rules differently. Same fixtures,
+ * same answers. */
+let lintModuleMismatches = 0;
+try {
+  const mod = await import(new URL("../lint.mjs", import.meta.url));
+  for (const name of Object.keys(expected).sort()) {
+    const text = fs.readFileSync(path.join(here, "fixtures", name), "utf8");
+    const got = mod.lintText(text).map((r) => [r.rule, r.score, r.band, r.findings.map((f) => f.id)]);
+    const want = expected[name];
+    if (JSON.stringify(got) !== JSON.stringify(want)) {
+      lintModuleMismatches++;
+      console.log(`LINT.MJS MISMATCH ${name}\n  want ${JSON.stringify(want)}\n  got  ${JSON.stringify(got)}`);
+    }
+    const gotStructure = mod.lintText(text).map((r) => [r.rule, r.structure.map((i) => i.code)]);
+    if (JSON.stringify(gotStructure) !== JSON.stringify(structureExpected[name])) {
+      lintModuleMismatches++;
+      console.log(`LINT.MJS STRUCTURE MISMATCH ${name}\n  want ${JSON.stringify(structureExpected[name])}\n  got  ${JSON.stringify(gotStructure)}`);
+    }
+  }
+} catch (err) {
+  lintModuleMismatches++;
+  console.log(`LINT.MJS UNREADABLE ${err.name}: ${err.message}`);
+}
+console.log(`${Object.keys(expected).length} fixtures, ${rules} rules, ${mismatches} mismatches, ${summaryMismatches} summary mismatches, ${structureMismatches} structure mismatches, ${lintModuleMismatches} lint.mjs mismatches, ${guardFailures} guard failures`);
+process.exit(mismatches || summaryMismatches || structureMismatches || lintModuleMismatches || guardFailures ? 1 : 0);

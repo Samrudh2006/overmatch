@@ -28,6 +28,9 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MANIFEST = os.path.join(ROOT, "docs", "img", "screenshots.json")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import make_banner  # noqa: E402  the numbers the banner is filled from
 
 
 def page_fingerprint(page: str) -> str:
@@ -78,12 +81,18 @@ def main(argv=None) -> int:
     fingerprint = page_fingerprint(page)
     banner_source = os.path.join(ROOT, "banner.html")
     banner_hash = sha256_file(banner_source) if os.path.exists(banner_source) else ""
+    # banner.html can be unchanged while the numbers poured into it move: the
+    # committed banner.png said "10 fixtures" for a run after the suite had 11.
+    # The figures are recorded with the render, so the picture is tied to them.
+    banner_figures = " ".join("%s=%s" % (k.strip("{}"), v)
+                              for k, v in sorted(make_banner.values().items()))
 
     if args.record:
         manifest = load_manifest() if os.path.exists(MANIFEST) else {"images": {}}
         manifest["page_fingerprint"] = fingerprint
         manifest.setdefault("banner", {})
-        manifest["banner"].update({"source": "banner.html", "source_sha256": banner_hash})
+        manifest["banner"].update({"source": "banner.html", "source_sha256": banner_hash,
+                                   "figures": banner_figures})
         with open(MANIFEST, "w", encoding="utf-8") as fh:
             json.dump(manifest, fh, indent=1, sort_keys=True)
             fh.write("\n")
@@ -110,6 +119,10 @@ def main(argv=None) -> int:
     banner = manifest.get("banner") or {}
     if banner.get("source_sha256") and banner.get("source_sha256") != banner_hash:
         problems.append("banner.html changed since banner.png was rendered; render it again")
+    if banner.get("figures") and banner.get("figures") != banner_figures:
+        problems.append(
+            "the banner's numbers changed since banner.png was rendered; render it again\n"
+            "    recorded: %s\n    now:      %s" % (banner.get("figures"), banner_figures))
 
     referenced = images_referenced() - set(manifest.get("static") or [])
     listed = set((manifest.get("images") or {}).keys())

@@ -44,6 +44,33 @@ class FixtureTests(unittest.TestCase):
                    for r in overmatch.lint_file(os.path.join(HERE, "fixtures", name))]
             self.assertEqual(got, rows, f"{name} structure changed")
 
+    def test_every_structural_code_is_a_rule_libyara_rejects(self):
+        """A code means "this would not compile", so libyara must reject it.
+
+        The other direction is not claimed: a rule with no code can still be
+        rejected, which is why the console calls this a subset. Two false
+        positives shipped here before this test existed - a wildcard reference
+        read as a plain identifier, and several anonymous strings read as a
+        duplicate - and each one told the reader a compiling rule was broken.
+        """
+        try:
+            import yara
+        except ImportError:
+            self.skipTest("yara-python is not installed here")
+        for name in sorted(self.expected):
+            text = open(os.path.join(HERE, "fixtures", name), encoding="utf-8").read()
+            for rule_name, tags, start, end in overmatch.find_rules(text):
+                body = text[start:end]
+                codes = [i["code"] for i in overmatch.lint_rule(rule_name, tags, body)["structure"]]
+                if not codes:
+                    continue
+                try:
+                    yara.compile(source=body.strip())
+                except yara.Error:
+                    continue
+                self.fail("%s: %s is reported as %s and libyara compiles it"
+                          % (name, rule_name, ", ".join(codes)))
+
     def test_score_is_capped(self):
         text = """
 rule Everything : t

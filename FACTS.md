@@ -124,7 +124,7 @@ and the other 18,450 rules are not called safe by this measurement.
 ## 7. The generic-literal check, tested against the benign set
 
 Premise of OM105: the literals it flags appear in ordinary software. Tested directly,
-literal by literal, against the same 499 files.
+literal by literal, against the same 700 ordinary files.
 
 | Set | Literals | Found verbatim in a benign file |
 | --- | --- | --- |
@@ -135,14 +135,14 @@ A flagged literal is 6.8x more likely to appear in an ordinary file than a contr
 The sample is small (38), and this measures the premise of one check, not the accuracy of
 the score.
 
-## 8. Browser and CLI agree: 10 fixtures, 17 rules, 0 mismatches
+## 8. Browser and CLI agree: 11 fixtures, 21 rules, 0 mismatches
 
 `tests/expected.json` pins the score, band and finding IDs for every fixture. Both builds
 are tested against it.
 
 ```bash
 python3 -m unittest discover -s tests -p 'test_*.py'   # the runner check_all and CI both use
-node tests/parity.mjs                                  # 10 fixtures, 17 rules, 0 mismatches
+node tests/parity.mjs                                  # 11 fixtures, 21 rules, 0 mismatches
 ```
 
 ## 9. Weights and bands
@@ -334,4 +334,4 @@ Every published figure came from the smaller set, so the lint stage was re-run o
 numbers. The benign scan keeps its 24 Dec run, and the strip says so per cell: it was taken
 when the parser found 18,537 rules, which is why its denominator moved and its numerator did
 not. A test fixture with braces in its literals pins the behaviour in both builds, and
-`tests/expected.json` now has 10 fixtures and 17 rules.
+`tests/expected.json` now has 11 fixtures and 21 rules.

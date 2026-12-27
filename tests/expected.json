@@ -167,5 +167,41 @@
     "OM108"
    ]
   ]
+ ],
+ "wildcards.yar": [
+  [
+   "Wildcard_Defined",
+   2,
+   "low",
+   [
+    "OM110"
+   ]
+  ],
+  [
+   "Wildcard_Undefined",
+   20,
+   "moderate",
+   [
+    "OM108",
+    "OM109",
+    "OM110"
+   ]
+  ],
+  [
+   "All_Strings_Wildcard",
+   2,
+   "low",
+   [
+    "OM110"
+   ]
+  ],
+  [
+   "Anonymous_Strings",
+   2,
+   "low",
+   [
+    "OM110"
+   ]
+  ]
  ]
 }

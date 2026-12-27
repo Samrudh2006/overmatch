@@ -395,15 +395,28 @@
     var ids = strings.map(function (s) { return s.id; });
     var duplicate = [];
     ids.forEach(function (id, i) {
+      /* "$" is an anonymous string; libyara compiles several in one rule. */
+      if (id === "$") return;
       if (ids.indexOf(id) !== i && duplicate.indexOf(id) < 0) duplicate.push(id);
     });
     if (duplicate.length) {
       issues.push({ code: "Y003", detail: "duplicate string identifier " + duplicate.sort().join(", ") });
     }
     if (condition) {
-      var used = condition.match(/\$[A-Za-z0-9_]+/g) || [];
+      /* A wildcard reference ($b*) matches every identifier with that prefix,
+         so it is only undefined when no string carries the prefix. */
+      var used = condition.match(/\$[A-Za-z0-9_]+\*?|\$\*/g) || [];
       var missing = [];
-      used.forEach(function (u) { if (ids.indexOf(u) < 0 && missing.indexOf(u) < 0) missing.push(u); });
+      used.forEach(function (u) {
+        var gone;
+        if (u.charAt(u.length - 1) === "*") {
+          var prefix = "$" + u.slice(1, -1);
+          gone = !ids.some(function (i) { return i.indexOf(prefix) === 0; });
+        } else {
+          gone = ids.indexOf(u) < 0;
+        }
+        if (gone && missing.indexOf(u) < 0) missing.push(u);
+      });
       if (missing.length) {
         issues.push({ code: "Y004", detail: "condition uses " + missing.sort().join(", ") + ", which is not defined" });
       }

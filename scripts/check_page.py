@@ -240,6 +240,21 @@ def main() -> int:
             problems.append("the page states %s benign files; the measurement scanned %d"
                             % (match.group(1), benign["files"]))
 
+    # A benign-corpus size stated anywhere in prose must be the scanned size. The
+    # limits sentence in README.md said 499 files for several runs after the set
+    # grew to 700, because the only guard read one page phrasing.
+    for name in ("index.html", "README.md", "FACTS.md"):
+        path = os.path.join(ROOT, name)
+        if not os.path.exists(path):
+            continue
+        with open(path, encoding="utf-8") as fh:
+            body = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", fh.read()))
+        for match in re.finditer(r"([\d,]+) (?:ordinary|benign) files", body):
+            stated = int(match.group(1).replace(",", ""))
+            if stated != benign["files"]:
+                problems.append("%s states %s ordinary files; the measurement scanned %d"
+                                % (name, match.group(1), benign["files"]))
+
     if problems:
         for problem in problems:
             print("page check: " + problem, file=sys.stderr)

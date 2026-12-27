@@ -9,6 +9,12 @@
       []
     ]
   ],
+  "braces_in_strings.yar": [
+    [
+      "Braces_In_Strings",
+      []
+    ]
+  ],
   "broken.yar": [
     [
       "No_Condition",
@@ -40,6 +46,12 @@
     ],
     [
       "Hex_Value_On_The_Next_Line",
+      []
+    ]
+  ],
+  "constants.yar": [
+    [
+      "Constants",
       []
     ]
   ],
@@ -78,6 +90,26 @@
   "single.yar": [
     [
       "Single_String_Only",
+      []
+    ]
+  ],
+  "wildcards.yar": [
+    [
+      "Wildcard_Defined",
+      []
+    ],
+    [
+      "Wildcard_Undefined",
+      [
+        "Y004"
+      ]
+    ],
+    [
+      "All_Strings_Wildcard",
+      []
+    ],
+    [
+      "Anonymous_Strings",
       []
     ]
   ]

@@ -574,13 +574,27 @@ def structure_issues(body: str):
     if "strings:" in masked_sections_view(cleaned) and not strings:
         issues.append({"code": "Y002", "detail": "strings section defines no string"})
     ids = [s["id"] for s in strings]
-    duplicate = sorted({i for i in ids if ids.count(i) > 1})
+    # "$" is an anonymous string. libyara compiles a rule with several of them
+    # (verified against yara-python 4.5.4), so repeating it is not a duplicate;
+    # counting it as one reported 1,185 corpus rules as uncompilable.
+    duplicate = sorted({i for i in ids if i != "$" and ids.count(i) > 1})
     if duplicate:
         issues.append({"code": "Y003", "detail": "duplicate string identifier " + ", ".join(duplicate)})
     defined = set(ids)
     if condition:
-        used = set(re.findall(r"\$[A-Za-z0-9_]+", condition))
-        missing = sorted(u for u in used if u not in defined)
+        # A wildcard reference ($b*) matches every defined identifier with that
+        # prefix, so it is only undefined when no string carries the prefix.
+        # Reading "$b*" as "$b" reported 1,557 corpus rules as using an
+        # undefined string when libyara compiles them.
+        missing = []
+        for token in re.findall(r"\$[A-Za-z0-9_]+\*?|\$\*", condition):
+            if token.endswith("*"):
+                prefix = "$" + token[1:-1]
+                if not any(i.startswith(prefix) for i in ids):
+                    missing.append(token)
+            elif token not in defined:
+                missing.append(token)
+        missing = sorted(set(missing))
         if missing:
             issues.append({"code": "Y004",
                            "detail": "condition uses " + ", ".join(missing) + ", which is not defined"})

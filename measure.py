@@ -464,7 +464,7 @@ def main():
                     text = open(path, "r", encoding="utf-8", errors="replace").read()
                 except OSError:
                     continue
-                for name, tags, start, end, _line in overmatch.find_rules(text):
+                for name, tags, start, end, _line, _body_line in overmatch.find_rules(text):
                     body = text[start:end]
                     sections = overmatch.split_sections(body)
                     strings = overmatch.parse_strings(sections["strings"])

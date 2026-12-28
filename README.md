@@ -138,8 +138,10 @@ you asked to see, not of the rule set. Each row in `rules` carries `rule`, `tags
 `strings` (a count), `score`, `band`, `findings`, `structure`, `file` and `line` (the
 CLI knows the path and the line the rule starts on; the browser build knows neither,
 because a paste has no path). Each finding carries `id`, `title`,
-`severity`, `weight`, `why`, `fix`, `detail` and `evidence`; `structure` is a list
-of `{code, detail}` for the four "would not compile" codes.
+`severity`, `weight`, `why`, `fix`, `detail` and `evidence`, plus `line` when the
+finding is about a string and the linter knows the file - the line that string is
+defined on. `structure` is a list of `{code, detail}` for the four "would not compile"
+codes.
 
 The report the page downloads is the same object plus a `source` block (input
 sha256, length, lint time, when), and without `file` or `line`. The test in
@@ -157,10 +159,10 @@ python3 overmatch.py rules/ --sarif > overmatch.sarif
 Each result carries `ruleId` (the OM code), a `level` of `error`, `warning` or
 `note` from the finding's severity, a message naming the rule, its score and its
 band, and a location at the rule file with `region.startLine` set to the line the
-rule starts on. The rule's score, band, weight and the evidence string ride in
-`properties`. The line is the rule's, not the finding's: this linter reads rule
-source and does not track where inside a rule each property sits, so a line per
-finding would be a guess. `--json` and `--sarif` cannot be asked for together.
+finding is about - the string definition for a string finding - and to the line the
+rule starts on when the finding is about the rule as a whole. Both are read from the
+source. The rule's score, band, weight and the evidence string ride in `properties`.
+`--json` and `--sarif` cannot be asked for together.
 
 Point it at the rules you changed, not at a whole corpus: one result per finding
 means a public corpus produces tens of thousands of results and tens of megabytes,

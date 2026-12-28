@@ -373,7 +373,7 @@ def _mask_cached(text: str, states: tuple) -> str:
 
 
 def find_rules(text: str):
-    """Return [(name, tags, body_start, body_end, line)] for each rule in text.
+    """Return [(name, tags, body_start, body_end, line, body_line)] for each rule.
 
     Braces are matched in mask(), which blanks string and regex bodies as well as
     comments. Matching them in the text itself lost whole rules: a string such as
@@ -404,7 +404,9 @@ def find_rules(text: str):
         header = stripped[m.end():brace]
         if ":" in header:
             tags = header.split(":", 1)[1].strip()
-        rules.append((name, tags, brace + 1, end, stripped.count("\n", 0, m.start()) + 1))
+        rules.append((name, tags, brace + 1, end,
+                      stripped.count("\n", 0, m.start()) + 1,
+                      stripped.count("\n", 0, brace) + 1))
     return rules
 
 
@@ -422,7 +424,7 @@ def masked_sections_view(body: str) -> str:
     return mask(body)
 
 
-def split_sections(body: str):
+def split_sections(body: str, with_offsets: bool = False):
     """Split a rule body into meta / strings / condition text.
 
     The keywords are found wherever they sit, not only at the start of a line.
@@ -441,10 +443,13 @@ def split_sections(body: str):
         seen.add(name)
         marks.append((name, m.start(1), m.end()))
     sections = {"meta": "", "strings": "", "condition": ""}
+    starts = {"meta": None, "strings": None, "condition": None}
     for pos, (name, _start, end) in enumerate(marks):
         stop = marks[pos + 1][1] if pos + 1 < len(marks) else len(body)
+        if starts[name] is None:
+            starts[name] = end
         sections[name] += body[end:stop]
-    return sections
+    return (sections, starts) if with_offsets else sections
 
 
 def parse_strings(text: str):
@@ -465,7 +470,8 @@ def parse_strings(text: str):
         if j >= n:
             break
         ch = text[j]
-        entry = {"id": ident, "kind": None, "raw": "", "value": "", "modifiers": ""}
+        entry = {"id": ident, "kind": None, "raw": "", "value": "", "modifiers": "",
+                 "at": m.start()}
         if ch == '"':
             k = j + 1
             buf = []
@@ -643,32 +649,42 @@ def structure_issues(body: str):
     return issues
 
 
-def lint_rule(name: str, tags: str, body: str) -> dict:
+def lint_rule(name: str, tags: str, body: str, body_line: int | None = None) -> dict:
     # Comments are blanked before anything is read, keeping every offset: a
     # string definition commented out is not a string the rule carries, a
     # "filesize" in a comment is not a guard, and a "description" in a comment
     # is not a meta description.
     body = clean(body)
-    sections = split_sections(body)
+    sections, starts = split_sections(body, with_offsets=True)
     strings = parse_strings(sections["strings"])
+    strings_at = starts["strings"]
+
+    def line_of(at):
+        """The file line a string definition sits on, when the caller knows where the
+        body started. None rather than a guess when it does not."""
+        if body_line is None or strings_at is None or at is None:
+            return None
+        return body_line + body.count("\n", 0, strings_at + at)
     condition = re.sub(r"\s+", " ", sections["condition"]).strip()
     cond_l = condition.lower()
     findings = []
 
-    def add(fid, detail, evidence=""):
+    def add(fid, detail, evidence="", at=None):
         meta = FINDINGS[fid]
-        findings.append(
-            {
-                "id": fid,
-                "title": meta["title"],
-                "severity": meta["severity"],
-                "weight": meta["weight"],
-                "why": meta["why"],
-                "fix": meta["fix"],
-                "detail": detail,
-                "evidence": evidence,
-            }
-        )
+        finding = {
+            "id": fid,
+            "title": meta["title"],
+            "severity": meta["severity"],
+            "weight": meta["weight"],
+            "why": meta["why"],
+            "fix": meta["fix"],
+            "detail": detail,
+            "evidence": evidence,
+        }
+        line = line_of(at)
+        if line is not None:
+            finding["line"] = line
+        findings.append(finding)
 
     for s in strings:
         raw_for_constant = None
@@ -679,17 +695,17 @@ def lint_rule(name: str, tags: str, body: str) -> dict:
         if raw_for_constant:
             constant = constant_for(raw_for_constant)
             if constant:
-                add("OM112", f"{s['id']} is {constant}", s["raw"])
+                add("OM112", f"{s['id']} is {constant}", s["raw"], at=s["at"])
         if s["kind"] == "text":
             raw = literal_bytes(s["value"])
             mods = s["modifiers"].lower()
             if 0 < len(raw) < 4:
-                add("OM101", f"{s['id']} is {len(raw)} byte(s)", s["raw"])
+                add("OM101", f"{s['id']} is {len(raw)} byte(s)", s["raw"], at=s["at"])
             if "nocase" in mods and len(raw) <= 5:
-                add("OM106", f"{s['id']} is {len(raw)} bytes with nocase", s["raw"])
+                add("OM106", f"{s['id']} is {len(raw)} bytes with nocase", s["raw"], at=s["at"])
             low = raw.decode("latin-1").lower()
             if low in GENERIC_LITERALS:
-                add("OM105", f"{s['id']} is a generic literal", s["raw"])
+                add("OM105", f"{s['id']} is a generic literal", s["raw"], at=s["at"])
         elif s["kind"] == "hex":
             total, wild, jump = hex_stats(s["value"])
             if total >= 4 and wild / total >= 0.5:
@@ -697,13 +713,15 @@ def lint_rule(name: str, tags: str, body: str) -> dict:
                     "OM104",
                     f"{s['id']} is {wild}/{total} wildcard bytes",
                     " ".join(s["raw"].split()),
+                    at=s["at"],
                 )
             elif jump >= 64:
-                add("OM104", f"{s['id']} jumps up to {jump} bytes", " ".join(s["raw"].split()))
+                add("OM104", f"{s['id']} jumps up to {jump} bytes",
+                    " ".join(s["raw"].split()), at=s["at"])
         elif s["kind"] == "regex":
             body_rx = s["value"]
             if re.search(r"^\s*/\.\*", body_rx) or re.search(r"\.\*\s*/", body_rx) or "{0,}" in body_rx:
-                add("OM107", f"{s['id']} is unbounded", s["raw"])
+                add("OM107", f"{s['id']} is unbounded", s["raw"], at=s["at"])
 
     if re.search(r"\bany\s+of\s+them\b", cond_l) and len(strings) < 3:
         add("OM102", f"any of them over {len(strings)} string(s)", condition[:120])
@@ -738,7 +756,8 @@ def lint_rule(name: str, tags: str, body: str) -> dict:
                     continue
                 if any(ident.startswith(w[:-1]) for w in wild):
                     continue
-                add("OM113", f"{ident} is defined but the condition never references it", s["raw"])
+                add("OM113", f"{ident} is defined but the condition never references it",
+                    s["raw"], at=s["at"])
 
     meta = sections["meta"].lower()
     if "description" not in meta:
@@ -760,8 +779,8 @@ def lint_rule(name: str, tags: str, body: str) -> dict:
 
 def lint_text(text: str) -> list:
     results = []
-    for name, tags, start, end, line in find_rules(text):
-        rule = lint_rule(name, tags, text[start:end])
+    for name, tags, start, end, line, body_line in find_rules(text):
+        rule = lint_rule(name, tags, text[start:end], body_line)
         # The line the rule starts on. A code-scanning reader needs a place to put the
         # alert; without one the result lands on the file and nothing more specific.
         rule["line"] = line
@@ -1114,9 +1133,9 @@ def sarif_payload(shown):
     close one at a time. The rule's score and band ride along in properties, because
     a code-scanning UI has nowhere else to show them.
 
-    The region is the line the rule starts on: this linter reads rule source and does
-    not track where inside a rule each property sits, so a line per finding would be a
-    guess. The rule's line is read, not estimated.
+    The region is the line the finding is about when the linter knows it - the string
+    definition for a string finding - and the line the rule starts on otherwise. Both
+    are read from the source, not estimated.
     """
     by_code = {}
     for r in shown:
@@ -1150,7 +1169,7 @@ def sarif_payload(shown):
                                     % (r["rule"], r["score"], r["band"], f["title"], detail)},
                 "locations": [{"physicalLocation": {
                     "artifactLocation": {"uri": r.get("file", "")},
-                    "region": {"startLine": r.get("line") or 1}}}],
+                    "region": {"startLine": f.get("line") or r.get("line") or 1}}}],
                 "properties": {
                     "rule": r["rule"],
                     "score": r["score"],

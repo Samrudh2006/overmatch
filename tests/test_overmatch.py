@@ -60,7 +60,7 @@ class FixtureTests(unittest.TestCase):
             self.skipTest("yara-python is not installed here")
         for name in sorted(self.expected):
             text = open(os.path.join(HERE, "fixtures", name), encoding="utf-8").read()
-            for rule_name, tags, start, end, _line in overmatch.find_rules(text):
+            for rule_name, tags, start, end, _line, _body_line in overmatch.find_rules(text):
                 body = text[start:end]
                 codes = [i["code"] for i in overmatch.lint_rule(rule_name, tags, body)["structure"]]
                 if not codes:
@@ -333,6 +333,24 @@ class LineNumbers(unittest.TestCase):
         rows = overmatch.lint_text(text)
         self.assertEqual([(r["rule"], r["line"]) for r in rows],
                          [("Bad_Generic_MZ", 1), ("Bad_Hex_Wild", 10)])
+
+    def test_a_string_finding_lands_on_its_own_string(self):
+        with open(os.path.join(HERE, "fixtures", "bad.yar"), encoding="utf-8") as fh:
+            text = fh.read()
+        lines = text.splitlines()
+        rows = overmatch.lint_text(text)
+        placed = [(f["id"], f["line"]) for f in rows[0]["findings"] if "line" in f]
+        self.assertEqual(placed, [("OM101", 4), ("OM105", 5)])
+        self.assertIn('$a = "MZ"', lines[3])
+        self.assertIn("$b =", lines[4])
+
+    def test_a_rule_level_finding_carries_no_line_of_its_own(self):
+        with open(os.path.join(HERE, "fixtures", "bad.yar"), encoding="utf-8") as fh:
+            rows = overmatch.lint_text(fh.read())
+        rule_level = [f for f in rows[0]["findings"] if f["id"] in ("OM103", "OM109", "OM110")]
+        self.assertTrue(rule_level)
+        for finding in rule_level:
+            self.assertNotIn("line", finding)
 
     def test_the_line_is_the_rule_line_not_the_brace(self):
         text = "// comment\n\nrule Spaced\n{\n    condition:\n        true\n}\n"

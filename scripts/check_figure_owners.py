@@ -55,10 +55,21 @@ OWNERS = {
 
 TEXT_SUFFIXES = (".html", ".md", ".json", ".py", ".svg", ".mjs", ".js", ".txt", ".yml", ".yaml")
 
+# This file states the figures on purpose: it is the pattern list, not a claim about
+# the corpus. Exempting it by path is the one self-reference here, and it is why the
+# sweep must also see files that are not committed yet: an exemption is only safe if
+# the next new page still gets swept before anyone can read it.
+SELF = "scripts/check_figure_owners.py"
 
-def tracked_files():
-    out = subprocess.run(["git", "-C", ROOT, "ls-files"], capture_output=True, text=True, check=True)
-    return [line for line in out.stdout.splitlines() if line.endswith(TEXT_SUFFIXES)]
+
+def swept_files():
+    """Committed files plus new ones not yet added: a page states its figure the
+    moment it is written, and this repository's stale figures were each found by hand
+    because the file was outside the sweep."""
+    out = subprocess.run(["git", "-C", ROOT, "ls-files", "--cached", "--others", "--exclude-standard"],
+                         capture_output=True, text=True, check=True)
+    files = [line for line in out.stdout.splitlines() if line.endswith(TEXT_SUFFIXES)]
+    return sorted(set(files) - {SELF})
 
 
 def figures_in(path):
@@ -84,7 +95,7 @@ def main(argv=None) -> int:
 
     problems = []
     stated = {}
-    for path in tracked_files():
+    for path in swept_files():
         found = figures_in(path)
         if found:
             stated[path] = found

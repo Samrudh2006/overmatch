@@ -373,7 +373,7 @@ def _mask_cached(text: str, states: tuple) -> str:
 
 
 def find_rules(text: str):
-    """Return [(name, tags, body_start, body_end)] for each rule in text.
+    """Return [(name, tags, body_start, body_end, line)] for each rule in text.
 
     Braces are matched in mask(), which blanks string and regex bodies as well as
     comments. Matching them in the text itself lost whole rules: a string such as
@@ -404,7 +404,7 @@ def find_rules(text: str):
         header = stripped[m.end():brace]
         if ":" in header:
             tags = header.split(":", 1)[1].strip()
-        rules.append((name, tags, brace + 1, end))
+        rules.append((name, tags, brace + 1, end, stripped.count("\n", 0, m.start()) + 1))
     return rules
 
 
@@ -760,8 +760,12 @@ def lint_rule(name: str, tags: str, body: str) -> dict:
 
 def lint_text(text: str) -> list:
     results = []
-    for name, tags, start, end in find_rules(text):
-        results.append(lint_rule(name, tags, text[start:end]))
+    for name, tags, start, end, line in find_rules(text):
+        rule = lint_rule(name, tags, text[start:end])
+        # The line the rule starts on. A code-scanning reader needs a place to put the
+        # alert; without one the result lands on the file and nothing more specific.
+        rule["line"] = line
+        results.append(rule)
     return results
 
 
@@ -1068,6 +1072,8 @@ def render_text(results: list, stream=sys.stdout) -> None:
         if not r["findings"]:
             continue
         where = r.get("file", "")
+        if where and r.get("line"):
+            where = "%s:%d" % (where, r["line"])
         stream.write(f"\n{r['rule']}  [{r['band']} {r['score']}/100]  {where}\n")
         for issue in r.get("structure") or []:
             stream.write(f"  {issue['code']}  WOULD NOT COMPILE  {issue['detail']}\n")
@@ -1108,8 +1114,9 @@ def sarif_payload(shown):
     close one at a time. The rule's score and band ride along in properties, because
     a code-scanning UI has nowhere else to show them.
 
-    There are no line numbers: this linter reads rule source and does not track where
-    each property sits, so a region would be a guess. The location is the file.
+    The region is the line the rule starts on: this linter reads rule source and does
+    not track where inside a rule each property sits, so a line per finding would be a
+    guess. The rule's line is read, not estimated.
     """
     by_code = {}
     for r in shown:
@@ -1142,7 +1149,8 @@ def sarif_payload(shown):
                 "message": {"text": "%s scores %d/100 (%s): %s%s"
                                     % (r["rule"], r["score"], r["band"], f["title"], detail)},
                 "locations": [{"physicalLocation": {
-                    "artifactLocation": {"uri": r.get("file", "")}}}],
+                    "artifactLocation": {"uri": r.get("file", "")},
+                    "region": {"startLine": r.get("line") or 1}}}],
                 "properties": {
                     "rule": r["rule"],
                     "score": r["score"],

@@ -135,13 +135,14 @@ browser build and the CLI report the same findings on the same fixtures.
 `summary` counts **every rule linted**, not only the ones `--min-band` shows: a
 percentage computed from `rules[]` after filtering would be the percentage of what
 you asked to see, not of the rule set. Each row in `rules` carries `rule`, `tags`,
-`strings` (a count), `score`, `band`, `findings`, `structure`, and `file` (the CLI
-knows the path; the browser build does not). Each finding carries `id`, `title`,
+`strings` (a count), `score`, `band`, `findings`, `structure`, `file` and `line` (the
+CLI knows the path and the line the rule starts on; the browser build knows neither,
+because a paste has no path). Each finding carries `id`, `title`,
 `severity`, `weight`, `why`, `fix`, `detail` and `evidence`; `structure` is a list
 of `{code, detail}` for the four "would not compile" codes.
 
 The report the page downloads is the same object plus a `source` block (input
-sha256, length, lint time, when), and without `file`. The test in
+sha256, length, lint time, when), and without `file` or `line`. The test in
 `tests/parity.mjs` checks the numbers; this section is what a consumer reads.
 
 ### The SARIF it writes
@@ -155,10 +156,11 @@ python3 overmatch.py rules/ --sarif > overmatch.sarif
 
 Each result carries `ruleId` (the OM code), a `level` of `error`, `warning` or
 `note` from the finding's severity, a message naming the rule, its score and its
-band, and a location at the rule file. The rule's score, band, weight and the
-evidence string ride in `properties`. There are no line numbers: this linter reads
-rule source and does not track where each property sits, so a region would be a
-guess. `--json` and `--sarif` cannot be asked for together.
+band, and a location at the rule file with `region.startLine` set to the line the
+rule starts on. The rule's score, band, weight and the evidence string ride in
+`properties`. The line is the rule's, not the finding's: this linter reads rule
+source and does not track where inside a rule each property sits, so a line per
+finding would be a guess. `--json` and `--sarif` cannot be asked for together.
 
 Point it at the rules you changed, not at a whole corpus: one result per finding
 means a public corpus produces tens of thousands of results and tens of megabytes,

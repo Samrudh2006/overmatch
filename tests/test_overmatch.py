@@ -60,7 +60,7 @@ class FixtureTests(unittest.TestCase):
             self.skipTest("yara-python is not installed here")
         for name in sorted(self.expected):
             text = open(os.path.join(HERE, "fixtures", name), encoding="utf-8").read()
-            for rule_name, tags, start, end in overmatch.find_rules(text):
+            for rule_name, tags, start, end, _line in overmatch.find_rules(text):
                 body = text[start:end]
                 codes = [i["code"] for i in overmatch.lint_rule(rule_name, tags, body)["structure"]]
                 if not codes:
@@ -316,6 +316,27 @@ class BracesInStrings(unittest.TestCase):
     def test_a_brace_in_a_string_does_not_end_the_rule_early(self):
         text = 'rule A : t\n{\n    strings:\n        $a = "}"\n    condition:\n        $a\n}\nrule B : t\n{\n    strings:\n        $b = "x"\n    condition:\n        $b\n}\n'
         self.assertEqual([r[0] for r in overmatch.find_rules(text)], ["A", "B"])
+
+
+class LineNumbers(unittest.TestCase):
+    """A finding has to say where in the file its rule lives.
+
+    The line comes from find_rules, which matches the `rule NAME` line in the masked
+    text, so it is read rather than estimated. bad.yar holds two rules and the second
+    starts on line 10; both numbers are pinned here because a code-scanning alert with
+    the wrong line is worse than one with no line - it sends the reviewer elsewhere.
+    """
+
+    def test_rules_report_the_line_they_start_on(self):
+        with open(os.path.join(HERE, "fixtures", "bad.yar"), encoding="utf-8") as fh:
+            text = fh.read()
+        rows = overmatch.lint_text(text)
+        self.assertEqual([(r["rule"], r["line"]) for r in rows],
+                         [("Bad_Generic_MZ", 1), ("Bad_Hex_Wild", 10)])
+
+    def test_the_line_is_the_rule_line_not_the_brace(self):
+        text = "// comment\n\nrule Spaced\n{\n    condition:\n        true\n}\n"
+        self.assertEqual(overmatch.lint_text(text)[0]["line"], 3)
 
 
 class SarifOutput(unittest.TestCase):

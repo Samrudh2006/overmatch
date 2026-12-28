@@ -25,7 +25,7 @@ CONSOLE = os.path.join(ROOT, "console.html")
 
 # The documented differences, and nothing else.
 PAGE_ONLY_REPORT_KEYS = {"source"}
-PAGE_MISSING_RULE_KEYS = {"file"}
+PAGE_MISSING_RULE_KEYS = {"file", "line"}
 
 NODE = r'''
 import fs from "node:fs";

@@ -61,10 +61,28 @@ A rule can carry several properties, so these counts do not sum to the number of
 
 ## 5. Compile check: 1,251 of 1,322 files compile
 
-Every rule file was compiled on its own with libyara. 71 do not compile, mostly because
-they `include` sibling files by relative path, which a standalone compile cannot resolve.
-They are counted as invalid, not as clean. Rules inside the 1,251 compiling files are what
-the benign scan used.
+Every rule file was compiled on its own with libyara, by the same call the rest of this
+file was measured with (`yara.compile(filepath=path)`, yara-python 4.5.4, modules:
+tests, pe, elf, math, time, console, string, dotnet, hash). 71 of the 1,322 do not compile. They are counted as invalid,
+not as clean. Rules inside the 1,251 compiling files are what the benign scan used.
+
+**Corrected on 2026-12-28.** This section used to say the rejected files fail "mostly
+because they `include` sibling files by relative path". That is not what they fail on:
+with the call above, relative includes resolve, and none of the 71 is an include
+error. The real breakdown, from `results/invalid-classes.json`, written by
+`python3 scripts/classify_invalid.py --write results/invalid-classes.json`:
+
+| Reason | Files | What it means |
+| --- | --- | --- |
+| A module field this libyara build does not have | 50 | `cuckoo.sync`, `androguard.certificate`, `package_name`, `service`, `url`, `activity`, `receiver`, `app_name`, `permission` |
+| An identifier supplied as an external variable | 20 | `is__elf`, `filepath`, `filename`: the rule expects `-d name=value` at scan time |
+| A module this build does not load | 1 | `cuckoo` |
+| A relative include that does not resolve | 0 | none, with the call above |
+
+None of these is a property the linter scores, which is why the four structural codes
+(Y001-Y004) do not name them: two of the three classes depend on the libyara build and on
+the variables a caller passes, not on the rule text. The count moves with the build's
+module set, so it is reproducible only with the module list above.
 
 ## 6. Benign scan: 87 rules fired on ordinary files
 

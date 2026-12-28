@@ -240,6 +240,24 @@ def main() -> int:
             problems.append("the page states %s benign files; the measurement scanned %d"
                             % (match.group(1), benign["files"]))
 
+    # FACTS section 5 explains the rejected files with a breakdown that comes from
+    # results/invalid-classes.json. The explanation was wrong for four runs ("mostly
+    # because they include sibling files", when no rejection was an include), so the
+    # counts are guarded and the prose cannot part company with the file again.
+    classes_path = os.path.join(ROOT, "results", "invalid-classes.json")
+    if os.path.exists(classes_path):
+        with open(classes_path, encoding="utf-8") as fh:
+            classes = {row["class"]: row["count"] for row in json.load(fh)["classes"]}
+        with open(os.path.join(ROOT, "FACTS.md"), encoding="utf-8") as fh:
+            facts = fh.read()
+        for label, key in (("A module field this libyara build does not have", "module field"),
+                           ("An identifier supplied as an external variable", "identifier"),
+                           ("A module this build does not load", "other"),
+                           ("A relative include that does not resolve", "include")):
+            row = "| %s | %d |" % (label, classes.get(key, 0))
+            if row not in facts:
+                problems.append("FACTS.md does not state the rejected-file breakdown row %r" % row)
+
     # A benign-corpus size stated anywhere in prose must be the scanned size. The
     # limits sentence in README.md said 499 files for several runs after the set
     # grew to 700, because the only guard read one page phrasing.

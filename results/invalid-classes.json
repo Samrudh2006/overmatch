@@ -1,0 +1,89 @@
+{
+ "classes": [
+  {
+   "class": "include",
+   "count": 0,
+   "examples": [],
+   "why": "a relative include a standalone compile cannot resolve"
+  },
+  {
+   "class": "module field",
+   "count": 50,
+   "examples": [
+    {
+     "error": "/tmp/overmatch/corpus/yara-rules/./malware/MALW_AZORULT.yar(23): invalid field name \"sync\"",
+     "file": "corpus/yara-rules/index.yar"
+    },
+    {
+     "error": "/tmp/overmatch/corpus/yara-rules/./malware/MALW_AZORULT.yar(23): invalid field name \"sync\"",
+     "file": "corpus/yara-rules/index_w_mobile.yar"
+    },
+    {
+     "error": "/tmp/overmatch/corpus/yara-rules/./malware/MALW_AZORULT.yar(23): invalid field name \"sync\"",
+     "file": "corpus/yara-rules/malware_index.yar"
+    },
+    {
+     "error": "/tmp/overmatch/corpus/yara-rules/malware/MALW_AZORULT.yar(23): invalid field name \"sync\"",
+     "file": "corpus/yara-rules/malware/MALW_AZORULT.yar"
+    },
+    {
+     "error": "/tmp/overmatch/corpus/yara-rules/deprecated/Android/Android_ASSDdeveloper.yar(22): invalid field name \"certificate\"",
+     "file": "corpus/yara-rules/deprecated/Android/Android_ASSDdeveloper.yar"
+    }
+   ],
+   "why": "a module field this libyara build does not have"
+  },
+  {
+   "class": "identifier",
+   "count": 20,
+   "examples": [
+    {
+     "error": "/tmp/overmatch/corpus/yara-rules/malware/MALW_Httpsd_ELF.yar(73): undefined identifier \"is__elf\"",
+     "file": "corpus/yara-rules/malware/MALW_Httpsd_ELF.yar"
+    },
+    {
+     "error": "/tmp/overmatch/corpus/yara-rules/malware/MALW_Mirai_Okiru_ELF.yar(21): undefined identifier \"is__elf\"",
+     "file": "corpus/yara-rules/malware/MALW_Mirai_Okiru_ELF.yar"
+    },
+    {
+     "error": "/tmp/overmatch/corpus/yara-rules/malware/MALW_Mirai_Satori_ELF.yar(34): undefined identifier \"is__elf\"",
+     "file": "corpus/yara-rules/malware/MALW_Mirai_Satori_ELF.yar"
+    },
+    {
+     "error": "/tmp/overmatch/corpus/yara-rules/malware/MALW_Rebirth_Vulcan_ELF.yar(72): undefined identifier \"is__elf\"",
+     "file": "corpus/yara-rules/malware/MALW_Rebirth_Vulcan_ELF.yar"
+    },
+    {
+     "error": "/tmp/overmatch/corpus/yara-rules/malware/MALW_TinyShell_Backdoor_gen.yar(126): undefined identifier \"is__elf\"",
+     "file": "corpus/yara-rules/malware/MALW_TinyShell_Backdoor_gen.yar"
+    }
+   ],
+   "why": "an identifier that must be supplied as an external variable"
+  },
+  {
+   "class": "other",
+   "count": 1,
+   "examples": [
+    {
+     "error": "/tmp/overmatch/corpus/yara-rules/deprecated/Android/Android_VikingOrder.yar(6): unknown module \"cuckoo\"",
+     "file": "corpus/yara-rules/deprecated/Android/Android_VikingOrder.yar"
+    }
+   ],
+   "why": "anything else"
+  }
+ ],
+ "files": 1322,
+ "modules": [
+  "tests",
+  "pe",
+  "elf",
+  "math",
+  "time",
+  "console",
+  "string",
+  "dotnet",
+  "hash"
+ ],
+ "rejected": 71,
+ "yara": "4.5.4"
+}

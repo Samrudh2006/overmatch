@@ -184,6 +184,12 @@
     return out.join("");
   }
 
+  function countNewlines(s, upto) {
+    var n = 0;
+    for (var i = 0; i < upto && i < s.length; i++) if (s.charCodeAt(i) === 10) n++;
+    return n;
+  }
+
   function findRules(text) {
     /* Braces are matched in the masked view, where string and regex bodies are blank
      * too: a literal such as "type={" otherwise opens a brace that never closes, the
@@ -210,7 +216,14 @@
       var tags = "";
       var colon = header.indexOf(":");
       if (colon >= 0) tags = header.slice(colon + 1).trim();
-      out.push({ name: name, tags: tags, start: brace + 1, end: end });
+      /* The line the rule starts on, and the line its body starts on: a finding about
+       * the rule belongs on the first, a finding about a string is counted from the
+       * second. The regex may begin at the newline before the keyword, so the offset
+       * is taken at the keyword itself. */
+      var at = m.index + (m[1] ? m[1].length : 0);
+      out.push({ name: name, tags: tags, start: brace + 1, end: end,
+                 line: countNewlines(cleaned, at) + 1,
+                 bodyLine: countNewlines(cleaned, brace) + 1 });
       re.lastIndex = end;
     }
     return out;
@@ -260,7 +273,7 @@
      found wherever they sit, not only at the start of a line: a rule written on
      one line is valid YARA, and a line-anchored split read that whole body as
      meta and reported a rule with a two-byte literal as nearly clean. */
-  function splitSections(body) {
+  function splitSections(body, withOffsets) {
     var masked = maskForSections(body);
     var marks = [], seen = {}, m;
     SECTION_KEYWORD.lastIndex = 0;
@@ -271,11 +284,13 @@
       marks.push({ name: name, start: m.index + m[0].indexOf(name), end: m.index + m[0].length });
     }
     var sections = { meta: "", strings: "", condition: "" };
+    var starts = { meta: null, strings: null, condition: null };
     for (var i = 0; i < marks.length; i++) {
       var stop = i + 1 < marks.length ? marks[i + 1].start : body.length;
+      if (starts[marks[i].name] === null) starts[marks[i].name] = marks[i].end;
       sections[marks[i].name] += body.slice(marks[i].end, stop);
     }
-    return sections;
+    return withOffsets ? { sections: sections, starts: starts } : sections;
   }
 
   var STRING_DEF = /\$[A-Za-z0-9_]*\s*=/g;
@@ -288,7 +303,7 @@
       var j = m.index + m[0].length;
       while (j < text.length && /\s/.test(text[j])) j++;
       if (j >= text.length) break;
-      var ch = text[j], entry = { id: ident, kind: null, raw: "", value: "", modifiers: "" };
+      var ch = text[j], entry = { id: ident, kind: null, raw: "", value: "", modifiers: "", at: m.index };
       var end = j;
       if (ch === '"') {
         var k = j + 1, buf = "";
@@ -431,51 +446,61 @@
     return issues;
   }
 
-  function lintRule(name, tags, body) {
+  function lintRule(name, tags, body, bodyLine) {
     /* Comments are blanked first, keeping every offset: a string definition
        commented out is not a string the rule carries, a "filesize" in a
        comment is not a guard, and a "description" in a comment is not a meta
        description. */
     body = blankComments(body);
-    var sections = splitSections(body);
+    var split = splitSections(body, true);
+    var sections = split.sections;
+    var stringsAt = split.starts.strings;
     var strings = parseStrings(sections.strings);
+
+    function lineOf(at) {
+      if (bodyLine == null || stringsAt == null || at == null) return null;
+      return bodyLine + countNewlines(body, stringsAt + at);
+    }
     var condition = sections.condition.replace(/\s+/g, " ").trim();
     var cond = condition.toLowerCase();
     var findings = [];
 
-    function add(fid, detail, evidence) {
+    function add(fid, detail, evidence, at) {
       var meta = FINDINGS[fid];
-      findings.push({
+      var finding = {
         id: fid, title: meta.title, severity: meta.severity, weight: meta.weight,
         why: meta.why, fix: meta.fix, detail: detail, evidence: evidence || ""
-      });
+      };
+      var line = lineOf(at);
+      if (line != null) finding.line = line;
+      findings.push(finding);
     }
 
     strings.forEach(function (s) {
       var constantBytes = s.kind === "text" ? literalBytes(s.value)
         : (s.kind === "hex" ? hexBytes(s.value) : null);
       var constantName = constantFor(constantBytes);
-      if (constantName) add("OM112", s.id + " is " + constantName, s.raw);
+      if (constantName) add("OM112", s.id + " is " + constantName, s.raw, s.at);
       if (s.kind === "text") {
         var bytes = literalBytes(s.value);
         var mods = s.modifiers.toLowerCase();
-        if (bytes.length > 0 && bytes.length < 4) add("OM101", s.id + " is " + bytes.length + " byte(s)", s.raw);
-        if (mods.indexOf("nocase") >= 0 && bytes.length <= 5) add("OM106", s.id + " is " + bytes.length + " bytes with nocase", s.raw);
+        if (bytes.length > 0 && bytes.length < 4) add("OM101", s.id + " is " + bytes.length + " byte(s)", s.raw, s.at);
+        if (mods.indexOf("nocase") >= 0 && bytes.length <= 5) add("OM106", s.id + " is " + bytes.length + " bytes with nocase", s.raw, s.at);
         var low = "";
         for (var i = 0; i < bytes.length; i++) low += String.fromCharCode(bytes[i]);
         low = low.toLowerCase();
-        if (GENERIC_LITERALS[low]) add("OM105", s.id + " is a generic literal", s.raw);
+        if (GENERIC_LITERALS[low]) add("OM105", s.id + " is a generic literal", s.raw, s.at);
       } else if (s.kind === "hex") {
         var st = hexStats(s.value);
         if (st.total >= 4 && st.wild / st.total >= 0.5) {
-          add("OM104", s.id + " is " + st.wild + "/" + st.total + " wildcard bytes", s.raw.replace(/\s+/g, " ").trim());
+          add("OM104", s.id + " is " + st.wild + "/" + st.total + " wildcard bytes", s.raw.replace(/\s+/g, " ").trim(), s.at);
         } else if (st.jump >= 64) {
-          add("OM104", s.id + " jumps up to " + st.jump + " bytes", s.raw.replace(/\s+/g, " ").trim());
+          add("OM104", s.id + " jumps up to " + st.jump + " bytes", s.raw.replace(/\s+/g, " ").trim(), s.at);
         }
       } else if (s.kind === "regex") {
         var rx = s.value;
         if (/^\s*\/\.\*/.test(rx) || /\.\*\s*\/$/.test(rx) || rx.indexOf("{0,}") >= 0) {
-          add("OM107", s.id + " is unbounded", s.raw);
+          add("OM107", s.id + " is unbounded", s.raw, s.at);
         }
       }
     });
@@ -501,7 +526,7 @@
         strings.forEach(function (s) {
           if (s.id === "$" || named.indexOf(s.id) >= 0) return;
           var covered = wild.some(function (w) { return s.id.indexOf(w.slice(0, -1)) === 0; });
-          if (!covered) add("OM113", s.id + " is defined but the condition never references it", s.raw);
+          if (!covered) add("OM113", s.id + " is defined but the condition never references it", s.raw, s.at);
         });
       }
     }
@@ -521,7 +546,11 @@
     if (typeof text !== "string") {
       throw new TypeError("lintText needs the rule source as a string");
     }
-    return findRules(text).map(function (r) { return lintRule(r.name, r.tags, text.slice(r.start, r.end)); });
+    return findRules(text).map(function (r) {
+      var rule = lintRule(r.name, r.tags, text.slice(r.start, r.end), r.bodyLine);
+      rule.line = r.line;
+      return rule;
+    });
   }
 
   /* ------------------------------------------------------------------ UI */

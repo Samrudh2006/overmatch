@@ -135,16 +135,15 @@ browser build and the CLI report the same findings on the same fixtures.
 `summary` counts **every rule linted**, not only the ones `--min-band` shows: a
 percentage computed from `rules[]` after filtering would be the percentage of what
 you asked to see, not of the rule set. Each row in `rules` carries `rule`, `tags`,
-`strings` (a count), `score`, `band`, `findings`, `structure`, `file` and `line` (the
-CLI knows the path and the line the rule starts on; the browser build knows neither,
-because a paste has no path). Each finding carries `id`, `title`,
+`strings` (a count), `score`, `band`, `findings`, `structure`, `line` (the line the
+rule starts on) and `file` (the CLI knows the path; a paste has none). Each finding carries `id`, `title`,
 `severity`, `weight`, `why`, `fix`, `detail` and `evidence`, plus `line` when the
 finding is about a string and the linter knows the file - the line that string is
 defined on. `structure` is a list of `{code, detail}` for the four "would not compile"
 codes.
 
 The report the page downloads is the same object plus a `source` block (input
-sha256, length, lint time, when), and without `file` or `line`. The test in
+sha256, length, lint time, when), and without `file`. The test in
 `tests/parity.mjs` checks the numbers; this section is what a consumer reads.
 
 ### The SARIF it writes

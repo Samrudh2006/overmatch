@@ -25,9 +25,8 @@ CONSOLE = os.path.join(ROOT, "console.html")
 
 # The documented differences, and nothing else.
 PAGE_ONLY_REPORT_KEYS = {"source"}
-PAGE_MISSING_RULE_KEYS = {"file", "line"}
-# A finding carries a line only when the linter knows the file: a paste has none.
-PAGE_MISSING_FINDING_KEYS = {"line"}
+PAGE_MISSING_RULE_KEYS = {"file"}
+
 
 NODE = r'''
 import fs from "node:fs";
@@ -110,7 +109,7 @@ def main() -> int:
 
     cli_finding = set(payload["rules"][0]["findings"][0])
     page_finding = set(browser["finding"])
-    if page_finding != cli_finding - PAGE_MISSING_FINDING_KEYS:
+    if page_finding != cli_finding:
         problems.append("a finding from the page and one from the CLI differ: page %s, CLI %s"
                         % (sorted(page_finding), sorted(cli_finding)))
 

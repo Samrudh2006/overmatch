@@ -69,6 +69,7 @@ button:disabled{opacity:.45;cursor:default}
 .fhead{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;font:600 13.5px/1.4 var(--sans)}
 .fhead .fid{font:600 11.5px/1 var(--mono);letter-spacing:.06em;color:var(--accent)}
 .fhead .fw{margin-left:auto;font:11.5px/1 var(--mono);color:var(--muted)}
+.fline{font:11.5px/1 var(--mono);color:var(--muted);letter-spacing:.04em}
 .findings p{margin:6px 0 0;font-size:13.5px;color:var(--soft)}
 .findings .ev{font:12px/1.5 var(--mono);color:var(--ink);background:#f4f0e4;border:1px solid var(--line);padding:5px 8px;display:inline-block;max-width:100%;word-break:break-all}
 .findings .fix b{color:var(--accent)}
@@ -200,7 +201,7 @@ td.f{word-break:break-word;max-width:250px;color:var(--soft)}
   (<code class="mono">--benign</code>). Both are in the CLI, and <a href="./index.html#limits">the page</a> says why.</p>
 </div></main>
 <script type="module">
-import { lintText, lintRule, summarise, VERSION } from "./lint.mjs?v=bd85cdcb3d";
+import { lintText, lintRule, summarise, VERSION } from "./lint.mjs?v=5272cdf094";
 const $ = (id) => document.getElementById(id);
 const input = $("rules"), status = $("status"), lintBtn = $("lint"), results = $("results");
 
@@ -256,6 +257,7 @@ function card(r) {
   const findings = r.findings.length
     ? '<ol class="findings">' + r.findings.map((f) =>
         '<li><div class="fhead"><span class="fid">' + f.id + "</span><span>" + esc(f.title) + "</span>" +
+        (f.line ? '<span class="fline">line ' + f.line + "</span>" : "") +
         '<span class="fw">' + f.severity + " +" + f.weight + "</span></div>" +
         (f.detail ? '<p class="ev">' + esc(f.detail) + (f.evidence ? " &middot; " + esc(f.evidence) : "") + "</p>" : "") +
         '<p class="why">' + esc(f.why) + "</p>" +
@@ -263,6 +265,7 @@ function card(r) {
     : '<p class="clean">No overmatch properties found in this rule.</p>';
   return '<article class="rulecard ' + r.band + '"><header>' +
     '<span class="rname">' + esc(r.rule) + "</span>" +
+    (r.line ? '<span class="fline">line ' + r.line + "</span>" : "") +
     '<span class="rmeta">' + r.strings + (r.strings === 1 ? " string" : " strings") + " &middot; " +
     r.findings.length + (r.findings.length === 1 ? " finding" : " findings") + "</span>" +
     '<span class="rscore">' + r.score + "/100 <span class=\"badge " + r.band + '">' + r.band + "</span></span>" +

@@ -1,0 +1,95 @@
+{
+ "_comment": "Every figure this tool publishes, with the file it lives in and the key inside it. A citation reads this file at HEAD; a commit is provenance, not the gate.",
+ "tool": "overmatch",
+ "version": "1.0.0",
+ "measurement_generated": "2026-12-28T09:16:05Z",
+ "figures": [
+  {
+   "name": "Rules linted",
+   "value": "18,825",
+   "file": "results/measurement.json",
+   "keys": [
+    "totals.rules"
+   ],
+   "computed": 18825,
+   "note": "two pinned public corpora",
+   "derivable": true
+  },
+  {
+   "name": "Rule files linted",
+   "value": "1,322",
+   "file": "results/measurement.json",
+   "keys": [
+    "corpora.yara-rules.rule_files",
+    "corpora.signature-base.rule_files"
+   ],
+   "computed": 1322,
+   "note": "566 from Yara-Rules, 756 from signature-base",
+   "derivable": true
+  },
+  {
+   "name": "Rule files that fail to compile",
+   "value": "71",
+   "file": "results/measurement.json",
+   "keys": [
+    "totals.files_invalid"
+   ],
+   "computed": 71,
+   "note": "files, not rules: 1,251 of 1,322 compile with libyara",
+   "derivable": true
+  },
+  {
+   "name": "Rules matching an ordinary file",
+   "value": "87",
+   "file": "results/measurement.json",
+   "keys": [
+    "benign.rules_matching_any"
+   ],
+   "computed": 87,
+   "note": "of 18,825 rules, over 699 ordinary files; an existence proof, not a rate",
+   "derivable": true
+  },
+  {
+   "name": "High-or-severe rules matching an ordinary file",
+   "value": "9",
+   "file": "results/measurement.json",
+   "keys": [
+    "benign.high_matching"
+   ],
+   "computed": 9,
+   "note": "of 836 high-or-severe rules",
+   "derivable": true
+  },
+  {
+   "name": "Flagged generic literals found in ordinary files",
+   "value": "24",
+   "file": "results/measurement.json",
+   "keys": [
+    "literal_check.flagged_present"
+   ],
+   "computed": 24,
+   "note": "of 38 flagged literals, 63.2%",
+   "derivable": true
+  },
+  {
+   "name": "Control literals found in ordinary files",
+   "value": "9",
+   "file": "results/measurement.json",
+   "keys": [
+    "literal_check.control_present"
+   ],
+   "computed": 9,
+   "note": "of 150 control literals, 6.0%",
+   "derivable": true
+  },
+  {
+   "name": "Rules matching an ordinary file, before the skipped chunk was restored",
+   "value": "27",
+   "file": "index.html",
+   "keys": [],
+   "computed": null,
+   "note": "superseded: an earlier scan skipped rule files whose includes would not compile; running every chunk took the count from 27 to 87",
+   "derivable": false
+  }
+ ]
+}

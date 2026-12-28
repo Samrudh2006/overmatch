@@ -105,6 +105,8 @@ CASES = [
      [PY, "scripts/check_page.py"]),
     ("tests/expected.json: a pinned score", "tests/expected.json",
      bump(r'("Constants",\s*)(\d+)', 2), ["node", "tests/parity.mjs"]),
+    ("results/figures.json: a published figure", "results/figures.json",
+     bump(r'("value": "18,)(\d{3})"', 2), [PY, "scripts/render_figures.py", "--check"]),
     ("slice/rules.json: a published score", "slice/rules.json",
      bump(r'("published":\s*\{\s*"score":\s*)(\d+)', 2), [PY, "scripts/check_slice.py"]),
     ("sitemap.xml: a listed page", "sitemap.xml", rename_listed_page,

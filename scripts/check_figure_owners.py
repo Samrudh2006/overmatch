@@ -53,6 +53,8 @@ OWNERS = {
     "scripts/predictive_lift.py": ["check_page.py", "its docstring states the base rate it computes"],
     "results/predictive-lift.json": ["check_page.py"],
     "scripts/check_all.py": ["the guard runner"],
+    "results/figures.json": ["render_figures.py", "check_page.py"],
+    "scripts/render_figures.py": ["render_figures.py", "it is the generator, and it checks itself"],
 }
 
 TEXT_SUFFIXES = (".html", ".md", ".json", ".py", ".svg", ".mjs", ".js", ".txt", ".yml", ".yaml")

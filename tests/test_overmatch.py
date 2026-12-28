@@ -9,6 +9,7 @@ build are pinned to one set of answers.
 """
 import json
 import os
+import subprocess
 import sys
 import unittest
 
@@ -289,11 +290,6 @@ class PageNumberTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
 
-if __name__ == "__main__":
-    # Last line of the file on purpose: unittest.main() discovers the classes
-    # defined above it, so a guard in the middle of the file silently skipped
-    # every test defined below it - which is what the CI step was running.
-    unittest.main(verbosity=2)
 
 
 class BracesInStrings(unittest.TestCase):
@@ -320,3 +316,63 @@ class BracesInStrings(unittest.TestCase):
     def test_a_brace_in_a_string_does_not_end_the_rule_early(self):
         text = 'rule A : t\n{\n    strings:\n        $a = "}"\n    condition:\n        $a\n}\nrule B : t\n{\n    strings:\n        $b = "x"\n    condition:\n        $b\n}\n'
         self.assertEqual([r[0] for r in overmatch.find_rules(text)], ["A", "B"])
+
+
+class SarifOutput(unittest.TestCase):
+    """--sarif has to be a document a code-scanning upload accepts.
+
+    The point of the format is that something else reads it, so the test checks the
+    things that reader relies on: the version and schema, that every result names a
+    rule the driver declares, that the level is one of SARIF's three, and that every
+    result carries a location. A result pointing at a rule id the driver never
+    declared is rejected by GitHub's upload with no useful message, which is why it
+    is checked here rather than discovered there.
+    """
+
+    def sarif(self, *extra):
+        proc = subprocess.run([sys.executable, os.path.join(ROOT, "overmatch.py"),
+                               os.path.join(HERE, "fixtures"), "--sarif"] + list(extra),
+                              capture_output=True, text=True)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        return json.loads(proc.stdout)
+
+    def test_the_document_declares_itself(self):
+        doc = self.sarif()
+        self.assertEqual(doc["version"], "2.1.0")
+        self.assertIn("sarif", doc["$schema"])
+        self.assertEqual(doc["runs"][0]["tool"]["driver"]["name"], "overmatch")
+
+    def test_every_result_names_a_declared_rule(self):
+        run = self.sarif()["runs"][0]
+        declared = {r["id"] for r in run["tool"]["driver"]["rules"]}
+        self.assertTrue(run["results"], "the fixtures produce no findings at all")
+        for result in run["results"]:
+            self.assertIn(result["ruleId"], declared)
+            self.assertEqual(run["tool"]["driver"]["rules"][result["ruleIndex"]]["id"],
+                             result["ruleId"])
+            self.assertIn(result["level"], ("error", "warning", "note"))
+            uri = result["locations"][0]["physicalLocation"]["artifactLocation"]["uri"]
+            self.assertTrue(uri.endswith((".yar", ".yara")), uri)
+
+    def test_one_result_per_finding_not_per_rule(self):
+        run = self.sarif()["runs"][0]
+        proc = subprocess.run([sys.executable, os.path.join(ROOT, "overmatch.py"),
+                               os.path.join(HERE, "fixtures"), "--json"],
+                              capture_output=True, text=True)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        rules = json.loads(proc.stdout)["rules"]
+        self.assertEqual(len(run["results"]), sum(len(r["findings"]) for r in rules))
+
+    def test_json_and_sarif_cannot_both_be_asked_for(self):
+        proc = subprocess.run([sys.executable, os.path.join(ROOT, "overmatch.py"),
+                               os.path.join(HERE, "fixtures"), "--json", "--sarif"],
+                              capture_output=True, text=True)
+        self.assertEqual(proc.returncode, 2)
+        self.assertIn("not allowed with", proc.stderr)
+
+
+if __name__ == "__main__":
+    # The last thing in the file, so unittest discovers every class above it. This
+    # runner used to sit above BracesInStrings and silently skipped the three tests
+    # that guard the 288-rule parser fix: 17 tests ran out of 20 in this file.
+    unittest.main(verbosity=2)

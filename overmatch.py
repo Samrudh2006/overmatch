@@ -32,6 +32,15 @@ __version__ = VERSION  # single source: packaging reads this
 
 # --------------------------------------------------------------------------
 # Findings. Weight is added to the rule's score, capped at 100.
+#
+# A weight is a claim that the property makes a rule match files that are not
+# malware, and it is testable: results/predictive-lift.json holds the risk ratio
+# for every code against the 699-file benign scan, with intervals and exact Fisher
+# p-values (scripts/predictive_lift.py, written up in FACTS.md section 14). Three
+# codes come out below 1.0 - OM104 0.85x, OM108 0.43x, OM109 0.25x - meaning that
+# on that set they predict the absence of a match. The weights are deliberately
+# unchanged: moving them re-scores every rule and every published number, which is
+# a decision for the project's owner, not a side effect of a measurement.
 # --------------------------------------------------------------------------
 
 FINDINGS = {
@@ -1086,13 +1095,89 @@ def render_text(results: list, stream=sys.stdout) -> None:
     )
 
 
+SARIF_LEVEL = {"high": "error", "medium": "warning", "low": "note"}
+
+SARIF_SCHEMA = "https://json.schemastore.org/sarif-2.1.0.json"
+
+
+def sarif_payload(shown):
+    """SARIF 2.1.0 for a code-scanning upload.
+
+    One result per finding, not per rule: the finding is the thing with a fix, and a
+    rule that carries three properties should show as three entries a reviewer can
+    close one at a time. The rule's score and band ride along in properties, because
+    a code-scanning UI has nowhere else to show them.
+
+    There are no line numbers: this linter reads rule source and does not track where
+    each property sits, so a region would be a guess. The location is the file.
+    """
+    by_code = {}
+    for r in shown:
+        for f in r["findings"]:
+            by_code.setdefault(f["id"], f)
+
+    driver_rules = []
+    index = {}
+    for code in sorted(by_code):
+        f = by_code[code]
+        index[code] = len(driver_rules)
+        driver_rules.append({
+            "id": code,
+            "name": f["title"],
+            "shortDescription": {"text": f["title"]},
+            "fullDescription": {"text": f["why"]},
+            "help": {"text": f["fix"]},
+            "defaultConfiguration": {"level": SARIF_LEVEL.get(f["severity"], "note")},
+            "properties": {"severity": f["severity"], "weight": f["weight"]},
+        })
+
+    results = []
+    for r in shown:
+        for f in r["findings"]:
+            detail = (" (%s)" % f["detail"]) if f.get("detail") else ""
+            results.append({
+                "ruleId": f["id"],
+                "ruleIndex": index[f["id"]],
+                "level": SARIF_LEVEL.get(f["severity"], "note"),
+                "message": {"text": "%s scores %d/100 (%s): %s%s"
+                                    % (r["rule"], r["score"], r["band"], f["title"], detail)},
+                "locations": [{"physicalLocation": {
+                    "artifactLocation": {"uri": r.get("file", "")}}}],
+                "properties": {
+                    "rule": r["rule"],
+                    "score": r["score"],
+                    "band": r["band"],
+                    "weight": f["weight"],
+                    "evidence": f.get("evidence", ""),
+                },
+            })
+
+    return {
+        "$schema": SARIF_SCHEMA,
+        "version": "2.1.0",
+        "runs": [{
+            "tool": {"driver": {
+                "name": "overmatch",
+                "version": VERSION,
+                "informationUri": "https://samrudh2006.github.io/overmatch/",
+                "rules": driver_rules,
+            }},
+            "results": results,
+            "properties": {"summary": summarise(shown)},
+        }],
+    }
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(
         prog="overmatch",
         description="Lint YARA rules for properties that make them match benign files.",
     )
     ap.add_argument("paths", nargs="+", help="rule file or directory of .yar/.yara files")
-    ap.add_argument("--json", action="store_true", help="machine-readable output")
+    out = ap.add_mutually_exclusive_group()
+    out.add_argument("--json", action="store_true", help="machine-readable output")
+    out.add_argument("--sarif", action="store_true",
+                     help="SARIF 2.1.0, one result per finding, for a code-scanning upload")
     ap.add_argument("--min-band", default="low", choices=list(BAND_ORDER), help="only report at or above this band")
     ap.add_argument("--fail-on", default=None, choices=list(BAND_ORDER), help="exit 1 if any rule is at or above this band")
     ap.add_argument("--benign", default=None, help="directory of files you consider benign; record which rules fire on them")
@@ -1194,7 +1279,10 @@ def main(argv=None) -> int:
     floor = BAND_ORDER[args.min_band]
     shown = [r for r in results if BAND_ORDER[r["band"]] >= floor]
 
-    if args.json:
+    if args.sarif:
+        json.dump(sarif_payload(shown), sys.stdout, indent=2)
+        sys.stdout.write("\n")
+    elif args.json:
         payload = {
             "tool": "overmatch",
             "version": VERSION,

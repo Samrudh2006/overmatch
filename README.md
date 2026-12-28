@@ -144,6 +144,22 @@ The report the page downloads is the same object plus a `source` block (input
 sha256, length, lint time, when), and without `file`. The test in
 `tests/parity.mjs` checks the numbers; this section is what a consumer reads.
 
+### The SARIF it writes
+
+`--sarif` writes SARIF 2.1.0 for a code-scanning upload, one result per finding
+rather than per rule, because the finding is the thing with a fix:
+
+```
+python3 overmatch.py rules/ --sarif > overmatch.sarif
+```
+
+Each result carries `ruleId` (the OM code), a `level` of `error`, `warning` or
+`note` from the finding's severity, a message naming the rule, its score and its
+band, and a location at the rule file. The rule's score, band, weight and the
+evidence string ride in `properties`. There are no line numbers: this linter reads
+rule source and does not track where each property sits, so a region would be a
+guess. `--json` and `--sarif` cannot be asked for together.
+
 ## What no other tool does
 
 - **A score with a published formula.** Every property has a weight, the weights sum to a

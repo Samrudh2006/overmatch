@@ -171,7 +171,7 @@
  "unused_strings.yar": [
   [
    "Dead_String",
-   0,
+   5,
    "low",
    [
     "OM113"
@@ -201,7 +201,7 @@
   ],
   [
    "Wildcard_Undefined",
-   20,
+   25,
    "moderate",
    [
     "OM108",

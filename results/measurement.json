@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-28T03:11:21Z",
+  "generated": "2026-12-28T04:12:03Z",
   "tool": {
     "name": "overmatch",
     "version": "1.0.0"
@@ -7,28 +7,28 @@
   "libyara": "4.5.4",
   "stages": {
     "lint": {
-      "run": "2026-12-28T03:11:21Z",
+      "run": "2026-12-28T04:12:03Z",
       "mode": "full",
       "linter": {
         "name": "overmatch",
         "version": "1.0.0"
       },
       "linter_source": {
-        "commit": "9b609280048fd983f52a8a68d5bfff85fd8a5a69",
+        "commit": "86c5fd2327ccbae33a3b3c14b35417c781b97e51",
         "dirty_worktree": true
       },
       "rule_files": 1322,
       "rules": 18825
     },
     "compile": {
-      "run": "2026-12-28T03:11:11Z"
+      "run": "2026-12-28T04:11:54Z"
     },
     "scan": {
-      "run": "2026-12-28T03:11:11Z",
+      "run": "2026-12-28T04:11:54Z",
       "rebuilt_from_cache": false
     },
     "literal_check": {
-      "run": "2026-12-28T03:11:21Z"
+      "run": "2026-12-28T04:12:03Z"
     }
   },
   "corpora": {
@@ -52,35 +52,35 @@
   },
   "bands": {
     "low": {
-      "rules": 8704,
+      "rules": 8689,
       "matched_benign": 45,
       "pct": 0.5
     },
     "moderate": {
-      "rules": 9285,
+      "rules": 9296,
       "matched_benign": 33,
       "pct": 0.4
     },
     "high": {
-      "rules": 771,
+      "rules": 773,
       "matched_benign": 9,
       "pct": 1.2
     },
     "severe": {
-      "rules": 65,
+      "rules": 67,
       "matched_benign": 0,
       "pct": 0.0
     }
   },
   "summary": {
     "rules": 18825,
-    "flagged": 10121,
+    "flagged": 10136,
     "flagged_pct": 53.8,
     "bands": {
-      "low": 8704,
-      "moderate": 9285,
-      "high": 771,
-      "severe": 65
+      "low": 8689,
+      "moderate": 9296,
+      "high": 773,
+      "severe": 67
     },
     "by_finding": {
       "OM101": 256,
@@ -107,10 +107,10 @@
     "rules_matching_any": 87,
     "pct_rules_matching_any": 0.5,
     "high_matching": 9,
-    "high_total": 836,
+    "high_total": 840,
     "high_pct": 1.1,
     "low_matching": 45,
-    "low_total": 8704,
+    "low_total": 8689,
     "low_pct": 0.5
   },
   "by_finding_benign": {

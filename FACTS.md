@@ -29,33 +29,36 @@ practice, not a random sample of all rules in existence.
 Counted by `overmatch.find_rules` over every `.yar`/`.yara` file in both corpora.
 1,322 files contain 18,825 rule blocks.
 
-## 3. Flagged: 10,121 rules (53.8%)
+## 3. Flagged: 10,136 rules (53.8%)
 
 A rule is "flagged" when its score reaches the `moderate` band or above (20+).
 
 | Band | Rules |
 | --- | --- |
-| severe (70-100) | 61 |
+| severe (70-100) | 67 |
 | high (45-69) | 773 |
-| moderate (20-44) | 9,300 |
-| low (0-19) | 8,704 |
+| moderate (20-44) | 9,296 |
+| low (0-19) | 8,689 |
 
-Mean score across all rules: 21.4.
+Mean score across all rules: 21.3.
 
 ## 4. Findings by property
 
 | ID | Property | Rules carrying it |
 | --- | --- | --- |
-| OM103 | No file-size or file-type guard | 12,811 |
-| OM110 | No tags | 10,120 |
-| OM109 | No meta description | 9,885 |
-| OM108 | Rule rests on a single string | 9,677 |
-| OM104 | Wildcard-heavy hex, or a jump of 64+ bytes | 851 |
-| OM102 | `any of them` with fewer than three strings | 723 |
-| OM101 | String shorter than 4 bytes | 254 |
-| OM106 | `nocase` on a string of five bytes or less | 165 |
-| OM105 | Generic literal | 136 |
+| OM103 | No file-size or file-type guard | 12,970 |
+| OM110 | No tags | 10,386 |
+| OM109 | No meta description | 9,889 |
+| OM108 | Rule rests on a single string | 9,672 |
+| OM104 | Wildcard-heavy hex pattern | 851 |
+| OM102 | any of them with fewer than three strings | 727 |
+| OM113 | String is defined but the condition never references it | 289 |
+| OM101 | String shorter than 4 bytes | 256 |
+| OM106 | Case-insensitive match on a short string | 183 |
+| OM105 | Generic literal | 143 |
+| OM112 | Literal is a well-known algorithm or format constant | 14 |
 | OM107 | Unbounded regex | 1 |
+| OM111 | Fires on a benign file through a literal the generic list does not name | 0 |
 
 A rule can carry several properties, so these counts do not sum to the number of rules.
 
@@ -128,8 +131,8 @@ something that is not malware. The correction is the useful part of the number: 
 150 rule files that were being skipped held the worst offenders in the corpora -
 `ldpreload` matches 8 of the 699 ordinary files, `DebuggerException__SetConsoleCtrl`
 6, `without_images` 3, `DebuggerException__ConsoleCtrl` 2 - so a scan that dropped
-them reported 27 where the truth was 87, a third of the real figure. Nine of the 836
-high-or-severe rules fire on ordinary files, and 45 of the 8,704 low-band rules do.
+them reported 27 where the truth was 87, a third of the real figure. Nine of the 840
+high-or-severe rules fire on ordinary files, and 45 of the 8,689 low-band rules do.
 The per-rule counts here are distinct files. An earlier version of this table counted
 the same file once per rule chunk, which inflated a rule defined in several files:
 `ldpreload` was published as 24.
@@ -180,9 +183,12 @@ results/dead-strings.json`) counts **98 of 18,825 rules** carrying one, and
 | `RAT_Njrat.yar` | `network_traffic_njRAT` | $idle_string |
 
 A rule that carries a string it never tests is not doing what its author wrote, which is why
-this is reported at all. It carries weight 0: scoring it would move every band figure above,
-and its behaviour on the benign set has not been measured here, so it is a count and not a
-rate. The fix is one line - reference the string in the condition, or delete it.
+this is reported at all. It carries weight 5, decided from the benign scan rather than by feel:
+**0 of the 98 rules that carry it fired on any of the 699 benign files**, against 0.5% of the
+rules without it. So the property does not predict overmatching, and a weight that could push a
+rule over a band on its own would be claiming something the data does not support. 5 is below
+the moderate threshold by itself. The fix is one line - reference the string in the condition,
+or delete it.
 
 ## 9. Weights and bands
 
@@ -198,6 +204,7 @@ rate. The fix is one line - reference the string in the condition, or delete it.
 | OM106 `nocase` on a short string | 10 |
 | OM109 no description | 3 |
 | OM110 no tags | 2 |
+| OM113 string the condition never references | 5 |
 
 `score = min(100, sum of weights)`. Bands: low 0-19, moderate 20-44, high 45-69,
 severe 70-100. The weights are a judgement about review effort, chosen so that two
@@ -362,8 +369,8 @@ pinned corpora:
 | rules found | 18,537 | 18,825 |
 | files that parsed as zero rules | 15 | 0 |
 | files with fewer rules than they contain | 46 | 0 |
-| flagged | 10,134 (54.7%) | 10,121 (53.8%) |
-| bands low / moderate / high / severe | 8,403 / 9,300 / 773 / 61 | 8,704 / 9,285 / 771 / 65 |
+| flagged | 10,134 (54.7%) | 10,136 (53.8%) |
+| bands low / moderate / high / severe | 8,403 / 9,300 / 773 / 61 | 8,689 / 9,296 / 773 / 67 |
 
 The fix is `mask()`: braces are matched in a view where comments, string bodies and regex
 bodies are blanked, with every offset kept, so the body slice is still taken from the real

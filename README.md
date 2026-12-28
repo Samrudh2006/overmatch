@@ -1,4 +1,4 @@
-<p align="center"><img src="https://raw.githubusercontent.com/Samrudh2006/overmatch/main/docs/img/overmatch-header.svg" alt="overmatch: 18,825 rules linted from 1,322 files, 10,121 flagged, 87 of 18,825 fired on 699 ordinary files" width="940"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/Samrudh2006/overmatch/main/docs/img/overmatch-header.svg" alt="overmatch: 18,825 rules linted from 1,322 files, 10,136 flagged, 87 of 18,825 fired on 699 ordinary files" width="940"></p>
 
 # overmatch
 
@@ -87,9 +87,9 @@ flowchart LR
 | OM110 | No tags | low | 2 | Add family, platform and technique tags |
 | OM111 | Fires on a benign file through a literal the generic list does not name | high | 0 | Lengthen or anchor that literal, or pair it with a string ordinary files do not carry |
 | OM112 | Literal is a well-known algorithm or format constant | medium | 0 | Pair it with a family-unique string and a structural test |
-| OM113 | String is defined but the condition never references it | low | 0 | Reference the string, or delete it |
+| OM113 | String is defined but the condition never references it | low | 5 | Reference the string, or delete it |
 
-Every finding carries the reason it matters and the fix, not just the ID. Two findings carry weight 0, so neither can move a score that was measured from rule text: `OM111` needs files to appear at all and only shows up with `--benign`, naming the string, the file and the offset where an ordinary file matched; `OM113` names a string the condition never references, which is 289 strings across 98 of the 18,825 rules in the shipped corpus (regenerable with `python3 scripts/dead_strings.py`), and it is unscored because scoring it would move every published band figure while its behaviour on the benign set has not been measured here.
+Every finding carries the reason it matters and the fix, not just the ID. Two findings were unscored while their behaviour was unmeasured, and both have since been measured. `OM111` still carries weight 0, because it needs files to appear at all and only shows up with `--benign`, naming the string, the file and the offset where an ordinary file matched. `OM113` now carries 5: it names a string the condition never references, 289 strings across 98 of the 18,825 rules in the shipped corpus (regenerable with `python3 scripts/dead_strings.py`), and 0 of those 98 rules fired on any of the 699 benign files, against 0.5% of rules without it - so it is a hygiene signal, not a breadth one, and 5 keeps it below the moderate threshold on its own.
 
 ## Quick start
 
@@ -132,7 +132,7 @@ From `results/measurement.json`, produced by `measure.py` (method and reproducti
 
 - **18,825 rules** linted from two public corpora, pinned at
   `Yara-Rules/rules@0f93570` and `Neo23x0/signature-base@a64d708`.
-- **53.8%** carry at least one overmatch property. **836** score high or severe.
+- **53.8%** carry at least one overmatch property. **840** score high or severe.
 - The most common property is a missing file-size or file-type guard: **12,811 rules**.
 - **1,251 of 1,322** rule files compile with libyara. The other 71 are reported as invalid
   rather than as clean.

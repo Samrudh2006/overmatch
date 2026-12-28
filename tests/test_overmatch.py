@@ -409,6 +409,23 @@ class LineNumbers(unittest.TestCase):
         self.assertIn('$a = "MZ"', lines[3])
         self.assertIn("$b =", lines[4])
 
+    def test_the_text_output_shows_the_finding_line(self):
+        import contextlib
+        import io as _io
+        with open(os.path.join(HERE, "fixtures", "bad.yar"), encoding="utf-8") as fh:
+            rows = overmatch.lint_text(fh.read())
+        # render_text's stream defaults to sys.stdout, bound at definition time, so a
+        # redirect would capture nothing: the buffer is passed in instead.
+        buf = _io.StringIO()
+        overmatch.render_text(rows, buf)
+        out = buf.getvalue()
+        self.assertIn("line 4", out)
+        self.assertIn("line 5", out)
+        # a rule-level finding must not invent one
+        for line in out.splitlines():
+            if "OM103" in line or "OM109" in line or "OM110" in line:
+                self.assertNotIn("line ", line, line)
+
     def test_a_rule_level_finding_carries_no_line_of_its_own(self):
         with open(os.path.join(HERE, "fixtures", "bad.yar"), encoding="utf-8") as fh:
             rows = overmatch.lint_text(fh.read())

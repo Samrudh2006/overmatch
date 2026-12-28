@@ -1098,7 +1098,11 @@ def render_text(results: list, stream=sys.stdout) -> None:
         for issue in r.get("structure") or []:
             stream.write(f"  {issue['code']}  WOULD NOT COMPILE  {issue['detail']}\n")
         for f in r["findings"]:
-            stream.write(f"  {f['id']}  {f['severity']:<6} {f['title']} - {f['detail']}\n")
+            # The finding's own line when there is one: a reviewer with the file open
+            # wants the place, and the rule header's line is the top of a rule that may
+            # run for fifty lines.
+            here = ("  line %d" % f["line"]) if f.get("line") else ""
+            stream.write(f"  {f['id']}  {f['severity']:<6} {f['title']} - {f['detail']}{here}\n")
             if f["evidence"]:
                 stream.write(f"          {f['evidence'][:100]}\n")
         if r.get("benign_hits"):

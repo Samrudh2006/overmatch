@@ -118,6 +118,38 @@ def compile_one(path):
 
 
 
+def pin_benign(manifest):
+    """The previous run's benign set, if every file in it is here and unchanged.
+
+    Returns (list of (path, kind), note) when the set can be pinned, or (None, why
+    not) when it cannot and the caller has to sample. Paths in an older manifest may
+    carry the machine prefix they were written with, so each one is resolved by its
+    repository-relative tail first and by its absolute path second.
+    """
+    if not manifest:
+        return None, "no previous manifest"
+    pinned = []
+    for row in manifest:
+        path = row["path"]
+        # The corpus's own record of where its files came from is not a file under
+        # test: it is metadata, its content changes when the tree is re-fetched, and
+        # keeping it in the set made the whole set unpinnable for that one row.
+        if os.path.basename(path) == "provenance.json":
+            continue
+        candidate = path
+        if not os.path.exists(candidate):
+            for marker in (os.sep + "corpus" + os.sep, os.sep + "pew" + os.sep):
+                if marker in path:
+                    candidate = ROOT + marker + path.split(marker, 1)[1]
+                    break
+        if not os.path.exists(candidate):
+            return None, "%s is not on this machine" % path
+        if sha256(candidate) != row.get("sha256"):
+            return None, "%s does not hash to what was recorded" % path
+        pinned.append((candidate, row["kind"]))
+    return pinned, "pinned"
+
+
 def previous_result():
     """The measurement this run is about to replace, or None."""
     path = os.path.join(ROOT, "results", "measurement.json")
@@ -249,6 +281,18 @@ def main():
             r["rel"] = os.path.relpath(path, os.path.join(ROOT, "corpus"))
             linted.append(r)
 
+    # Every stage carries the date it was run. The full path fills these in as it
+    # goes; the lint-only path replaces the whole dict with the dates it carried
+    # over. Without this the full run crashed at the end with "local variable
+    # 'stages' referenced before assignment", so the documented
+    # `python3 measure.py` could not run at all.
+    stages = {
+        "lint": {"run": None},
+        "compile": {"run": None},
+        "scan": {"run": None},
+        "literal_check": {"run": None},
+    }
+
     if args.lint_only:
         # The compile check, the benign sampling and the scan do not depend on
         # the linter: they run libyara over rule files and files. They are
@@ -302,6 +346,7 @@ def main():
                 compiled.append(path)
             else:
                 invalid[path] = err
+        stages["compile"] = {"run": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
         print(f"compiled ok: {len(compiled)}  invalid: {len(invalid)}", file=sys.stderr)
 
     if not args.lint_only:
@@ -309,23 +354,39 @@ def main():
         # not depend on the linter, so a --lint-only refresh carries them over
         # instead of re-running them.
         # 3. benign corpora
-        binaries = sample_files(BINARY_DIRS, step=9, limit=200, predicate=is_elf)
-        texts = sample_files([TEXT_DIR], step=1, limit=200, predicate=is_python, recursive=True)
-        pe = sample_files([PE_DIR], step=1, limit=200, predicate=is_pe, recursive=True)
-        # The public source corpus is the part of the benign set anyone can
-        # re-derive: corpus/public holds a deterministic sample of six pinned
-        # releases, and provenance.json carries the archive URL and the file's own
-        # sha256 for every one of them.
-        public = (sample_files([PUBLIC_DIR], step=3, limit=PUBLIC_LIMIT, predicate=lambda p: True, recursive=True)
-                  if PUBLIC_LIMIT else [])
-        benign = (
-            [(p, "binary") for p in binaries]
-            + [(p, "text") for p in texts]
-            + [(p, "pe") for p in pe]
-            + [(p, "public") for p in public]
-        )
+        # The set is pinned by the previous run's manifest when every file in it is
+        # present and still hashes to what was recorded. Sampling instead makes the
+        # set a function of whatever tree is on disk: the public source sample is
+        # step 3 over corpus/public, so re-extracting that tree changed the benign
+        # set from 700 files to 799 and would have moved every benign figure with
+        # nothing in the output saying why. A pinned set also means a re-measure
+        # reproduces the published numbers rather than replacing them.
+        benign, pinned_note = pin_benign(previous.get("manifest") or [])
+        if benign is None:
+            binaries = sample_files(BINARY_DIRS, step=9, limit=200, predicate=is_elf)
+            texts = sample_files([TEXT_DIR], step=1, limit=200, predicate=is_python, recursive=True)
+            pe = sample_files([PE_DIR], step=1, limit=200, predicate=is_pe, recursive=True)
+            # The public source corpus is the part of the benign set anyone can
+            # re-derive: corpus/public holds a deterministic sample of six pinned
+            # releases, and provenance.json carries the archive URL and the file's
+            # own sha256 for every one of them.
+            public = ([p for p in sample_files([PUBLIC_DIR], step=3, limit=PUBLIC_LIMIT,
+                                               predicate=lambda p: True, recursive=True)
+                       if os.path.basename(p) != "provenance.json"]
+                      if PUBLIC_LIMIT else [])
+            benign = (
+                [(p, "binary") for p in binaries]
+                + [(p, "text") for p in texts]
+                + [(p, "pe") for p in pe]
+                + [(p, "public") for p in public]
+            )
+            print("benign set: sampled fresh (%s)" % pinned_note, file=sys.stderr)
+        else:
+            print("benign set: pinned to the previous manifest, %d files" % len(benign),
+                  file=sys.stderr)
         manifest = [{"path": p, "kind": k, "sha256": sha256(p)} for p, k in benign]
-        print(f"benign files: {len(benign)} (public source: {len(public)})", file=sys.stderr)
+        print(f"benign files: {len(benign)} (public source: {sum(1 for _p, k in benign if k == 'public')})",
+              file=sys.stderr)
 
         # 4. scan: chunks of valid rule files, one namespace per file
         matches = {}  # rule name -> list of benign paths
@@ -390,6 +451,9 @@ def main():
             print("cached chunk %d/%d" % (start // CHUNK + 1, (len(valid_paths) + CHUNK - 1) // CHUNK),
                   file=sys.stderr)
 
+        stages["scan"] = {"run": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                          "rebuilt_from_cache": False}
+
         # 4b. does the generic-literal check hold on these files? take the literals
         # the check flags and the literals from rules it does not flag, and look for
         # each one, verbatim, in the benign set.
@@ -443,6 +507,7 @@ def main():
 
         flagged_found = present(flagged_lits)
         control_found = present(control_sample)
+        stages["literal_check"] = {"run": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
 
     previous_ok = None
     previous_path = os.path.join(ROOT, "results", "measurement.json")
@@ -563,9 +628,12 @@ def main():
         "summary": overmatch.summarise(linted),
         "benign": {
             "files": len(benign) if not args.lint_only else carried_benign.get("files"),
-            "binaries": len(binaries) if not args.lint_only else carried_benign.get("binaries"),
-            "texts": len(texts) if not args.lint_only else carried_benign.get("texts"),
-            "pe": len(pe) if not args.lint_only else carried_benign.get("pe"),
+            "binaries": (sum(1 for _p, k in benign if k == "binary")
+                         if not args.lint_only else carried_benign.get("binaries")),
+            "texts": (sum(1 for _p, k in benign if k == "text")
+                      if not args.lint_only else carried_benign.get("texts")),
+            "pe": (sum(1 for _p, k in benign if k == "pe")
+                   if not args.lint_only else carried_benign.get("pe")),
             "rules_matching_any": len(all_hit),
             "pct_rules_matching_any": round(100.0 * len(all_hit) / len(linted), 1),
             "high_matching": len(high_hit),

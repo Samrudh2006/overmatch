@@ -82,6 +82,16 @@ class FixtureTests(unittest.TestCase):
         import subprocess
         import tempfile
 
+        # --benign checks for yara-python before it reads the directory, so on a
+        # machine without it every one of these exits 0 with the dependency
+        # message and this test would report a defect that is a missing module.
+        # The other yara tests skip the same way; CI installs ".[match]" and runs
+        # this for real.
+        try:
+            import yara  # noqa: F401
+        except ImportError:
+            self.skipTest("yara-python is not installed here: python3 -m pip install '.[match]'")
+
         with tempfile.TemporaryDirectory() as tmp:
             index = os.path.join(tmp, "index.yar")
             with open(index, "w", encoding="utf-8") as fh:

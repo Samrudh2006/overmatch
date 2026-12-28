@@ -91,7 +91,7 @@ td.f{word-break:break-word;max-width:250px;color:var(--soft)}
 /* A thumb needs 44px; measured at 390px these buttons were 35px tall. */
 @media (max-width:700px){
   button{min-height:44px}
-  .topbar .wrap{height:auto;padding:10px 0;gap:12px}
+  .topbar .wrap{height:auto;padding:10px 16px;gap:12px}
   .topbar a{display:inline-block;padding:12px 0}
   .swipe-hint{display:none}
   /* Seven columns put the verdict - the answer to the only question this table
@@ -153,7 +153,7 @@ td.f{word-break:break-word;max-width:250px;color:var(--soft)}
       <span class="hint">runs in this tab &middot; nothing leaves the page</span>
     </div>
     <div class="figs hidden" id="figs">
-      <div class="fig"><b id="f-rules">-</b><span>rules linted</span></div>
+      <div class="fig"><b id="f-rules">-</b><span id="f-rules-label">rules linted</span></div>
       <div class="fig"><b id="f-findings">-</b><span>findings</span></div>
       <div class="fig"><b id="f-worst">-</b><span>highest score</span></div>
       <div class="fig"><b id="f-time">-</b><span>lint time</span></div>
@@ -289,6 +289,7 @@ function run() {
   const worst = out.slice().sort((a, b) => b.score - a.score)[0];
   const findings = out.reduce((n, r) => n + r.findings.length, 0);
   $("f-rules").textContent = String(out.length);
+  $("f-rules-label").textContent = out.length === 1 ? "rule linted" : "rules linted";
   $("f-findings").textContent = String(findings);
   $("f-worst").textContent = worst.score + " " + worst.band;
   $("f-time").textContent = ms < 10 ? ms.toFixed(1) + " ms" : Math.round(ms) + " ms";

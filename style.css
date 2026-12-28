@@ -153,3 +153,31 @@ html[data-theme="dark"]{--ink:#0f1113;--ink2:#15181b;--panel:#1a1e21;--line:#2b3
 html[data-theme="dark"] body::before{background:radial-gradient(900px 400px at 12% -8%,rgba(226,112,63,.10),transparent 65%)}
 html[data-theme="dark"] .btn-primary,html[data-theme="dark"] .primary{color:#12100e}
 @media (prefers-reduced-motion: reduce){*{transition:none !important}}
+
+/* A phone column is too narrow for four columns of table: "Unbounded regex"
+   broke into "Unbounde" / "d regex" and "No meta description" into "descriptio"
+   / "n", because overflow-wrap:anywhere splits a word wherever it must. Below
+   560px the row becomes a stack instead: the property on its own line at reading
+   size, then the id, the severity and the rule count as a meta line under it. */
+@media (max-width:560px){
+  .findings-table{display:block;table-layout:auto}
+  .findings-table thead,.findings-table th{display:none}
+  .findings-table tr:has(th){display:none}
+  .findings-table tbody{display:block}
+  .findings-table tr{display:grid;grid-template-columns:auto auto 1fr;gap:3px 10px;align-items:baseline;
+    padding:11px 0;border-bottom:1px solid var(--line)}
+  .findings-table td{border:0;padding:0;overflow-wrap:break-word}
+  .findings-table td:nth-child(2){grid-column:1/-1;order:-1;font-size:14.5px;line-height:1.35;color:var(--fg)}
+  .findings-table td:nth-child(1){font-size:11.5px;letter-spacing:.06em;color:var(--muted)}
+  .findings-table td:nth-child(4){justify-self:end;font-size:11.5px;color:var(--muted)}
+}
+
+/* The install block is a shell session: one command per line, up to 100 columns.
+   At 12.5px mono a phone fits about 46, so the right half of every command sat
+   behind a horizontal swipe with nothing on screen saying so. On a phone the
+   commands wrap instead; on a wider screen they stay one line each and scroll. */
+.install-cmds{overflow-x:auto}
+@media (max-width:560px){
+  .install-cmds{white-space:pre-wrap;overflow-wrap:break-word;overflow-x:visible}
+  .findings-table td:nth-child(3)::before{content:"/ ";color:var(--line2)}
+}

@@ -15,7 +15,7 @@
 <meta name="twitter:title" content="overmatch - lint YARA rules for overmatching">
 <meta name="twitter:description" content="A linter for YARA rules that fire too easily. Measured on 18,825 public rules.">
 <meta property="og:type" content="website">
-<link rel="stylesheet" href="style.css?v=0225e4456f">
+<link rel="stylesheet" href="style.css?v=2fd45e346a">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/svg+xml" href="favicon.svg?v=691bf69f31">
 <style>/* shared motion */
@@ -179,7 +179,7 @@
     <h2>Run it on your own rules</h2>
     <p class="sub">Standard-library Python 3.8+, no dependencies for the linter. <code>--benign</code> is the only thing that needs <code>yara-python</code>.</p>
     <div class="method">
-      <pre style="background:var(--ink2);border:1px solid var(--line);padding:14px;overflow:auto;font:12.5px/1.8 var(--mono);color:var(--soft);margin:0">git clone https://github.com/Samrudh2006/overmatch &amp;&amp; cd overmatch
+      <pre class="install-cmds" style="background:var(--ink2);border:1px solid var(--line);padding:14px;font:12.5px/1.8 var(--mono);color:var(--soft);margin:0">git clone https://github.com/Samrudh2006/overmatch &amp;&amp; cd overmatch
 python3 overmatch.py rules/                    # one rule, or a directory
 python3 overmatch.py rules/ --json > lint.json # machine-readable
 python3 overmatch.py rules/ --fail-on high     # a CI gate

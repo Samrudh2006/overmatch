@@ -50,6 +50,8 @@ OWNERS = {
     "overmatch.py": ["the lint itself: the 1,322 in its cache docstring is the corpus it was measured on"],
     "tests/test_overmatch.py": ["the test suite"],
     "scripts/check_page.py": ["the guard itself: its comments quote the stale numbers it caught"],
+    "scripts/predictive_lift.py": ["check_page.py", "its docstring states the base rate it computes"],
+    "results/predictive-lift.json": ["check_page.py"],
     "scripts/check_all.py": ["the guard runner"],
 }
 

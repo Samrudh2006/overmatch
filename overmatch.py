@@ -152,9 +152,9 @@ FINDINGS = {
             "The rule carries a string its condition never tests, so that literal is "
             "not part of the decision the rule makes. It is usually a copy-paste left "
             "over from a longer rule, and it hides what the rule really depends on. "
-            "The weight is small because the property does not predict overmatching: "
-            "0 of the 98 corpus rules that carry it fired on any of the 699 benign "
-            "files, against 0.5% of rules without it."
+            "The weight is small because the property says nothing about overmatching: "
+            "no rule in the measured corpus carries it any more, so the benign scan has "
+            "nothing to test, and the finding only describes the rule in front of you."
         ),
         "fix": (
             "Reference the string in the condition, or delete it so the rule says what "

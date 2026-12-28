@@ -386,3 +386,55 @@ unchanged at 87; the generic-literal control moved from 14 of 150 to 9 of 150 be
 literals had been matching `corpus/public/provenance.json`, the corpus's own record, which was
 counted as an ordinary file. A test fixture with braces in its literals pins the behaviour in both builds, and
 `tests/expected.json` now has 12 fixtures and 27 rules.
+
+## 14. Which findings predict a benign match
+
+Every weight in the score is a claim: this property makes a rule match files that are
+not malware. The benign scan is the one place that claim can be tested, because it runs
+every rule that compiles against 699 files that are not malware, and 87 rules fired. So
+for each finding code there is a 2x2 table - carries the code or not, fired on a benign
+file or not - and `scripts/predictive_lift.py` reports the two rates, a Wilson 95%
+interval on each, the risk ratio between them, and an exact two-sided Fisher test. The
+base rate is 87 of 18,825 rules, 0.46%.
+
+| code | property | rules carrying | fired | % with | % without | lift | Fisher p |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| OM106 | Case-insensitive match on a short string | 88 | 6 | 6.8% | 0.4% | 15.77x | <0.0001 |
+| OM112 | Literal is a well-known algorithm or format constant | 14 | 1 | 7.1% | 0.5% | 15.62x | 0.0628 |
+| OM105 | Generic literal | 105 | 5 | 4.8% | 0.4% | 10.87x | 0.0001 |
+| OM101 | String shorter than 4 bytes | 137 | 4 | 2.9% | 0.4% | 6.57x | 0.0037 |
+| OM103 | No file-size or file-type guard | 12,970 | 76 | 0.6% | 0.2% | 3.12x | 0.0001 |
+| OM102 | any of them with fewer than three strings | 727 | 7 | 1.0% | 0.4% | 2.18x | 0.0510 |
+| OM110 | No tags | 10,386 | 60 | 0.6% | 0.3% | 1.81x | 0.0094 |
+| OM104 | Wildcard-heavy hex pattern | 763 | 3 | 0.4% | 0.5% | 0.85x | 1.0000 |
+| OM108 | Rule rests on a single string | 9,672 | 27 | 0.3% | 0.7% | 0.43x | 0.0001 |
+| OM109 | No meta description | 9,889 | 19 | 0.2% | 0.8% | 0.25x | <0.0001 |
+| OM107 | Unbounded regex | 1 | 0 | 0.0% | 0.5% | 0.00x | 1.0000 |
+| OM111 | Fires on a benign file through a literal the generic list does not name | 0 | - | - | - | - | - |
+| OM113 | String is defined but the condition never references it | 0 | - | - | - | - | - |
+
+Read the lift, not the percentage: with 87 matches in the whole corpus the counts are
+small and a bare percentage invites over-reading. OM106's 15.8x rests
+on 6 rules out of 88, and its interval is
+3.2% to 14.1%.
+
+Three codes come out below 1.0, which is the opposite of what a weight assumes. OM109
+(no meta description, weight 3) is carried by 9,889 rules and
+19 of them fired, 0.2%, against
+0.8% of rules without it: p below 0.0001. OM108 (a rule resting on
+a single string, weight 15) is carried by 9,672 rules and
+27 fired, 0.3% against 0.7%
+without it, p 0.0001. OM104 (wildcard-heavy hex, weight 25) is carried by
+763 rules and 3 fired, 0.4%
+against 0.5%, which is not a significant difference at these counts
+(p 1.0000). On this set those three properties predict that a rule does
+*not* fire on an ordinary file.
+
+The weights are unchanged by this section. What it establishes is narrower than it
+looks: firing on these 699 files is one consequence of overmatching, not the thing
+itself, and a rule that fires on none of them can still be far too broad - the set is an
+existence proof, not a rate, the same caveat section 6 carries. OM102 (fewer than three
+strings) is at 2.18x with p 0.051, so it is not
+established either way at this sample size. OM107 is carried by one rule and fired on
+none; OM111 and OM113 are carried by no rule in the corpus, so this set says nothing
+about them at all.

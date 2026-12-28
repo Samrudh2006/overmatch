@@ -176,7 +176,9 @@
 python3 overmatch.py rules/                    # one rule, or a directory
 python3 overmatch.py rules/ --json > lint.json # machine-readable
 python3 overmatch.py rules/ --fail-on high     # a CI gate
-python3 overmatch.py rules/ --benign /path/to/clean/files</pre>
+python3 overmatch.py rules/ --benign /path/to/clean/files
+python3 overmatch.py rules/ --write-baseline base.json  # adopt the gate without fixing everything first
+python3 overmatch.py rules/ --baseline base.json --fail-on high</pre>
     </div>
   </section>
 

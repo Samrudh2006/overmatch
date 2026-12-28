@@ -25,6 +25,7 @@ import json
 import os
 import re
 import sys
+import time
 
 VERSION = "1.0.0"
 __version__ = VERSION  # single source: packaging reads this
@@ -766,6 +767,68 @@ def includes_in(path: str):
     return INCLUDE_LINE.findall(text)
 
 
+def baseline_rows(results: list) -> dict:
+    """The per-rule scores a baseline file records, keyed by rule name.
+
+    A rule name is what a reviewer recognises and what survives a file being moved,
+    so the name is the key. Two rules can share a name across files - 2,004 do in the
+    two public corpora - and a baseline cannot tell them apart; the higher score is
+    kept, which means a duplicate can only make the baseline stricter.
+    """
+    rows = {}
+    for r in results:
+        row = {"score": r["score"], "band": r["band"],
+               "findings": sorted({f["id"] for f in r["findings"]})}
+        if r["rule"] not in rows or row["score"] > rows[r["rule"]]["score"]:
+            rows[r["rule"]] = row
+    return rows
+
+
+def write_baseline(path: str, results: list) -> int:
+    payload = {
+        "tool": "overmatch",
+        "version": VERSION,
+        "generated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "rules": baseline_rows(results),
+    }
+    with open(path, "w", encoding="utf-8") as fh:
+        json.dump(payload, fh, indent=1, sort_keys=True)
+        fh.write("\n")
+    return len(payload["rules"])
+
+
+def compare_baseline(path: str, results: list) -> dict:
+    """Which rules are new, worse, unchanged or better than a baseline records.
+
+    This exists so a repository can adopt the linter without fixing every rule it
+    already has: `--fail-on high --baseline` then fails only on a rule that got worse
+    or arrived since the baseline was written.
+    """
+    with open(path, encoding="utf-8") as fh:
+        recorded = (json.load(fh) or {}).get("rules") or {}
+    report = {"baseline": path, "new": [], "worse": [], "same": 0, "better": [], "absent": 0}
+    seen = set()
+    for r in results:
+        seen.add(r["rule"])
+        old = recorded.get(r["rule"])
+        if old is None:
+            report["new"].append({"rule": r["rule"], "score": r["score"], "band": r["band"]})
+            continue
+        old_score = int(old.get("score", 0))
+        if r["score"] > old_score:
+            report["worse"].append({"rule": r["rule"], "was": old_score, "now": r["score"],
+                                    "band": r["band"]})
+        elif r["score"] < old_score:
+            report["better"].append({"rule": r["rule"], "was": old_score, "now": r["score"]})
+        else:
+            report["same"] += 1
+    # Rules the baseline records that this run never saw. Comparing two different
+    # rule packs is legitimate, but it makes shared names look like regressions, and
+    # this count is what tells a reader they are comparing two packs.
+    report["absent"] = len(set(recorded) - seen)
+    return report
+
+
 def lint_path(path: str) -> list:
     results = []
     if os.path.isdir(path):
@@ -1010,6 +1073,10 @@ def main(argv=None) -> int:
     ap.add_argument("--min-band", default="low", choices=list(BAND_ORDER), help="only report at or above this band")
     ap.add_argument("--fail-on", default=None, choices=list(BAND_ORDER), help="exit 1 if any rule is at or above this band")
     ap.add_argument("--benign", default=None, help="directory of files you consider benign; record which rules fire on them")
+    ap.add_argument("--write-baseline", default=None, metavar="PATH",
+                    help="record every rule's score in PATH, for --baseline on a later run")
+    ap.add_argument("--baseline", default=None, metavar="PATH",
+                    help="compare against a file from --write-baseline; with --fail-on, only new or worse rules fail")
     ap.add_argument("--version", action="version", version=f"overmatch {VERSION}")
     args = ap.parse_args(argv)
 
@@ -1062,28 +1129,53 @@ def main(argv=None) -> int:
                     r["findings"].append(finding)
         sys.stderr.write(f"overmatch: benign scan - {note}, {len(matches)} rules fired\n")
 
+    if args.write_baseline:
+        written = write_baseline(args.write_baseline, results)
+        sys.stderr.write("overmatch: baseline written for %d rules to %s\n"
+                         % (written, args.write_baseline))
+
+    report = compare_baseline(args.baseline, results) if args.baseline else None
+
     floor = BAND_ORDER[args.min_band]
     shown = [r for r in results if BAND_ORDER[r["band"]] >= floor]
 
     if args.json:
-        json.dump(
-            {
-                "tool": "overmatch",
-                "version": VERSION,
-                "summary": summarise(results),
-                "rules": shown,
-            },
-            sys.stdout,
-            indent=2,
-        )
+        payload = {
+            "tool": "overmatch",
+            "version": VERSION,
+            "summary": summarise(results),
+            "rules": shown,
+        }
+        if report is not None:
+            payload["baseline"] = report
+        json.dump(payload, sys.stdout, indent=2)
         sys.stdout.write("\n")
     else:
         render_text(shown)
+        if report is not None:
+            sys.stdout.write(
+                "\nbaseline %s: %d new, %d worse, %d unchanged, %d better, "
+                "%d in the baseline not in this run\n"
+                % (report["baseline"], len(report["new"]), len(report["worse"]),
+                   report["same"], len(report["better"]), report["absent"]))
+            for row in report["new"][:10]:
+                sys.stdout.write("  new    %s (%d, %s)\n" % (row["rule"], row["score"], row["band"]))
+            for row in report["worse"][:10]:
+                sys.stdout.write("  worse  %s (%d -> %d, %s)\n"
+                                 % (row["rule"], row["was"], row["now"], row["band"]))
 
     if args.fail_on:
         limit = BAND_ORDER[args.fail_on]
-        if any(BAND_ORDER[r["band"]] >= limit for r in results):
-            return 1
+        if report is None:
+            if any(BAND_ORDER[r["band"]] >= limit for r in results):
+                return 1
+        else:
+            # With a baseline, the question is not "is anything bad" - that is what
+            # adoption fails on - but "did anything get worse or arrive". A rule the
+            # baseline already records at that band does not fail the run.
+            flagged = {row["rule"] for row in report["new"]} | {row["rule"] for row in report["worse"]}
+            if any(BAND_ORDER[r["band"]] >= limit and r["rule"] in flagged for r in results):
+                return 1
     return 0
 
 

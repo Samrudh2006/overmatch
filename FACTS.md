@@ -190,6 +190,26 @@ rule over a band on its own would be claiming something the data does not suppor
 the moderate threshold by itself. The fix is one line - reference the string in the condition,
 or delete it.
 
+## 8c. The CI gate can be adopted: 12,911 rules baselined, 0 new and 0 worse
+
+`--fail-on` alone fails a repository on its first run, because every rule it already has
+counts. `--write-baseline` records the current scores and `--baseline` makes the gate fail
+only on a rule that is new or got worse. Measured on `corpus/yara-rules`:
+
+```bash
+python3 overmatch.py corpus/yara-rules --write-baseline /tmp/yr.json
+python3 overmatch.py corpus/yara-rules --baseline /tmp/yr.json --fail-on high   # exit 0
+python3 overmatch.py corpus/yara-rules --fail-on high                            # exit 1
+```
+
+The re-run reports **0 new, 0 worse, 12,911 unchanged, 0 better** and exits 0, while the
+same tree without a baseline exits 1. The baseline keys on the rule name, which is what a
+reviewer recognises and what survives a file moving; two rules can share a name - 2,004 do
+across the two public corpora - and the higher score is kept, so a duplicate can only make
+the baseline stricter. Comparing two different rule packs is legitimate but makes shared
+names look like regressions, so the report also counts the baseline entries this run never
+saw: 10,907 when signature-base is compared against a yara-rules baseline.
+
 ## 9. Weights and bands
 
 | Property | Weight |

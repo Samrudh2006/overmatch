@@ -94,6 +94,53 @@ class FixtureTests(unittest.TestCase):
         self.assertIn("one.yar", proc.stderr)
         self.assertIn("does not follow include directives", proc.stderr)
 
+    def test_a_baseline_lets_a_repo_adopt_the_gate(self):
+        """A rule that is already bad should not block adoption of the CI gate.
+
+        `--fail-on` on its own fails a repository the first time it runs, because
+        every rule it already has counts. A baseline records those scores, and with
+        `--baseline` the run fails only on a rule that is new or got worse.
+        """
+        import subprocess
+        import tempfile
+
+        clean = ('rule Adoptable : test\n{\n    meta:\n        description = "one string"\n'
+                 '    strings:\n        $a = "a long enough marker"\n    condition:\n'
+                 '        $a and filesize < 1MB and uint16(0) == 0x5a4d\n}\n')
+        worse = clean.replace('"a long enough marker"', '"MZ"')
+
+        with tempfile.TemporaryDirectory() as tmp:
+            rule = os.path.join(tmp, "r.yar")
+            base = os.path.join(tmp, "b.json")
+
+            def run(*args):
+                return subprocess.run([sys.executable, os.path.join(ROOT, "overmatch.py"), tmp] + list(args),
+                                      capture_output=True, text=True)
+
+            with open(rule, "w", encoding="utf-8") as fh:
+                fh.write(clean)
+            self.assertEqual(run("--fail-on", "moderate").returncode, 0)
+            with open(rule, "w", encoding="utf-8") as fh:
+                fh.write(worse)
+            self.assertEqual(run("--fail-on", "moderate").returncode, 1,
+                             "a moderate rule fails the gate without a baseline")
+            # Adoption: the baseline records the bad rule, so it does not fail.
+            self.assertEqual(run("--write-baseline", base).returncode, 0)
+            self.assertEqual(run("--baseline", base, "--fail-on", "moderate").returncode, 0,
+                             "a rule the baseline already records must not fail the run")
+
+            # A regression: baseline the clean version, then make the rule worse.
+            clean_base = os.path.join(tmp, "clean.json")
+            with open(rule, "w", encoding="utf-8") as fh:
+                fh.write(clean)
+            self.assertEqual(run("--write-baseline", clean_base).returncode, 0)
+            with open(rule, "w", encoding="utf-8") as fh:
+                fh.write(worse)
+            proc = run("--baseline", clean_base, "--fail-on", "moderate")
+            self.assertEqual(proc.returncode, 1, "a rule that got worse must fail the run")
+            self.assertIn("worse", proc.stdout)
+            self.assertIn("Adoptable", proc.stdout)
+
     def test_score_is_capped(self):
         text = """
 rule Everything : t

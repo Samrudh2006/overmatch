@@ -106,6 +106,11 @@ overmatch rules/ --fail-on high
 
 # prove it on files you trust: which of your rules fire on ordinary files?
 overmatch rules/ --benign /path/to/clean/files
+
+# adopt the gate without fixing everything first: record today, fail only on
+# what is new or worse tomorrow
+overmatch rules/ --write-baseline lint-baseline.json
+overmatch rules/ --baseline lint-baseline.json --fail-on high
 ```
 
 The linter is standard-library Python 3.10+. It runs on Windows, Linux and Termux.
@@ -124,6 +129,11 @@ browser build and the CLI report the same findings on the same fixtures.
 - **`--benign`: measure your own rule set.** Point it at a directory of files you trust.
   Any rule that fires there is a rule that will fire on something that is not malware.
 - **`--fail-on` for CI.** A rule that scores high can be stopped before it is merged.
+- **`--baseline` for adopting it.** `--fail-on` on its own fails a repository the first
+  time it runs, because every rule it already has counts. `--write-baseline` records today's
+  scores and `--baseline` makes the gate fail only on a rule that is new or got worse.
+  Measured on the pinned corpus: 12,911 rules baselined, re-run clean (0 new, 0 worse, exit
+  0); the same run without the baseline exits 1.
 
 ## Measured
 

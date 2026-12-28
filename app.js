@@ -64,6 +64,11 @@
       title: "Literal is a well-known algorithm or format constant", severity: "medium", weight: 0,
       why: "This literal is a published constant - an initialisation vector, a table opening, a container magic - so every implementation of that algorithm or format contains it. A rule built on it matches libraries that have nothing to do with the thing you are hunting.",
       fix: "Keep the constant only if it is paired with a string unique to the family, and anchor it to a structural test such as the header the constant lives in."
+    },
+    OM113: {
+      title: "String is defined but the condition never references it", severity: "low", weight: 0,
+      why: "The rule carries a string its condition never tests, so that literal is not part of the decision the rule makes. It is usually a copy-paste left over from a longer rule, and it hides what the rule really depends on. It carries no weight because scoring it would move every published band figure, and its behaviour on the benign set has not been measured here.",
+      fix: "Reference the string in the condition, or delete it so the rule says what it actually tests."
     }
   };
 
@@ -480,6 +485,22 @@
     var guarded = cond.indexOf("filesize") >= 0 || /\b(?:u?int(?:8|16|32)(?:be)?)\s*\(\s*0\s*\)/.test(cond);
     if (strings.length && !guarded) add("OM103", "condition has no filesize or magic-byte test", condition.slice(0, 120));
     if (strings.length === 1) add("OM108", "rule has a single string (" + strings[0].id + ")", strings[0].raw);
+
+    /* A string the condition never names is dead weight: the rule is not testing
+       what its author wrote. "any of them", "N of them" and "$*" cover every
+       string, and a wildcard covers the family it names, so those are exempt. */
+    if (strings.length && cond) {
+      var coversAll = /\b(?:all|any|\d+)\s+of\s+them\b/.test(cond) || condition.indexOf("$*") >= 0;
+      if (!coversAll) {
+        var named = condition.match(/\$[A-Za-z0-9_]+/g) || [];
+        var wild = condition.match(/\$[A-Za-z0-9_]*\*/g) || [];
+        strings.forEach(function (s) {
+          if (s.id === "$" || named.indexOf(s.id) >= 0) return;
+          var covered = wild.some(function (w) { return s.id.indexOf(w.slice(0, -1)) === 0; });
+          if (!covered) add("OM113", s.id + " is defined but the condition never references it", s.raw);
+        });
+      }
+    }
 
     var metaText = sections.meta.toLowerCase();
     if (metaText.indexOf("description") < 0) add("OM109", "no meta description", "");

@@ -9,7 +9,7 @@ Measured: **18,825 rules** linted from two public corpora, pinned at their upstr
 
 A linter for YARA rules that fire too easily.
 
-**Use it now in the browser: https://samrudh2006.github.io/overmatch/** — paste a rule, get the score, the findings and a fix for each one. The page runs the same checks and weights as `overmatch.py`; `node tests/parity.mjs` reports 11 fixtures, 21 rules, 0 mismatches.
+**Use it now in the browser: https://samrudh2006.github.io/overmatch/** — paste a rule, get the score, the findings and a fix for each one. The page runs the same checks and weights as `overmatch.py`; `node tests/parity.mjs` reports 12 fixtures, 24 rules, 0 mismatches.
 
 Install: `pip install git+https://github.com/Samrudh2006/overmatch.git` - then `overmatch rules/`
 
@@ -87,8 +87,9 @@ flowchart LR
 | OM110 | No tags | low | 2 | Add family, platform and technique tags |
 | OM111 | Fires on a benign file through a literal the generic list does not name | high | 0 | Lengthen or anchor that literal, or pair it with a string ordinary files do not carry |
 | OM112 | Literal is a well-known algorithm or format constant | medium | 0 | Pair it with a family-unique string and a structural test |
+| OM113 | String is defined but the condition never references it | low | 0 | Reference the string, or delete it |
 
-Every finding carries the reason it matters and the fix, not just the ID. `OM111` is the one finding that needs files: it only appears with `--benign`, it names the string, the file and the offset where an ordinary file matched, and it carries weight 0 so it can never move a score that was measured from rule text.
+Every finding carries the reason it matters and the fix, not just the ID. Two findings carry weight 0, so neither can move a score that was measured from rule text: `OM111` needs files to appear at all and only shows up with `--benign`, naming the string, the file and the offset where an ordinary file matched; `OM113` names a string the condition never references, which is 289 strings across 98 of the 18,825 rules in the shipped corpus (regenerable with `python3 scripts/dead_strings.py`), and it is unscored because scoring it would move every published band figure while its behaviour on the benign set has not been measured here.
 
 ## Quick start
 

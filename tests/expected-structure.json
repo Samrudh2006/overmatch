@@ -93,6 +93,20 @@
       []
     ]
   ],
+  "unused_strings.yar": [
+    [
+      "Dead_String",
+      []
+    ],
+    [
+      "Wildcard_Covers_Family",
+      []
+    ],
+    [
+      "Any_Of_Them_Covers_All",
+      []
+    ]
+  ],
   "wildcards.yar": [
     [
       "Wildcard_Defined",

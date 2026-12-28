@@ -153,15 +153,35 @@ A flagged literal is 6.8x more likely to appear in an ordinary file than a contr
 The sample is small (38), and this measures the premise of one check, not the accuracy of
 the score.
 
-## 8. Browser and CLI agree: 11 fixtures, 21 rules, 0 mismatches
+## 8. Browser and CLI agree: 12 fixtures, 24 rules, 0 mismatches
 
 `tests/expected.json` pins the score, band and finding IDs for every fixture. Both builds
 are tested against it.
 
 ```bash
 python3 -m unittest discover -s tests -p 'test_*.py'   # the runner check_all and CI both use
-node tests/parity.mjs                                  # 11 fixtures, 21 rules, 0 mismatches
+node tests/parity.mjs                                  # 12 fixtures, 24 rules, 0 mismatches
 ```
+
+## 8b. Strings a condition never references: 289 across 98 rules
+
+OM113 reports a string the rule defines and its condition never tests. Over the corpus,
+`results/dead-strings.json` (written by `python3 scripts/dead_strings.py --write
+results/dead-strings.json`) counts **98 of 18,825 rules** carrying one, and
+**289 dead string definitions**. The first five, as the script prints them:
+
+| File | Rule | Strings never tested |
+| --- | --- | --- |
+| `APT_Sauron.yar` | `apt_ProjectSauron_encrypted_container` | $vfs_header |
+| `APT_Waterbug.yar` | `WaterBug_wipbot_2013_core_PDF` | $a, $b |
+| `MALW_FakeM.yar` | `HTMLVariant` | $s2 |
+| `RAT_DarkComet.yar` | `DarkComet_Keylogger_File` | $entry, $timestamp |
+| `RAT_Njrat.yar` | `network_traffic_njRAT` | $idle_string |
+
+A rule that carries a string it never tests is not doing what its author wrote, which is why
+this is reported at all. It carries weight 0: scoring it would move every band figure above,
+and its behaviour on the benign set has not been measured here, so it is a count and not a
+rate. The fix is one line - reference the string in the condition, or delete it.
 
 ## 9. Weights and bands
 
@@ -347,9 +367,9 @@ bodies are blanked, with every offset kept, so the body slice is still taken fro
 text. `clean()` keeps its narrower job - blanking comments only - because the linter reads
 string bodies and a literal has to survive.
 
-Every published figure came from the smaller set, so the lint stage was re-run on 27 Dec
+Every published figure came from the smaller set, so the lint stage was re-run on 27 Dec and again on 28 Dec, when OM113 was added to the lint
 (`measure.py --lint-only`) and the page, README, FACTS and banner were updated to the new
 numbers. The benign scan keeps its 24 Dec run, and the strip says so per cell: it was taken
 when the parser found 18,537 rules, which is why its denominator moved and its numerator did
 not. A test fixture with braces in its literals pins the behaviour in both builds, and
-`tests/expected.json` now has 11 fixtures and 21 rules.
+`tests/expected.json` now has 12 fixtures and 24 rules.

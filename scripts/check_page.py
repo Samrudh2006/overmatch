@@ -240,6 +240,25 @@ def main() -> int:
             problems.append("the page states %s benign files; the measurement scanned %d"
                             % (match.group(1), benign["files"]))
 
+    # The dead-string counts are stated in FACTS 8b and in README, and both come
+    # from results/dead-strings.json. A count that drifts from the file it names
+    # is the same failure the rest of this script exists to catch.
+    dead_path = os.path.join(ROOT, "results", "dead-strings.json")
+    if os.path.exists(dead_path):
+        with open(dead_path, encoding="utf-8") as fh:
+            dead = json.load(fh)
+        heading = "## 8b. Strings a condition never references: %d across %d rules" % (
+            dead["dead_strings"], dead["rules_with_a_dead_string"])
+        with open(os.path.join(ROOT, "FACTS.md"), encoding="utf-8") as fh:
+            if heading not in fh.read():
+                problems.append("FACTS.md does not state the dead-string count (%r)" % heading)
+        with open(os.path.join(ROOT, "README.md"), encoding="utf-8") as fh:
+            phrase = "%d strings across %d of the %s rules" % (
+                dead["dead_strings"], dead["rules_with_a_dead_string"],
+                "{:,}".format(dead["rules"]))
+            if phrase not in fh.read():
+                problems.append("README.md does not state the dead-string count (%r)" % phrase)
+
     # FACTS section 5 explains the rejected files with a breakdown that comes from
     # results/invalid-classes.json. The explanation was wrong for four runs ("mostly
     # because they include sibling files", when no rejection was an include), so the

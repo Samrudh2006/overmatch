@@ -168,6 +168,28 @@
    ]
   ]
  ],
+ "unused_strings.yar": [
+  [
+   "Dead_String",
+   0,
+   "low",
+   [
+    "OM113"
+   ]
+  ],
+  [
+   "Wildcard_Covers_Family",
+   0,
+   "low",
+   []
+  ],
+  [
+   "Any_Of_Them_Covers_All",
+   0,
+   "low",
+   []
+  ]
+ ],
  "wildcards.yar": [
   [
    "Wildcard_Defined",
@@ -183,6 +205,7 @@
    "moderate",
    [
     "OM108",
+    "OM113",
     "OM109",
     "OM110"
    ]

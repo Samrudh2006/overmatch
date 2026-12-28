@@ -143,6 +143,22 @@ FINDINGS = {
             "and anchor it to a structural test such as the header the constant lives in."
         ),
     },
+    "OM113": {
+        "title": "String is defined but the condition never references it",
+        "severity": "low",
+        "weight": 0,
+        "why": (
+            "The rule carries a string its condition never tests, so that literal is "
+            "not part of the decision the rule makes. It is usually a copy-paste left "
+            "over from a longer rule, and it hides what the rule really depends on. It "
+            "carries no weight because scoring it would move every published band "
+            "figure, and its behaviour on the benign set has not been measured here."
+        ),
+        "fix": (
+            "Reference the string in the condition, or delete it so the rule says what "
+            "it actually tests."
+        ),
+    },
     "OM111": {
         "title": "Fires on a benign file through a literal the generic list does not name",
         "severity": "high",
@@ -687,6 +703,23 @@ def lint_rule(name: str, tags: str, body: str) -> dict:
 
     if len(strings) == 1:
         add("OM108", f"rule has a single string ({strings[0]['id']})", strings[0]["raw"])
+
+    # A string the condition never names is dead weight: the rule is not testing
+    # what its author wrote. "any of them", "N of them" and "$*" cover every
+    # string, and a wildcard covers the family it names, so those rules are
+    # exempt; anything else that goes unreferenced is reported.
+    if strings and cond_l:
+        covers_all = bool(re.search(r"\b(?:all|any|\d+)\s+of\s+them\b", cond_l)) or "$*" in condition
+        if not covers_all:
+            named = set(re.findall(r"\$[A-Za-z0-9_]+", condition))
+            wild = re.findall(r"\$[A-Za-z0-9_]*\*", condition)
+            for s in strings:
+                ident = s["id"]
+                if ident == "$" or ident in named:
+                    continue
+                if any(ident.startswith(w[:-1]) for w in wild):
+                    continue
+                add("OM113", f"{ident} is defined but the condition never references it", s["raw"])
 
     meta = sections["meta"].lower()
     if "description" not in meta:

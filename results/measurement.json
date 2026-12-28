@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-27T22:09:46Z",
+  "generated": "2026-12-28T01:11:09Z",
   "tool": {
     "name": "overmatch",
     "version": "1.0.0"
@@ -7,14 +7,14 @@
   "libyara": "4.5.4",
   "stages": {
     "lint": {
-      "run": "2026-12-27T22:09:46Z",
+      "run": "2026-12-28T01:11:09Z",
       "mode": "lint-only",
       "linter": {
         "name": "overmatch",
         "version": "1.0.0"
       },
       "linter_source": {
-        "commit": "005c32bdd9a0960a5302ea7a51c12c2faa6393b7",
+        "commit": "b8fa815888f8cf9f02c166def56730b0742fc3ce",
         "dirty_worktree": true
       },
       "rule_files": 1322,
@@ -94,6 +94,7 @@
       "OM109": 9889,
       "OM110": 10386,
       "OM112": 14,
+      "OM113": 289,
       "OM111": 0
     },
     "mean_score": 21.3
@@ -221,6 +222,16 @@
       "pct_with": 7.1,
       "rules_without": 18811,
       "matched_without": 86,
+      "pct_without": 0.5
+    },
+    "OM113": {
+      "title": "String is defined but the condition never references it",
+      "severity": "low",
+      "rules_with": 98,
+      "matched_with": 0,
+      "pct_with": 0.0,
+      "rules_without": 18727,
+      "matched_without": 87,
       "pct_without": 0.5
     },
     "OM111": {

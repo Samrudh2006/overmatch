@@ -283,6 +283,42 @@ def main() -> int:
             if row not in facts:
                 problems.append("FACTS.md does not state the rejected-file breakdown row %r" % row)
 
+    # Figures README and FACTS state that nothing compared with the files they
+    # come from. The ownership sweep found them by naming files; this is what
+    # makes the ownership true - four mutations of these numbers went uncaught
+    # before this block existed (9 of 150, 179 distinct literals, a band count,
+    # and 87 of 18,825).
+    ratio = "%.1fx" % (literal["flagged_pct"] / literal["control_pct"]) if literal.get("control_pct") else ""
+    shared = [
+        ("README.md", "%d of %d" % (literal["control_present"], literal["control_literals"])),
+        ("README.md", "%.1f%%" % literal["control_pct"]),
+        ("README.md", "%d of %s" % (benign["rules_matching_any"], "{:,}".format(totals["rules"]))),
+        ("FACTS.md", "%d of %d" % (literal["control_present"], literal["control_literals"])),
+        ("FACTS.md", "%.1f%%" % literal["control_pct"]),
+        ("FACTS.md", ratio),
+    ]
+    unnamed_path = os.path.join(ROOT, "results", "benign-strings.json")
+    if os.path.exists(unnamed_path):
+        with open(unnamed_path, encoding="utf-8") as fh:
+            unnamed = json.load(fh).get("unnamed_literals") or []
+        if unnamed:
+            shared.append(("FACTS.md", "%d distinct literals" % len(unnamed)))
+            shared.append(("FACTS.md", "%d rule-literals" % sum(r["rule_count"] for r in unnamed)))
+    for name, needle in shared:
+        path = os.path.join(ROOT, name)
+        if not os.path.exists(path):
+            continue
+        with open(path, encoding="utf-8") as fh:
+            body = fh.read()
+        if needle not in body:
+            problems.append("%s does not state %r, which the results files produce" % (name, needle))
+    for band, label in (("low", "low (0-19)"), ("moderate", "moderate (20-44)"),
+                        ("high", "high (45-69)"), ("severe", "severe (70-100)")):
+        row = "| %s | %s |" % (label, "{:,}".format(m["summary"]["bands"][band]))
+        with open(os.path.join(ROOT, "FACTS.md"), encoding="utf-8") as fh:
+            if row not in fh.read():
+                problems.append("FACTS.md does not state the band row %r" % row)
+
     # console.html states the corpus size in its own sentence, and nothing read
     # that file: it said "nine of the 18,537 rules" for a full measurement after
     # the parser fix had moved the corpus to 18,825.

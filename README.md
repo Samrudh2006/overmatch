@@ -160,6 +160,10 @@ evidence string ride in `properties`. There are no line numbers: this linter rea
 rule source and does not track where each property sits, so a region would be a
 guess. `--json` and `--sarif` cannot be asked for together.
 
+Point it at the rules you changed, not at a whole corpus: one result per finding
+means a public corpus produces tens of thousands of results and tens of megabytes,
+past the upload limit code-scanning services enforce.
+
 ## What no other tool does
 
 - **A score with a published formula.** Every property has a weight, the weights sum to a

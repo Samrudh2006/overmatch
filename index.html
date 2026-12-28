@@ -81,7 +81,7 @@
     <div class="tagline">a linter for YARA rules that fire too easily</div>
     <button class="searchbtn" id="sys-search-open" aria-label="Search the page">/</button><button class="sys-theme" id="sys-theme" aria-label="Toggle dark mode">&#9681;</button>
     <nav class="top-links">
-      <a href="#tool">use now</a>
+      <a href="./console.html?run=1">use now</a>
       <a href="FACTS.md">facts</a>
       <a href="README.md">readme</a>
       <a href="https://github.com/Samrudh2006/overmatch">github</a>
@@ -100,10 +100,11 @@
 
 <div class="scoreline"><div><b>18,825<small> rules</small></b><i>linted from 1,322 rule files, 1,251 compiled</i><span>two pinned public corpora. Linted 28 Dec, compiled 28 Dec</span></div><div><b>10,121<small> flagged</small></b><i>53.8% of 18,825 rules</i><span>at least one overmatching property, lint re-run 28 Dec</span></div><div><b>87<small> of 18,825 rules</small></b><i>fired on 699 benign files</i><span>0.5% of the corpus, every file pinned by sha256. An existence proof, not a rate. Scan run 28 Dec</span></div></div>
   <div class="actions" style="padding:0 0 26px">
-    <a class="btn-primary" href="./console.html" style="font:600 13px/1 var(--sans);padding:12px 18px;background:var(--hot);color:#fbfbfc;border-radius:2px;text-decoration:none">Lint your own rule</a>
+    <a class="btn-primary" href="./console.html?run=1" style="font:600 13px/1 var(--sans);padding:12px 18px;background:var(--hot);color:#fbfbfc;border-radius:2px;text-decoration:none">Lint your own rule</a>
     <a href="https://github.com/Samrudh2006/overmatch" style="font:600 13px/1 var(--sans);padding:12px 18px;border:1px solid var(--line2);border-radius:2px;text-decoration:none;color:var(--fg)">Read the source</a>
   </div>
-  <p style="margin:10px 0 0;font:13px/1.55 var(--sans);color:var(--muted)">The console takes a rule you paste and returns its score, its band and every finding with the fix, computed in your tab: no key, no sign-in, nothing uploaded. It also re-lints nine rules from the committed measurement and checks each score against the results file. The box below does the same, in place.</p>
+  <p style="margin:10px 0 0;font:13px/1.55 var(--sans);color:var(--muted)">The console opens on the bundled weak example and lints it on arrival, then takes any rule you paste and returns its score, its band and every finding with the fix, computed in your tab: no key, no sign-in, nothing uploaded. It also re-lints nine rules from the committed measurement and checks each score against the results file.</p>
+  <p id="arrival-note" style="margin:8px 0 0;font:13px/1.55 var(--sans);color:var(--muted)">The box below does the same, in place, and it lints the bundled weak example as the page loads. The score you see there was computed on arrival in your tab, not by a button: nothing was pressed to produce it. That example and the score it gets are recorded in <code class="mono">results/landing-sample.json</code>, written by <code class="mono">node scripts/measure_landing_sample.mjs</code>, which also fails if the landing page and the console stop carrying the same example.</p>
 
   <noscript>
     <p class="lede" style="margin:14px 0 0;padding:12px 14px;border-left:3px solid #E2542B;background:#fbf3ef">

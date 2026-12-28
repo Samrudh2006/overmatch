@@ -343,11 +343,24 @@ lintBtn.disabled = false;
 $("export").disabled = false;
 {
   /* A stranger should see a real result before typing anything, and the first
-     keystroke should replace it: the example is selected, not just present. */
-  input.value = WEAK;
+     keystroke should replace it: the example is selected, not just present.
+
+     The landing page's "use now" points at this page with ?run=1, so the link
+     lands on a computed result rather than on an empty box. Which example it
+     opens is a parameter too: ?example=strong lints the other one, so the entry
+     point can be shown to run the linter rather than to print a canned score. */
+  const params = new URLSearchParams(location.search);
+  const onArrival = params.get("run") === "1";
+  const wantsStrong = params.get("example") === "strong";
+  input.value = wantsStrong ? STRONG : WEAK;
   run();
   input.focus();
-  status.textContent = "example loaded - replace it with your own rule, or click Clear";
+  status.textContent = onArrival
+    ? "linted on arrival from the link: the " + (wantsStrong ? "strong" : "weak") +
+      " example, in this tab, no click"
+    : "example loaded - replace it with your own rule, or click Clear";
+  /* The landing page says its own box computed on arrival; this page says the
+     same about the score above. Both are the linter running, not a button. */
 }
 
 /* ---- the report: the same shape the CLI writes with --json ---- */

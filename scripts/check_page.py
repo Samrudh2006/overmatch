@@ -56,8 +56,14 @@ def main() -> int:
          % (_day(m["stages"]["lint"]["run"]), _day(m["stages"]["compile"]["run"]))),
         ("strip: flagged date", "lint re-run %s" % _day(m["stages"]["lint"]["run"])),
         ("strip: scan date", "Scan run %s" % _day(m["stages"]["scan"]["run"])),
-        # The dates raise "are these comparable"; the page has to answer it.
-        ("why the dates differ", "those two keep their %s date" % _day(m["stages"]["compile"]["run"])),
+        # The dates raise "are these comparable"; the page has to answer it. When
+        # every stage ran on one day there is nothing to explain, and the page says
+        # that instead - the sentence about the stages that kept an older date would
+        # be a false statement about the run.
+        ("why the dates differ",
+         ("Every stage here carries %s" % _day(m["stages"]["lint"]["run"]))
+         if len({_day(m["stages"][k]["run"]) for k in ("lint", "compile", "scan", "literal_check")}) == 1
+         else ("those two keep their %s date" % _day(m["stages"]["compile"]["run"]))),
         # The count, not only the percentage: 10,142 and 10,134 both round to
         # 54.7%, so the percentage alone cannot catch a stale count.
         ("rules flagged count", "{:,}".format(m["summary"]["flagged"])),

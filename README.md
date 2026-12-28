@@ -1,4 +1,4 @@
-<p align="center"><img src="https://raw.githubusercontent.com/Samrudh2006/overmatch/main/docs/img/overmatch-header.svg" alt="overmatch: 18,825 rules linted from 1,322 files, 10,121 flagged, 87 of 18,825 fired on 700 ordinary files" width="940"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/Samrudh2006/overmatch/main/docs/img/overmatch-header.svg" alt="overmatch: 18,825 rules linted from 1,322 files, 10,121 flagged, 87 of 18,825 fired on 699 ordinary files" width="940"></p>
 
 # overmatch
 
@@ -58,7 +58,7 @@ flowchart LR
   B --> C[six checks<br/>size guard · type guard · generic literal<br/>short literal · wildcard · condition cost]
   C --> D[score and band]
   D --> E[findings with a fix each]
-  C --> F[700 ordinary files<br/>which rules fire on them]
+  C --> F[699 ordinary files<br/>which rules fire on them]
   F --> G[results/measurement.json]
 ```
 
@@ -136,9 +136,9 @@ From `results/measurement.json`, produced by `measure.py` (method and reproducti
 - The most common property is a missing file-size or file-type guard: **12,811 rules**.
 - **1,251 of 1,322** rule files compile with libyara. The other 71 are reported as invalid
   rather than as clean.
-- Every rule that compiles was run against **700 ordinary files** - system binaries, Python sources, Windows PE files from public wheels, and 300 files sampled from six pinned public source releases with per-file provenance. **87** fired on files that are not malware. That is the whole positive class, which is why it is reported as a count and not as a rate.
+- Every rule that compiles was run against **699 ordinary files** - 200 system binaries, 200 Python sources, 99 Windows PE files from seven public wheels, and 200 files from six pinned public source releases with per-file provenance. The set is pinned to the manifest by path and sha256, so a re-run measures the same files rather than re-sampling whatever tree is on disk. **87** fired on files that are not malware. That is the whole positive class, which is why it is reported as a count and not as a rate.
 - The generic-literal check holds on this set: **24 of 38** literals it flags (63.2%)
-  appear verbatim in those ordinary files, against **14 of 150** control literals (9.3%).
+  appear verbatim in those ordinary files, against **9 of 150** control literals (6.0%).
 - **`yara -w` was not run, and the page says so.** YARA's own compiler warnings are the nearest
   thing to this check, and there is no yara binary in the environment these numbers were measured
   in, no root to install one, and `yara-python` 4.5.4 compiles a deliberately slow rule without
@@ -170,7 +170,7 @@ that scores low can still be wrong for reasons no linter sees.
   to compile.
 - The checks are heuristics with stated reasons. `OM103` will fire on rules that are
   deliberately format-agnostic.
-- The benign corpus in the shipped measurement is small: 700 ordinary files, most of them
+- The benign corpus in the shipped measurement is small: 699 ordinary files, most of them
   from one Linux build image plus 300 files sampled from six pinned public source releases.
   It can show that a rule overmatches. It cannot estimate a false-positive rate. That is
   what `--benign` is for.

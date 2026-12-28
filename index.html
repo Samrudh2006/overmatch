@@ -90,7 +90,7 @@
     Every finding carries a severity, a weight and a fix. It reads rule source, so it works on a rule you have not compiled yet.
   </p>
 
-<div class="scoreline"><div><b>18,825<small> rules</small></b><i>linted from 1,322 rule files, 1,251 compiled</i><span>two pinned public corpora. Linted 28 Dec, compiled 24 Dec</span></div><div><b>10,121<small> flagged</small></b><i>53.8% of 18,825 rules</i><span>at least one overmatching property, lint re-run 28 Dec</span></div><div><b>87<small> of 18,825 rules</small></b><i>fired on 700 benign files</i><span>0.5% of the corpus, every file pinned by sha256. An existence proof, not a rate. Scan run 24 Dec</span></div></div>
+<div class="scoreline"><div><b>18,825<small> rules</small></b><i>linted from 1,322 rule files, 1,251 compiled</i><span>two pinned public corpora. Linted 28 Dec, compiled 28 Dec</span></div><div><b>10,121<small> flagged</small></b><i>53.8% of 18,825 rules</i><span>at least one overmatching property, lint re-run 28 Dec</span></div><div><b>87<small> of 18,825 rules</small></b><i>fired on 699 benign files</i><span>0.5% of the corpus, every file pinned by sha256. An existence proof, not a rate. Scan run 28 Dec</span></div></div>
   <div class="actions" style="padding:0 0 26px">
     <a class="btn-primary" href="./console.html" style="font:600 13px/1 var(--sans);padding:12px 18px;background:var(--hot);color:#fbfbfc;border-radius:2px;text-decoration:none">Lint your own rule</a>
     <a href="https://github.com/Samrudh2006/overmatch" style="font:600 13px/1 var(--sans);padding:12px 18px;border:1px solid var(--line2);border-radius:2px;text-decoration:none;color:var(--fg)">Read the source</a>
@@ -142,12 +142,12 @@
     <div class="mech-hud" id="mech-hud">
       <span class="stage">stage <b id="hud-stage">1</b> / 6</span>
       <span class="seg" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i><i></i></span>
-      <span class="live"><span class="wide">18,825 rules, 700 ordinary files</span><span class="narrow">18,825 rules</span></span>
+      <span class="live"><span class="wide">18,825 rules, 699 ordinary files</span><span class="narrow">18,825 rules</span></span>
     </div>
     <ol class="mech">
-      <li><div><h3>Benign replay</h3><p>every rule that compiles is run against 700 ordinary files.</p></div><div class="proof">87 of 18,825 &middot; 0.5%</div></li>
-      <li><div><h3>Literal check</h3><p>a rule carrying a literal string is the one that fires on ordinary files.</p></div><div class="proof">24 of 38 with &middot; 14 of 150 without</div></li>
-      <li class="beat"><p>But 700 files is not the world.</p></li>
+      <li><div><h3>Benign replay</h3><p>every rule that compiles is run against 699 ordinary files.</p></div><div class="proof">87 of 18,825 &middot; 0.5%</div></li>
+      <li><div><h3>Literal check</h3><p>a rule carrying a literal string is the one that fires on ordinary files.</p></div><div class="proof">24 of 38 with &middot; 9 of 150 without</div></li>
+      <li class="beat"><p>But 699 files is not the world.</p></li>
       <li><div><h3>Both sides of every finding</h3><p>each finding is measured on the rules that carry it and the rules that do not.</p></div><div class="proof">OM106 7.4% vs 0.4%</div></li>
       <li><div><h3>Band from the corpus</h3><p>the band is what the corpus did, not what the rule looks like.</p></div><div class="proof">severe 61 rules &middot; 0.0%</div></li>
       <li class="beat"><p>Now the part that is not a score.</p></li>
@@ -161,9 +161,9 @@
     <p class="sub">Three things stay in the CLI, and they are the three that need files rather than a paste.</p>
     <div class="method">
       <ol>
-        <li><strong><code>--benign</code></strong> scans a directory of files you trust with your compiled rules, and reports the string that matched and its offset, so the fix points at the string a real file hit. The browser has no directory and no libyara. Re-run on the 400 of 700 benign files still present and hash-checked: 37 of the 87 rules that fired were attributed to a string, and 7 of those matched a string the linter already flags. The other 30 matched a literal it scores but does not name, which is a gap in the generic list, not a pass. Those are reported as OM111, with the string, the file and the offset: it carries no weight, so no score moves, and the browser cannot produce it because it has no files.</li>
+        <li><strong><code>--benign</code></strong> scans a directory of files you trust with your compiled rules, and reports the string that matched and its offset, so the fix points at the string a real file hit. The browser has no directory and no libyara. Re-run on 699 of 699 benign files still present and hash-checked: 87 of the 87 rules that fired were attributed to the string they hit, and 12 of those matched a string the linter already flags. The other 75 matched a literal it does not name, which is a gap in the generic list, not a pass. Those are reported as OM111, with the string, the file and the offset: it carries no weight, so no score moves, and the browser cannot produce it because it has no files.</li>
         <li><strong>The compile check.</strong> 1,251 of 1,322 rule files compile with libyara; the page cannot compile anything, so it lints a rule libyara would reject.</li>
-        <li><strong>The corpus run.</strong> 18,825 rules linted from two pinned public corpora, and 700 ordinary files scanned. The page lints what you paste, not a corpus.</li>
+        <li><strong>The corpus run.</strong> 18,825 rules linted from two pinned public corpora, and 699 ordinary files scanned. The page lints what you paste, not a corpus.</li>
       </ol>
     </div>
   </section>
@@ -187,11 +187,11 @@ python3 overmatch.py rules/ --benign /path/to/clean/files</pre>
       and the hashes of every benign file it was tested against. Each stage carries its own run date in
       <code>results/measurement.json</code>, and the note under the tables says which date each number comes from: the lint stage
       is re-run whenever the linter changes, and the benign scan, which needs the files themselves, keeps the date it was taken.
-      That is why the dates differ: the compile check and the corpus scan need libyara and the pinned benign files, and this
-      environment does not hold them, so those two keep their 24 Dec date. The lint re-run on 28 Dec read the same 1,322 rule files,
-      unchanged since, so the figures beside each other describe the same corpus on two dates rather than two corpora.
-      The other half of that run is in <code>results/benign-strings.json</code>: 63 distinct literals fired on an ordinary file
-      with no finding naming them, across 79 rule-literals. The two most common are `From:` and `Subject:`, four rules each - email-header tokens
+      Every stage here carries 28 Dec, because all four ran: the compile check and the benign scan need libyara and the 699 pinned files,
+      and both were restored and re-run. The benign set is pinned to the manifest by path and sha256 rather than re-sampled, so a re-run
+      measures the same 699 files rather than whatever tree happens to be on disk.
+      The other half of that run is in <code>results/benign-strings.json</code>: 179 distinct literals fired on an ordinary file
+      with no finding naming them, across 211 rule-literals. The most common is <code>ADVAPI32.dll</code>, five rules, then `From:` and `Subject:` at four each - email-header tokens
       that match <code>openssl</code> and the Python standard library. They are what <code>OM111</code> reports, and they are
       the list a generic-literal check would be extended from. The MD5 and SHA entries are reported as <code>OM112</code>, which names the constant and says every implementation of that algorithm contains it - a different statement from "this literal is generic", and like <code>OM111</code> it carries no weight.
     </p>

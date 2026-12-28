@@ -94,14 +94,15 @@ file paths, refuses to write a result when any chunk is skipped, and caches each
 chunk under a key that covers the rule files' own bytes. With every chunk in, the
 count is **87**, not 27.
 
-The benign set is 700 files, all hashed in `results/measurement.json`:
+The benign set is 699 files, all hashed in `results/measurement.json`. It is pinned by that
+manifest - path and sha256 - rather than re-sampled, so a re-run measures the same files:
 
 | Kind | Count | Where from |
 | --- | --- | --- |
 | ELF binaries | 200 | `/usr/bin` and `/usr/lib/x86_64-linux-gnu`, every 9th file |
 | Python sources | 200 | `/usr/lib/python3.10`, first 200 files in walk order |
 | Windows PE files | 99 | unpacked from public PyPI wheels (`pywin32`, `pyinstaller`, `cryptography`, `pillow`, `numpy`, `lxml`, `cffi`), win_amd64 |
-| Public source files | 201 | every third file (sorted) of a 600-file sample from six pinned releases: nginx 1.25.4, curl 8.7.1, openssl 3.2.1, redis 7.2.4, sqlite 3.45.0, zlib 1.3.1. `fetch_benign.py` writes the archive URL, licence, size and sha256 of every file into `corpus/public/provenance.json` (the 4.3 MB of files themselves stay out of git; the six archives are pinned by sha256 in that script) |
+| Public source files | 200 | every third file (sorted) of `corpus/public`, which `fetch_benign.py` builds from six pinned releases: nginx 1.25.4, curl 8.7.1, openssl 3.2.1, redis 7.2.4, sqlite 3.45.0, zlib 1.3.1. `fetch_benign.py` writes the archive URL, licence, size and sha256 of every file into `corpus/public/provenance.json` (the files themselves stay out of git; the six archives are pinned by sha256 in that script). `provenance.json` is excluded from the set: it is the corpus's own record, not a file under test, and five control literals in section 7 were matching it |
 
 Reproduce the PE part:
 
@@ -125,7 +126,7 @@ high:
 What this does and does not show: a rule that fires on a system binary has matched
 something that is not malware. The correction is the useful part of the number: the
 150 rule files that were being skipped held the worst offenders in the corpora -
-`ldpreload` matches 8 of the 700 ordinary files, `DebuggerException__SetConsoleCtrl`
+`ldpreload` matches 8 of the 699 ordinary files, `DebuggerException__SetConsoleCtrl`
 6, `without_images` 3, `DebuggerException__ConsoleCtrl` 2 - so a scan that dropped
 them reported 27 where the truth was 87, a third of the real figure. Nine of the 836
 high-or-severe rules fire on ordinary files, and 45 of the 8,704 low-band rules do.
@@ -142,14 +143,14 @@ and the other 18,450 rules are not called safe by this measurement.
 ## 7. The generic-literal check, tested against the benign set
 
 Premise of OM105: the literals it flags appear in ordinary software. Tested directly,
-literal by literal, against the same 700 ordinary files.
+literal by literal, against the same 699 ordinary files.
 
 | Set | Literals | Found verbatim in a benign file |
 | --- | --- | --- |
 | Literals OM105 flags (`MZ`, `cmd.exe`, `http://`, ...) | 38 distinct | 24 (63.2%) |
-| Control: literals from rules OM105 does not flag, 4-40 bytes, sampled | 150 | 14 (9.3%) |
+| Control: literals from rules OM105 does not flag, 4-40 bytes, sampled | 150 | 9 (6.0%) |
 
-A flagged literal is 6.8x more likely to appear in an ordinary file than a control literal.
+A flagged literal is 10.5x more likely to appear in an ordinary file than a control literal.
 The sample is small (38), and this measures the premise of one check, not the accuracy of
 the score.
 
@@ -220,21 +221,23 @@ rules that fired and records libyara's per-string report - identifier, file, off
 the bytes matched - so a finding points at the string a real file hit rather than only
 at the rule.
 
-`results/benign-strings.json`, run 2026-12-27T19:18:17Z:
+`results/benign-strings.json`, run 2026-12-28T03:12:51Z:
 
 | Fact | Count |
 | --- | --- |
-| Benign files in the manifest | 700 |
-| Still present and hash-checked | 400 |
+| Benign files in the manifest | 699 |
+| Still present and hash-checked | 699 |
 | Rules that fired on the manifest | 87 |
 | Rules located in the corpora | 87 |
-| Rules attributed to a string | 37 |
-| Attributed rules whose matched string the linter already flags | 7 |
+| Rules attributed to a string | 87 |
+| Attributed rules whose matched string the linter already flags | 12 |
 
-The 300 missing files are the Windows PE samples, which are not in this environment;
-the attribution covers what can be hash-checked, and says so in the file. Of the 37
-attributed rules, 7 matched a string the linter names (OM101, OM105) and the rest
-matched literals it scores but never names - `From:` in `openssl` and in
+**Corrected on 2026-12-28.** Until this run the attribution covered 400 of the 700
+files, because the 300 Windows PE samples were not in the environment. They were
+restored from the seven public wheels the manifest names (all 99 hash-match), so the
+attribution now covers the whole set: all 87 rules that fired were
+attributed, not 37. Of those 87, 12 matched a string the
+linter names (OM101, OM105) and the rest matched literals it scores but never names - `From:` in `openssl` and in
 `email/base64mime.py`, for the four email-header rules. That is a gap in the generic
 list, and it is stated as one.
 
@@ -254,17 +257,17 @@ without_images  [high 67/100]  corpus/yara-rules/email/image.yar
 ### The literals the score never names
 
 `results/benign-strings.json` also lists every literal that fired on an ordinary file
-without a finding naming it - 63 distinct literals across 79 rule-literals. The top of
+without a finding naming it - 179 distinct literals across 211 rule-literals. The top of
 that list is the argument for reading it:
 
 | Literal | Rules that fired through it | Rules |
 | --- | --- | --- |
+| `ADVAPI32.dll` | 5 | Advapi_Hash_API, create_service, escalate_priv, win_registry, win_token |
 | `From:` | 4 | with_urls, without_attachments, without_images, without_urls |
 | `Subject:` | 4 | with_urls, without_attachments, without_images, without_urls |
+| `WS2_32.dll` | 4 | Str_Win32_Winsock2_Library, network_dns, network_tcp_listen, network_tcp_socket |
 | `\x01#Eg` | 3 | MD5_Constants, RIPEMD160_Constants, SHA1_Constants |
 | `\x89\xab\xcd\xef` | 3 | MD5_Constants, RIPEMD160_Constants, SHA1_Constants |
-| `\xfe\xdc\xba\x98` | 3 | MD5_Constants, RIPEMD160_Constants, SHA1_Constants |
-| `vT2\x10` | 3 | MD5_Constants, RIPEMD160_Constants, SHA1_Constants |
 
 `From:` and `Subject:` are email-header tokens that appear in `openssl` and in the
 Python standard library; the MD5 and SHA constants are the hash tables inside any crypto
@@ -367,9 +370,11 @@ bodies are blanked, with every offset kept, so the body slice is still taken fro
 text. `clean()` keeps its narrower job - blanking comments only - because the linter reads
 string bodies and a literal has to survive.
 
-Every published figure came from the smaller set, so the lint stage was re-run on 27 Dec and again on 28 Dec, when OM113 was added to the lint
-(`measure.py --lint-only`) and the page, README, FACTS and banner were updated to the new
-numbers. The benign scan keeps its 24 Dec run, and the strip says so per cell: it was taken
-when the parser found 18,537 rules, which is why its denominator moved and its numerator did
-not. A test fixture with braces in its literals pins the behaviour in both builds, and
+Every published figure came from the smaller set, so the lint stage was re-run on 27 Dec and again on 28 Dec, when OM113 was added to the lint.
+On 28 Dec the rest of the measurement was re-run too: the 99 Windows PE samples were restored from the
+public wheels the manifest names, the benign set was pinned to the manifest by path and sha256
+instead of being re-sampled, and all four stages now carry the same date. The benign count is
+unchanged at 87; the generic-literal control moved from 14 of 150 to 9 of 150 because five control
+literals had been matching `corpus/public/provenance.json`, the corpus's own record, which was
+counted as an ordinary file. A test fixture with braces in its literals pins the behaviour in both builds, and
 `tests/expected.json` now has 12 fixtures and 24 rules.

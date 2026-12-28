@@ -17,7 +17,7 @@
   }
  },
  "note": "What each screenshot of the page was captured from. check_screenshots.py compares page_fingerprint with the page as it is now, and banner.source_sha256 with banner.html, so an image cannot quietly go stale. static: images that are drawn, not captured.",
- "page_fingerprint": "18,825 / linted from 1,322 rule files, 1,251 compiled | 10,121 / 53.8% of 18,825 rules | 87 / fired on 700 benign files | runs both over 12 fixtures and 24 rules: | Re-run on the 400 of 700 benign files still present and hash-checked: 37 of the 87 rules that fired were attributed to a string, and 7 of those matched a string the linter already flags. | 63 distinct literals fired on an ordinary file with no finding naming them, across 79 rule-literals.",
+ "page_fingerprint": "18,825 / linted from 1,322 rule files, 1,251 compiled | 10,121 / 53.8% of 18,825 rules | 87 / fired on 699 benign files | runs both over 12 fixtures and 24 rules: |  | 179 distinct literals fired on an ordinary file with no finding naming them, across 211 rule-literals.",
  "static": [
   "docs/img/overmatch-header.svg"
  ]

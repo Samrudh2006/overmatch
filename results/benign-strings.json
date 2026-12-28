@@ -1,17 +1,29 @@
 {
- "generated": "2026-12-27T19:27:08Z",
+ "generated": "2026-12-28T03:12:51Z",
  "tool": "1.0.0",
  "libyara": "4.5.4",
  "method": "The benign scan from overmatch.py re-run for the rules that fired, recording libyara's per-string report: identifier, file, offset and the bytes matched. flagged_by is the finding whose detail names that identifier, so it says the linter had already pointed at the string the file matched, not that the match was predicted.",
- "benign_manifest": 700,
- "benign_verified": 400,
- "benign_missing": 300,
+ "benign_manifest": 699,
+ "benign_verified": 699,
+ "benign_missing": 0,
  "benign_changed": 0,
  "rules_fired": 87,
  "rules_located": 87,
- "rules_attributed": 37,
- "rules_matched_a_flagged_string": 7,
+ "rules_attributed": 87,
+ "rules_matched_a_flagged_string": 12,
  "unnamed_literals": [
+  {
+   "literal": "ADVAPI32.dll",
+   "rules": [
+    "Advapi_Hash_API",
+    "create_service",
+    "escalate_priv",
+    "win_registry",
+    "win_token"
+   ],
+   "rule_count": 5,
+   "files": 5
+  },
   {
    "literal": "From:",
    "rules": [
@@ -33,6 +45,17 @@
    ],
    "rule_count": 4,
    "files": 2
+  },
+  {
+   "literal": "WS2_32.dll",
+   "rules": [
+    "Str_Win32_Winsock2_Library",
+    "network_dns",
+    "network_tcp_listen",
+    "network_tcp_socket"
+   ],
+   "rule_count": 4,
+   "files": 1
   },
   {
    "literal": "\\x01#Eg",
@@ -75,6 +98,51 @@
    "files": 2
   },
   {
+   "literal": "AdjustTokenPrivileges",
+   "rules": [
+    "escalate_priv",
+    "win_token"
+   ],
+   "rule_count": 2,
+   "files": 1
+  },
+  {
+   "literal": "InternetConnect",
+   "rules": [
+    "Str_Win32_Internet_API",
+    "network_http"
+   ],
+   "rule_count": 2,
+   "files": 1
+  },
+  {
+   "literal": "InternetOpen",
+   "rules": [
+    "Str_Win32_Internet_API",
+    "network_http"
+   ],
+   "rule_count": 2,
+   "files": 1
+  },
+  {
+   "literal": "InternetReadFile",
+   "rules": [
+    "Str_Win32_Internet_API",
+    "network_http"
+   ],
+   "rule_count": 2,
+   "files": 1
+  },
+  {
+   "literal": "KERNEL32.dll",
+   "rules": [
+    "anti_dbg",
+    "win_files_operation"
+   ],
+   "rule_count": 2,
+   "files": 2
+  },
+  {
    "literal": "VMware",
    "rules": [
     "VMWare_Detection",
@@ -84,10 +152,46 @@
    "files": 1
   },
   {
+   "literal": "WSASocket",
+   "rules": [
+    "network_tcp_listen",
+    "network_tcp_socket"
+   ],
+   "rule_count": 2,
+   "files": 1
+  },
+  {
+   "literal": "WSAStartup",
+   "rules": [
+    "network_tcp_listen",
+    "network_tcp_socket"
+   ],
+   "rule_count": 2,
+   "files": 1
+  },
+  {
    "literal": "\\xf0\\xe1\\xd2\\xc3",
    "rules": [
     "RIPEMD160_Constants",
     "SHA1_Constants"
+   ],
+   "rule_count": 2,
+   "files": 1
+  },
+  {
+   "literal": "accept",
+   "rules": [
+    "ldpreload",
+    "network_tcp_listen"
+   ],
+   "rule_count": 2,
+   "files": 2
+  },
+  {
+   "literal": "wininet.dll",
+   "rules": [
+    "Str_Win32_Wininet_Library",
+    "network_http"
    ],
    "rule_count": 2,
    "files": 1
@@ -109,9 +213,41 @@
    "files": 1
   },
   {
+   "literal": "##\\x8c#\\x05\\xafF&",
+   "rules": [
+    "WHIRLPOOL_Constants"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "%TEMP%",
+   "rules": [
+    "Dropper_Strings"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "0001020304050607101112131415161720212223...",
+   "rules": [
+    "Big_Numbers4"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
    "literal": "00102030405060708090",
    "rules": [
     "Big_Numbers0"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "2-byte k",
+   "rules": [
+    "Chacha_256_constant"
    ],
    "rule_count": 1,
    "files": 1
@@ -157,9 +293,25 @@
    "files": 1
   },
   {
-   "literal": "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmn...",
+   "literal": "AcceptEx",
    "rules": [
-    "BASE64_table"
+    "network_tcp_listen"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "AddVectoredExceptionHandler",
+   "rules": [
+    "SEH__vectored"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "BitBlt",
+   "rules": [
+    "screenshot"
    ],
    "rule_count": 1,
    "files": 1
@@ -168,6 +320,94 @@
    "literal": "Borland",
    "rules": [
     "Borland"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "C\\x00u\\x00r\\x00r\\x00e\\x00n\\x00t\\x00C\\x00o\\x00n\\x00t\\x00r\\x00o\\x00l\\x00S\\x00e\\x00t\\x00\\\\x00S\\x00e\\x00...",
+   "rules": [
+    "Dropper_Strings"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "CallNextHookEx",
+   "rules": [
+    "win_hook"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "ControlService",
+   "rules": [
+    "create_service"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "CopyFile",
+   "rules": [
+    "win_files_operation"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "CreateMutex",
+   "rules": [
+    "win_mutex"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "CreateService",
+   "rules": [
+    "create_service"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "CredEnumerateW",
+   "rules": [
+    "cred_local"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "CryptAcquireContext",
+   "rules": [
+    "Advapi_Hash_API"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "CryptCreateHash",
+   "rules": [
+    "Advapi_Hash_API"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "CryptHashData",
+   "rules": [
+    "Advapi_Hash_API"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "DuplicateTokenEx",
+   "rules": [
+    "win_token"
    ],
    "rule_count": 1,
    "files": 1
@@ -197,9 +437,283 @@
    "files": 1
   },
   {
+   "literal": "FindClose",
+   "rules": [
+    "win_files_operation"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "GDI32.dll",
+   "rules": [
+    "screenshot"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "GenerateConsoleCtrlEvent",
+   "rules": [
+    "DebuggerException__ConsoleCtrl"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "GetAcceptExSockaddrs",
+   "rules": [
+    "network_tcp_listen"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "GetAsyncKeyState",
+   "rules": [
+    "keylogger"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "GetDC",
+   "rules": [
+    "screenshot"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "GetKeyState",
+   "rules": [
+    "keylogger"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "H\\x83\\xec(",
+   "rules": [
+    "Microsoft_Visual_Cpp_80_DLL"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "H\\x83\\xec(\\xe8\\x87\\x02\\x00\\x00H\\x83\\xc4(\\xe9n\\xfe\\xff\\xff\\xcc\\xcc\\xcc\\xcc\\xcc\\xcc\\xcc\\xcc\\xcc\\xcc\\xcc\\xcc\\xcc\\xcc",
+   "rules": [
+    "Microsoft_Visual_Cpp_80"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "InternetCloseHandle",
+   "rules": [
+    "Str_Win32_Internet_API"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "InternetOpenUrl",
+   "rules": [
+    "network_http"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "InternetWriteFile",
+   "rules": [
+    "network_http"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "IsDebuggerPresent",
+   "rules": [
+    "anti_dbg"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "K\\xd3\\x91I\\xa1\\x80\\x91B\\x83\\xb63(6k\\x90\\x97",
+   "rules": [
+    "BITS_CLSID"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "LsaEnumerateLogonSessions",
+   "rules": [
+    "cred_local"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "MAIL FROM:",
+   "rules": [
+    "network_smtp_raw"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "MSWSOCK.dll",
+   "rules": [
+    "network_tcp_listen"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "MapVirtualKey",
+   "rules": [
+    "keylogger"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "NETAPI32.dll",
+   "rules": [
+    "spreading_share"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "NetShareEnum",
+   "rules": [
+    "spreading_share"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "NetShareGetInfo",
+   "rules": [
+    "spreading_share"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "OpenProcessToken",
+   "rules": [
+    "win_token"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "OutputDebugString",
+   "rules": [
+    "anti_dbg"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "QueryServiceStatus",
+   "rules": [
+    "create_service"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "RCPT TO:",
+   "rules": [
+    "network_smtp_raw"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "ReadFile",
+   "rules": [
+    "win_files_operation"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "RegCloseKey",
+   "rules": [
+    "win_registry",
+    "win_registry"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "RegOpenKeyExA",
+   "rules": [
+    "win_registry"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "RegQueryValueExA",
+   "rules": [
+    "win_registry"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "Rich",
+   "rules": [
+    "HasRichSignature"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "SetConsoleCtrlHandler",
+   "rules": [
+    "DebuggerException__SetConsoleCtrl"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "SetFilePointer",
+   "rules": [
+    "win_files_operation"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
    "literal": "SetThreadContext",
    "rules": [
     "ThreadControl__Context"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "StartService",
+   "rules": [
+    "create_service"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "WriteFile",
+   "rules": [
+    "win_files_operation",
+    "win_files_operation"
    ],
    "rule_count": 1,
    "files": 1
@@ -221,9 +735,153 @@
    "files": 1
   },
   {
+   "literal": "\\x00\\x80\\x00\\x80\\x00\\x00\\x00\\x80",
+   "rules": [
+    "SHA3_constants"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00",
+   "rules": [
+    "SHA3_constants"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x01\\xdc\\xe8\\xd2\\xeca\\x84\\xca\\xf0\\xa9qv\\x9f\\xb1\\xf7",
+   "rules": [
+    "ecc_order"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "\\x01\\x00\\x00\\x80\\x00\\x00\\x00\\x00",
+   "rules": [
+    "SHA3_constants"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "\\x02\\x80\\x00\\x00\\x00\\x00\\x00\\x80",
+   "rules": [
+    "SHA3_constants"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "\\x03\\x80\\x00\\x00\\x00\\x00\\x00\\x80",
+   "rules": [
+    "SHA3_constants"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "\\x08\\x80\\x00\\x80\\x00\\x00\\x00\\x80",
+   "rules": [
+    "SHA3_constants"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "\\x09\\x80\\x00\\x00\\x00\\x00\\x00\\x80",
+   "rules": [
+    "SHA3_constants"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "\\x09\\x80\\x00\\x80\\x00\\x00\\x00\\x00",
+   "rules": [
+    "SHA3_constants"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "\\x0a\\x00\\x00\\x80\\x00\\x00\\x00\\x00",
+   "rules": [
+    "SHA3_constants"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "\\x0a\\x00\\x00\\x80\\x00\\x00\\x00\\x80",
+   "rules": [
+    "SHA3_constants"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "\\x0a\\x80\\x00\\x00\\x00\\x00\\x00\\x00",
+   "rules": [
+    "SHA3_constants"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "\\x0dL\\xe3\\\\xc9\\x0d\\x1fL\\x89|\\xda\\xa1\\xb7\\x8c\\xee|",
+   "rules": [
+    "BITS_CLSID"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "\\x10\\x80\\x10@\\x00\\x00\\x00\\x00\\x00\\x80\\x10\\x00\\x00\\x00\\x10@\\x10\\x00\\x00@\\x10\\x80\\x00\\x00\\x00\\x80\\x00@\\x00\\x80\\x10\\x00\\x00\\x80\\x00\\x00\\x10\\x00\\x10@...",
+   "rules": [
+    "DES_Long"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "\\x12\\xad\\x18m\\xe3\\xbd\\x93C\\xb3\\x11\\x09\\x9c4nm\\xf9",
+   "rules": [
+    "BITS_CLSID"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "\\x18\\x18`\\x18\\xc0x0\\xd8",
+   "rules": [
+    "WHIRLPOOL_Constants"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
    "literal": "\\x19\\xcd\\xe0[",
    "rules": [
     "SHA2_BLAKE2_IVs"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "\\x1c&L\\xf6",
+   "rules": [
+    "BLOWFISH_Constants"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "\\x1fw\\x87\\xf0O\\xd7\\x1aL\\xbb\\x8a\\xe1j\\xca\\x91$\\xea",
+   "rules": [
+    "BITS_CLSID"
    ],
    "rule_count": 1,
    "files": 1
@@ -237,9 +895,97 @@
    "files": 1
   },
   {
+   "literal": "\\x80\\x00\\x00\\x00\\x00\\x00\\x00\\x80",
+   "rules": [
+    "SHA3_constants"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "\\x80\\x80\\x00\\x00\\x00\\x00\\x00\\x80",
+   "rules": [
+    "SHA3_constants"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "\\x81\\x80\\x00\\x80\\x00\\x00\\x00\\x80",
+   "rules": [
+    "SHA3_constants"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "\\x82\\x80\\x00\\x00\\x00\\x00\\x00\\x00",
+   "rules": [
+    "SHA3_constants"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
    "literal": "\\x85\\xaeg\\xbb",
    "rules": [
     "SHA2_BLAKE2_IVs"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "\\x88\\x00\\x00\\x00\\x00\\x00\\x00\\x00",
+   "rules": [
+    "SHA3_constants"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "\\x89\\x80\\x00\\x00\\x00\\x00\\x00\\x80",
+   "rules": [
+    "SHA3_constants"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "\\x8a\\x00\\x00\\x00\\x00\\x00\\x00\\x00",
+   "rules": [
+    "SHA3_constants"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "\\x8a\\x80\\x00\\x00\\x00\\x00\\x00\\x80",
+   "rules": [
+    "SHA3_constants"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "\\x8b\\x00\\x00\\x00\\x00\\x00\\x00\\x80",
+   "rules": [
+    "SHA3_constants"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "\\x8b\\x80\\x00\\x00\\x00\\x00\\x00\\x00",
+   "rules": [
+    "SHA3_constants"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "\\x8b\\x80\\x00\\x80\\x00\\x00\\x00\\x00",
+   "rules": [
+    "SHA3_constants"
    ],
    "rule_count": 1,
    "files": 1
@@ -277,6 +1023,14 @@
    "files": 1
   },
   {
+   "literal": "\\xa6\\x0b1\\xd1",
+   "rules": [
+    "BLOWFISH_Constants"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
    "literal": "\\xab\\xd9\\x83\\x1f",
    "rules": [
     "SHA2_BLAKE2_IVs"
@@ -285,9 +1039,33 @@
    "files": 1
   },
   {
+   "literal": "\\xac\\xb5\\xdf\\x98",
+   "rules": [
+    "BLOWFISH_Constants"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
    "literal": "\\xb7\\x1d\\xc1\\x04",
    "rules": [
     "CRC32b_poly_Constant"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "\\xb7\\xdf\\x1a\\xd0",
+   "rules": [
+    "BLOWFISH_Constants"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "\\xc7\\x99\\xea\\x97\\x86\\x01\\xd4J\\x8d\\xf9\\xc5\\xb4\\xe0\\xedk\"",
+   "rules": [
+    "BITS_CLSID"
    ],
    "rule_count": 1,
    "files": 1
@@ -309,6 +1087,14 @@
    "files": 1
   },
   {
+   "literal": "\\xdbr\\xfd/",
+   "rules": [
+    "BLOWFISH_Constants"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
    "literal": "\\xe8\\x00\\x00\\x00\\x00]",
    "rules": [
     "maldoc_getEIP_method_1"
@@ -317,9 +1103,57 @@
    "files": 1
   },
   {
-   "literal": "accept",
+   "literal": "\\xe9pzK",
    "rules": [
-    "ldpreload"
+    "BLOWFISH_Constants"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "\\xff\\xff\\xff\\xff\\x00\\x00\\x00\\x00\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xbc\\xe6\\xfa\\xad\\xa7\\x17\\x9e\\x84\\xf3\\xb9\\xca\\xc2\\xfcc%Q",
+   "rules": [
+    "ecc_order"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xfe&\\xf2\\xfc\\x17\\x0fiFjt\\xde\\xfd\\x8d",
+   "rules": [
+    "ecc_order"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\x99\\xde\\xf86\\x14k\\xc9\\xb1\\xb4\\xd2(1",
+   "rules": [
+    "ecc_order"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\x16\\xa2\\xe0\\xb8\\xf0>\\x13\\xdd)E\\\\*=",
+   "rules": [
+    "ecc_order"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xfe\\xba\\xae\\xdc\\xe6\\xafH\\xa0;\\xbf\\xd2^\\x8c\\xd06AA",
+   "rules": [
+    "ecc_order"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xc7cM\\x81\\xf47-\\xdfX\\x1a\\x0d\\xb2H\\xb0\\xa7z...",
+   "rules": [
+    "ecc_order"
    ],
    "rule_count": 1,
    "files": 1
@@ -341,9 +1175,25 @@
    "files": 1
   },
   {
+   "literal": "bind",
+   "rules": [
+    "network_tcp_listen"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
    "literal": "cccccccccccccccccccccccccccccccccccccccc...",
    "rules": [
     "Big_Numbers2"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "connect",
+   "rules": [
+    "network_tcp_socket"
    ],
    "rule_count": 1,
    "files": 1
@@ -360,6 +1210,14 @@
    "literal": "data_end",
    "rules": [
     "spyeye"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "dbghelp.dll",
+   "rules": [
+    "antisb_threatExpert"
    ],
    "rule_count": 1,
    "files": 1
@@ -384,6 +1242,22 @@
    "literal": "eval",
    "rules": [
     "android_meterpreter"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "expand 3",
+   "rules": [
+    "Chacha_256_constant"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "expand 32-byte k",
+   "rules": [
+    "Chacha_256_constant"
    ],
    "rule_count": 1,
    "files": 1
@@ -421,6 +1295,22 @@
    "files": 1
   },
   {
+   "literal": "getaddrinfo",
+   "rules": [
+    "network_dns"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "gethostbyname",
+   "rules": [
+    "network_dns"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
    "literal": "http://etherx.jabber.org/streams",
    "rules": [
     "with_urls"
@@ -432,6 +1322,14 @@
    "literal": "http://www.gnu.org/software/bash",
    "rules": [
     "url"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "listen",
+   "rules": [
+    "network_tcp_listen"
    ],
    "rule_count": 1,
    "files": 1
@@ -469,6 +1367,14 @@
    "files": 1
   },
   {
+   "literal": "pyi-runtime-tmpdir",
+   "rules": [
+    "MachO_File_pyinstaller"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
    "literal": "r\\xf3n<",
    "rules": [
     "SHA2_BLAKE2_IVs"
@@ -493,6 +1399,22 @@
    "files": 1
   },
   {
+   "literal": "regsvr32.exe",
+   "rules": [
+    "System_Tools"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "sc.exe",
+   "rules": [
+    "System_Tools"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
    "literal": "seed\\x00",
    "rules": [
     "RooterStrings"
@@ -501,9 +1423,25 @@
    "files": 1
   },
   {
+   "literal": "send",
+   "rules": [
+    "network_tcp_socket"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
    "literal": "setybdet",
    "rules": [
     "SipHash_big_endian_constants"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
+   "literal": "socket",
+   "rules": [
+    "network_tcp_socket"
    ],
    "rule_count": 1,
    "files": 1
@@ -525,6 +1463,14 @@
    "files": 1
   },
   {
+   "literal": "x;\\xf6\\x82",
+   "rules": [
+    "CRC32c_poly_Constant"
+   ],
+   "rule_count": 1,
+   "files": 1
+  },
+  {
    "literal": "x\\xa4j\\xd7",
    "rules": [
     "MD5_Constants"
@@ -534,19 +1480,198 @@
   }
  ],
  "rules": {
+  "Advapi_Hash_API": {
+   "file": "corpus/yara-rules/crypto/crypto_signatures.yar",
+   "score": 14,
+   "band": "low",
+   "benign_files": 2,
+   "strings": [
+    {
+     "identifier": "$CryptAcquireContext",
+     "files": 2,
+     "example": {
+      "file": "/tmp/pew/x_lxml-6.2.1-cp311-cp311-win_amd64/lxml/etree.cp311-win_amd64.pyd",
+      "offset": 3901208,
+      "bytes": "CryptAcquireContext"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$CryptCreateHash",
+     "files": 2,
+     "example": {
+      "file": "/tmp/pew/x_lxml-6.2.1-cp311-cp311-win_amd64/lxml/etree.cp311-win_amd64.pyd",
+      "offset": 3901342,
+      "bytes": "CryptCreateHash"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$CryptHashData",
+     "files": 2,
+     "example": {
+      "file": "/tmp/pew/x_lxml-6.2.1-cp311-cp311-win_amd64/lxml/etree.cp311-win_amd64.pyd",
+      "offset": 3901360,
+      "bytes": "CryptHashData"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$advapi32",
+     "files": 2,
+     "example": {
+      "file": "/tmp/pew/x_lxml-6.2.1-cp311-cp311-win_amd64/lxml/etree.cp311-win_amd64.pyd",
+      "offset": 3901394,
+      "bytes": "ADVAPI32.dll"
+     },
+     "flagged_by": null
+    }
+   ],
+   "matched_a_flagged_string": []
+  },
   "BASE64_table": {
    "file": "corpus/yara-rules/crypto/crypto_signatures.yar",
    "score": 29,
    "band": "moderate",
-   "benign_files": 10,
+   "benign_files": 11,
    "strings": [
     {
      "identifier": "$c0",
-     "files": 10,
+     "files": 11,
      "example": {
       "file": "/usr/bin/dirmngr-client",
       "offset": 46240,
       "bytes": "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmn..."
+     },
+     "flagged_by": "OM112"
+    }
+   ],
+   "matched_a_flagged_string": [
+    "$c0"
+   ]
+  },
+  "BITS_CLSID": {
+   "file": "corpus/yara-rules/utils/suspicious_strings.yar",
+   "score": 14,
+   "band": "low",
+   "benign_files": 1,
+   "strings": [
+    {
+     "identifier": "$uuid_background_copy_callback",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_pywin32-312-cp311-cp311-win_amd64/win32comext/bits/bits.pyd",
+      "offset": 30384,
+      "bytes": "\\xc7\\x99\\xea\\x97\\x86\\x01\\xd4J\\x8d\\xf9\\xc5\\xb4\\xe0\\xedk\""
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$uuid_background_copy_manager",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_pywin32-312-cp311-cp311-win_amd64/win32comext/bits/bits.pyd",
+      "offset": 30528,
+      "bytes": "K\\xd3\\x91I\\xa1\\x80\\x91B\\x83\\xb63(6k\\x90\\x97"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$uuid_background_copy_manager_1_5",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_pywin32-312-cp311-cp311-win_amd64/win32comext/bits/bits.pyd",
+      "offset": 30640,
+      "bytes": "\\x1fw\\x87\\xf0O\\xd7\\x1aL\\xbb\\x8a\\xe1j\\xca\\x91$\\xea"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$uuid_background_copy_manager_2_0",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_pywin32-312-cp311-cp311-win_amd64/win32comext/bits/bits.pyd",
+      "offset": 30576,
+      "bytes": "\\x12\\xad\\x18m\\xe3\\xbd\\x93C\\xb3\\x11\\x09\\x9c4nm\\xf9"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$uuid_ibackground_copy_manager",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_pywin32-312-cp311-cp311-win_amd64/win32comext/bits/bits.pyd",
+      "offset": 30512,
+      "bytes": "\\x0dL\\xe3\\\\xc9\\x0d\\x1fL\\x89|\\xda\\xa1\\xb7\\x8c\\xee|"
+     },
+     "flagged_by": null
+    }
+   ],
+   "matched_a_flagged_string": []
+  },
+  "BLOWFISH_Constants": {
+   "file": "corpus/yara-rules/crypto/crypto_signatures.yar",
+   "score": 14,
+   "band": "low",
+   "benign_files": 1,
+   "strings": [
+    {
+     "identifier": "$c1",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_cryptography-51.0.1-cp311-abi3-win_amd64/cryptography/hazmat/bindings/_rust.pyd",
+      "offset": 9011736,
+      "bytes": "\\xa6\\x0b1\\xd1"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c11",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_cryptography-51.0.1-cp311-abi3-win_amd64/cryptography/hazmat/bindings/_rust.pyd",
+      "offset": 9013792,
+      "bytes": "\\x1c&L\\xf6"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c3",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_cryptography-51.0.1-cp311-abi3-win_amd64/cryptography/hazmat/bindings/_rust.pyd",
+      "offset": 9011740,
+      "bytes": "\\xac\\xb5\\xdf\\x98"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c5",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_cryptography-51.0.1-cp311-abi3-win_amd64/cryptography/hazmat/bindings/_rust.pyd",
+      "offset": 9011744,
+      "bytes": "\\xdbr\\xfd/"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c7",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_cryptography-51.0.1-cp311-abi3-win_amd64/cryptography/hazmat/bindings/_rust.pyd",
+      "offset": 9011748,
+      "bytes": "\\xb7\\xdf\\x1a\\xd0"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c9",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_cryptography-51.0.1-cp311-abi3-win_amd64/cryptography/hazmat/bindings/_rust.pyd",
+      "offset": 9012760,
+      "bytes": "\\xe9pzK"
      },
      "flagged_by": null
     }
@@ -557,11 +1682,11 @@
    "file": "corpus/yara-rules/crypto/crypto_signatures.yar",
    "score": 29,
    "band": "moderate",
-   "benign_files": 3,
+   "benign_files": 6,
    "strings": [
     {
      "identifier": "$c0",
-     "files": 3,
+     "files": 6,
      "example": {
       "file": "/usr/bin/mysqlshow",
       "offset": 1305024,
@@ -576,11 +1701,11 @@
    "file": "corpus/yara-rules/crypto/crypto_signatures.yar",
    "score": 29,
    "band": "moderate",
-   "benign_files": 1,
+   "benign_files": 11,
    "strings": [
     {
      "identifier": "$c0",
-     "files": 1,
+     "files": 11,
      "example": {
       "file": "/usr/lib/x86_64-linux-gnu/libmpfr.so.6.1.0",
       "offset": 1134080,
@@ -595,11 +1720,11 @@
    "file": "corpus/yara-rules/crypto/crypto_signatures.yar",
    "score": 29,
    "band": "moderate",
-   "benign_files": 1,
+   "benign_files": 2,
    "strings": [
     {
      "identifier": "$c0",
-     "files": 1,
+     "files": 2,
      "example": {
       "file": "/usr/bin/x86_64-linux-gnu-lto-dump-11",
       "offset": 17506976,
@@ -614,11 +1739,11 @@
    "file": "corpus/yara-rules/crypto/crypto_signatures.yar",
    "score": 29,
    "band": "moderate",
-   "benign_files": 2,
+   "benign_files": 3,
    "strings": [
     {
      "identifier": "$c0",
-     "files": 2,
+     "files": 3,
      "example": {
       "file": "/usr/bin/openssl",
       "offset": 751983,
@@ -629,15 +1754,34 @@
    ],
    "matched_a_flagged_string": []
   },
+  "Big_Numbers4": {
+   "file": "corpus/yara-rules/crypto/crypto_signatures.yar",
+   "score": 29,
+   "band": "moderate",
+   "benign_files": 5,
+   "strings": [
+    {
+     "identifier": "$c0",
+     "files": 5,
+     "example": {
+      "file": "/tmp/pew/x_lxml-6.2.1-cp311-cp311-win_amd64/lxml/etree.cp311-win_amd64.pyd",
+      "offset": 2907984,
+      "bytes": "0001020304050607101112131415161720212223..."
+     },
+     "flagged_by": null
+    }
+   ],
+   "matched_a_flagged_string": []
+  },
   "Borland": {
    "file": "corpus/yara-rules/packers/packer.yar",
    "score": 32,
    "band": "moderate",
-   "benign_files": 2,
+   "benign_files": 4,
    "strings": [
     {
      "identifier": "$patternBorland",
-     "files": 2,
+     "files": 4,
      "example": {
       "file": "/usr/lib/python3.10/distutils/bcppcompiler.py",
       "offset": 36,
@@ -671,11 +1815,11 @@
    "file": "corpus/yara-rules/crypto/crypto_signatures.yar",
    "score": 29,
    "band": "moderate",
-   "benign_files": 5,
+   "benign_files": 13,
    "strings": [
     {
      "identifier": "$c0",
-     "files": 5,
+     "files": 13,
      "example": {
       "file": "/usr/bin/mysqlshow",
       "offset": 671941,
@@ -690,11 +1834,11 @@
    "file": "corpus/yara-rules/crypto/crypto_signatures.yar",
    "score": 29,
    "band": "moderate",
-   "benign_files": 5,
+   "benign_files": 13,
    "strings": [
     {
      "identifier": "$c0",
-     "files": 5,
+     "files": 13,
      "example": {
       "file": "/usr/bin/mysqlshow",
       "offset": 3644672,
@@ -724,15 +1868,210 @@
    ],
    "matched_a_flagged_string": []
   },
+  "CRC32c_poly_Constant": {
+   "file": "corpus/yara-rules/crypto/crypto_signatures.yar",
+   "score": 29,
+   "band": "moderate",
+   "benign_files": 1,
+   "strings": [
+    {
+     "identifier": "$c0",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_pillow-13.0.0-cp311-cp311-win_amd64/PIL/_avif.cp311-win_amd64.pyd",
+      "offset": 7724960,
+      "bytes": "x;\\xf6\\x82"
+     },
+     "flagged_by": null
+    }
+   ],
+   "matched_a_flagged_string": []
+  },
+  "Chacha_256_constant": {
+   "file": "corpus/yara-rules/crypto/crypto_signatures.yar",
+   "score": 14,
+   "band": "low",
+   "benign_files": 1,
+   "strings": [
+    {
+     "identifier": "$c0",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_cryptography-51.0.1-cp311-abi3-win_amd64/cryptography/hazmat/bindings/_rust.pyd",
+      "offset": 9003264,
+      "bytes": "expand 32-byte k"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$split1",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_cryptography-51.0.1-cp311-abi3-win_amd64/cryptography/hazmat/bindings/_rust.pyd",
+      "offset": 9003264,
+      "bytes": "expand 3"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$split2",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_cryptography-51.0.1-cp311-abi3-win_amd64/cryptography/hazmat/bindings/_rust.pyd",
+      "offset": 9003272,
+      "bytes": "2-byte k"
+     },
+     "flagged_by": null
+    }
+   ],
+   "matched_a_flagged_string": []
+  },
+  "Check_OutputDebugStringA_iat": {
+   "file": "corpus/yara-rules/antidebug_antivm/antidebug_antivm.yar",
+   "score": 2,
+   "band": "low",
+   "benign_files": 8,
+   "strings": [],
+   "matched_a_flagged_string": []
+  },
+  "DES_Long": {
+   "file": "corpus/yara-rules/crypto/crypto_signatures.yar",
+   "score": 29,
+   "band": "moderate",
+   "benign_files": 1,
+   "strings": [
+    {
+     "identifier": "$c0",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_cryptography-51.0.1-cp311-abi3-win_amd64/cryptography/hazmat/bindings/_rust.pyd",
+      "offset": 9000976,
+      "bytes": "\\x10\\x80\\x10@\\x00\\x00\\x00\\x00\\x00\\x80\\x10\\x00\\x00\\x00\\x10@\\x10\\x00\\x00@\\x10\\x80\\x00\\x00\\x00\\x80\\x00@\\x00\\x80\\x10\\x00\\x00\\x80\\x00\\x00\\x10\\x00\\x10@..."
+     },
+     "flagged_by": null
+    }
+   ],
+   "matched_a_flagged_string": []
+  },
+  "DebuggerCheck__MemoryWorkingSet": {
+   "file": "corpus/yara-rules/antidebug_antivm/antidebug_antivm.yar",
+   "score": 0,
+   "band": "low",
+   "benign_files": 1,
+   "strings": [],
+   "matched_a_flagged_string": []
+  },
+  "DebuggerException__ConsoleCtrl": {
+   "file": "corpus/yara-rules/antidebug_antivm/antidebug_antivm.yar",
+   "score": 55,
+   "band": "high",
+   "benign_files": 2,
+   "strings": [
+    {
+     "identifier": "$",
+     "files": 2,
+     "example": {
+      "file": "/tmp/pew/x_pywin32-312-cp311-cp311-win_amd64/win32/win32api.pyd",
+      "offset": 79843,
+      "bytes": "GenerateConsoleCtrlEvent"
+     },
+     "flagged_by": null
+    }
+   ],
+   "matched_a_flagged_string": []
+  },
+  "DebuggerException__SetConsoleCtrl": {
+   "file": "corpus/yara-rules/antidebug_antivm/antidebug_antivm.yar",
+   "score": 55,
+   "band": "high",
+   "benign_files": 6,
+   "strings": [
+    {
+     "identifier": "$",
+     "files": 6,
+     "example": {
+      "file": "/tmp/pew/x_pyinstaller-6.22.3-py3-none-win_amd64/PyInstaller/bootloader/Windows-64bit-intel/run.exe",
+      "offset": 293728,
+      "bytes": "SetConsoleCtrlHandler"
+     },
+     "flagged_by": null
+    }
+   ],
+   "matched_a_flagged_string": []
+  },
+  "Dropper_Strings": {
+   "file": "corpus/yara-rules/utils/suspicious_strings.yar",
+   "score": 14,
+   "band": "low",
+   "benign_files": 5,
+   "strings": [
+    {
+     "identifier": "$a1",
+     "files": 4,
+     "example": {
+      "file": "/tmp/pew/x_pywin32-312-cp311-cp311-win_amd64/isapi/PyISAPI_loader.dll",
+      "offset": 45294,
+      "bytes": "C\\x00u\\x00r\\x00r\\x00e\\x00n\\x00t\\x00C\\x00o\\x00n\\x00t\\x00r\\x00o\\x00l\\x00S\\x00e\\x00t\\x00\\\\x00S\\x00e\\x00..."
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$a3",
+     "files": 1,
+     "example": {
+      "file": "/tmp/overmatch/corpus/public/sqlite-src-3450000/tool/GetTclKit.bat",
+      "offset": 1125,
+      "bytes": "%TEMP%"
+     },
+     "flagged_by": null
+    }
+   ],
+   "matched_a_flagged_string": []
+  },
+  "HasDebugData": {
+   "file": "corpus/yara-rules/packers/packer_compiler_signatures.yar",
+   "score": 0,
+   "band": "low",
+   "benign_files": 98,
+   "strings": [],
+   "matched_a_flagged_string": []
+  },
+  "HasOverlay": {
+   "file": "corpus/yara-rules/packers/packer_compiler_signatures.yar",
+   "score": 0,
+   "band": "low",
+   "benign_files": 1,
+   "strings": [],
+   "matched_a_flagged_string": []
+  },
+  "HasRichSignature": {
+   "file": "corpus/yara-rules/packers/packer_compiler_signatures.yar",
+   "score": 15,
+   "band": "low",
+   "benign_files": 98,
+   "strings": [
+    {
+     "identifier": "$a0",
+     "files": 98,
+     "example": {
+      "file": "/tmp/pew/x_cffi-2.1.1-cp311-cp311-win_amd64/_cffi_backend.cp311-win_amd64.pyd",
+      "offset": 256,
+      "bytes": "Rich"
+     },
+     "flagged_by": null
+    }
+   ],
+   "matched_a_flagged_string": []
+  },
   "IP": {
    "file": "corpus/yara-rules/utils/ip.yar",
    "score": 42,
    "band": "moderate",
-   "benign_files": 68,
+   "benign_files": 169,
    "strings": [
     {
      "identifier": "$ipv6",
-     "files": 62,
+     "files": 116,
      "example": {
       "file": "/usr/bin/apt",
       "offset": 13239,
@@ -742,7 +2081,7 @@
     },
     {
      "identifier": "$ipv4",
-     "files": 17,
+     "files": 84,
      "example": {
       "file": "/usr/bin/fbstat",
       "offset": 155840,
@@ -753,15 +2092,55 @@
    ],
    "matched_a_flagged_string": []
   },
+  "IsConsole": {
+   "file": "corpus/yara-rules/packers/packer_compiler_signatures.yar",
+   "score": 3,
+   "band": "low",
+   "benign_files": 5,
+   "strings": [],
+   "matched_a_flagged_string": []
+  },
+  "IsDLL": {
+   "file": "corpus/yara-rules/packers/packer_compiler_signatures.yar",
+   "score": 3,
+   "band": "low",
+   "benign_files": 93,
+   "strings": [],
+   "matched_a_flagged_string": []
+  },
+  "IsPE64": {
+   "file": "corpus/yara-rules/packers/packer_compiler_signatures.yar",
+   "score": 3,
+   "band": "low",
+   "benign_files": 99,
+   "strings": [],
+   "matched_a_flagged_string": []
+  },
+  "IsPacked": {
+   "file": "corpus/yara-rules/packers/packer_compiler_signatures.yar",
+   "score": 0,
+   "band": "low",
+   "benign_files": 2,
+   "strings": [],
+   "matched_a_flagged_string": []
+  },
+  "IsWindowsGUI": {
+   "file": "corpus/yara-rules/packers/packer_compiler_signatures.yar",
+   "score": 3,
+   "band": "low",
+   "benign_files": 94,
+   "strings": [],
+   "matched_a_flagged_string": []
+  },
   "MD5_Constants": {
    "file": "corpus/yara-rules/crypto/crypto_signatures.yar",
    "score": 14,
    "band": "low",
-   "benign_files": 8,
+   "benign_files": 9,
    "strings": [
     {
      "identifier": "$c4",
-     "files": 8,
+     "files": 9,
      "example": {
       "file": "/usr/bin/dpkg-divert",
       "offset": 76801,
@@ -771,7 +2150,7 @@
     },
     {
      "identifier": "$c5",
-     "files": 8,
+     "files": 9,
      "example": {
       "file": "/usr/bin/dpkg-divert",
       "offset": 76805,
@@ -781,7 +2160,7 @@
     },
     {
      "identifier": "$c6",
-     "files": 8,
+     "files": 9,
      "example": {
       "file": "/usr/bin/dpkg-divert",
       "offset": 76814,
@@ -791,7 +2170,7 @@
     },
     {
      "identifier": "$c7",
-     "files": 8,
+     "files": 9,
      "example": {
       "file": "/usr/bin/dpkg-divert",
       "offset": 76818,
@@ -801,7 +2180,7 @@
     },
     {
      "identifier": "$c9",
-     "files": 8,
+     "files": 9,
      "example": {
       "file": "/usr/bin/dpkg-divert",
       "offset": 21689,
@@ -812,11 +2191,68 @@
    ],
    "matched_a_flagged_string": []
   },
+  "MachO_File_pyinstaller": {
+   "file": "corpus/yara-rules/malware/MALW_Pyinstaller_OSX.yar",
+   "score": 39,
+   "band": "moderate",
+   "benign_files": 4,
+   "strings": [
+    {
+     "identifier": "$a",
+     "files": 4,
+     "example": {
+      "file": "/tmp/pew/x_pyinstaller-6.22.3-py3-none-win_amd64/PyInstaller/bootloader/Windows-64bit-intel/run.exe",
+      "offset": 219064,
+      "bytes": "pyi-runtime-tmpdir"
+     },
+     "flagged_by": null
+    }
+   ],
+   "matched_a_flagged_string": []
+  },
+  "Microsoft_Visual_Cpp_80": {
+   "file": "corpus/yara-rules/packers/peid.yar",
+   "score": 40,
+   "band": "moderate",
+   "benign_files": 5,
+   "strings": [
+    {
+     "identifier": "$c",
+     "files": 5,
+     "example": {
+      "file": "/tmp/pew/x_pyinstaller-6.22.3-py3-none-win_amd64/PyInstaller/bootloader/Windows-64bit-intel/run.exe",
+      "offset": 53488,
+      "bytes": "H\\x83\\xec(\\xe8\\x87\\x02\\x00\\x00H\\x83\\xc4(\\xe9n\\xfe\\xff\\xff\\xcc\\xcc\\xcc\\xcc\\xcc\\xcc\\xcc\\xcc\\xcc\\xcc\\xcc\\xcc\\xcc\\xcc"
+     },
+     "flagged_by": null
+    }
+   ],
+   "matched_a_flagged_string": []
+  },
+  "Microsoft_Visual_Cpp_80_DLL": {
+   "file": "corpus/yara-rules/packers/peid.yar",
+   "score": 40,
+   "band": "moderate",
+   "benign_files": 6,
+   "strings": [
+    {
+     "identifier": "$b",
+     "files": 6,
+     "example": {
+      "file": "/tmp/pew/x_pyinstaller-6.22.3-py3-none-win_amd64/PyInstaller/bootloader/Windows-64bit-intel/run.exe",
+      "offset": 3093,
+      "bytes": "H\\x83\\xec("
+     },
+     "flagged_by": null
+    }
+   ],
+   "matched_a_flagged_string": []
+  },
   "Misc_Suspicious_Strings": {
    "file": "corpus/yara-rules/utils/suspicious_strings.yar",
    "score": 54,
    "band": "high",
-   "benign_files": 19,
+   "benign_files": 20,
    "strings": [
     {
      "identifier": "$a2",
@@ -830,7 +2266,7 @@
     },
     {
      "identifier": "$a3",
-     "files": 2,
+     "files": 3,
      "example": {
       "file": "/usr/bin/luajithbtex",
       "offset": 3788304,
@@ -868,11 +2304,11 @@
    "file": "corpus/yara-rules/crypto/crypto_signatures.yar",
    "score": 14,
    "band": "low",
-   "benign_files": 3,
+   "benign_files": 4,
    "strings": [
     {
      "identifier": "$c5",
-     "files": 3,
+     "files": 4,
      "example": {
       "file": "/usr/bin/mflua",
       "offset": 542559,
@@ -882,7 +2318,7 @@
     },
     {
      "identifier": "$c6",
-     "files": 3,
+     "files": 4,
      "example": {
       "file": "/usr/bin/mflua",
       "offset": 542563,
@@ -892,7 +2328,7 @@
     },
     {
      "identifier": "$c7",
-     "files": 3,
+     "files": 4,
      "example": {
       "file": "/usr/bin/mflua",
       "offset": 542592,
@@ -902,7 +2338,7 @@
     },
     {
      "identifier": "$c8",
-     "files": 3,
+     "files": 4,
      "example": {
       "file": "/usr/bin/mflua",
       "offset": 542596,
@@ -912,7 +2348,7 @@
     },
     {
      "identifier": "$c9",
-     "files": 3,
+     "files": 4,
      "example": {
       "file": "/usr/bin/mflua",
       "offset": 542610,
@@ -927,11 +2363,11 @@
    "file": "corpus/yara-rules/crypto/crypto_signatures.yar",
    "score": 29,
    "band": "moderate",
-   "benign_files": 1,
+   "benign_files": 2,
    "strings": [
     {
      "identifier": "$c0",
-     "files": 1,
+     "files": 2,
      "example": {
       "file": "/usr/bin/luajithbtex",
       "offset": 4563296,
@@ -989,15 +2425,34 @@
    ],
    "matched_a_flagged_string": []
   },
+  "SEH__vectored": {
+   "file": "corpus/yara-rules/antidebug_antivm/antidebug_antivm.yar",
+   "score": 40,
+   "band": "moderate",
+   "benign_files": 1,
+   "strings": [
+    {
+     "identifier": "$",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_numpy-2.4.6-cp311-cp311-win_amd64/numpy.libs/libscipy_openblas64_-63c857e738469261263c764a36be9436.dll",
+      "offset": 20398494,
+      "bytes": "AddVectoredExceptionHandler"
+     },
+     "flagged_by": null
+    }
+   ],
+   "matched_a_flagged_string": []
+  },
   "SHA1_Constants": {
    "file": "corpus/yara-rules/crypto/crypto_signatures.yar",
    "score": 14,
    "band": "low",
-   "benign_files": 3,
+   "benign_files": 4,
    "strings": [
     {
      "identifier": "$c10",
-     "files": 3,
+     "files": 4,
      "example": {
       "file": "/usr/bin/mflua",
       "offset": 542667,
@@ -1007,7 +2462,7 @@
     },
     {
      "identifier": "$c5",
-     "files": 3,
+     "files": 4,
      "example": {
       "file": "/usr/bin/mflua",
       "offset": 542559,
@@ -1017,7 +2472,7 @@
     },
     {
      "identifier": "$c6",
-     "files": 3,
+     "files": 4,
      "example": {
       "file": "/usr/bin/mflua",
       "offset": 542563,
@@ -1027,7 +2482,7 @@
     },
     {
      "identifier": "$c7",
-     "files": 3,
+     "files": 4,
      "example": {
       "file": "/usr/bin/mflua",
       "offset": 542592,
@@ -1037,7 +2492,7 @@
     },
     {
      "identifier": "$c8",
-     "files": 3,
+     "files": 4,
      "example": {
       "file": "/usr/bin/mflua",
       "offset": 542596,
@@ -1047,7 +2502,7 @@
     },
     {
      "identifier": "$c9",
-     "files": 3,
+     "files": 4,
      "example": {
       "file": "/usr/bin/mflua",
       "offset": 542610,
@@ -1062,11 +2517,11 @@
    "file": "corpus/yara-rules/crypto/crypto_signatures.yar",
    "score": 14,
    "band": "low",
-   "benign_files": 4,
+   "benign_files": 6,
    "strings": [
     {
      "identifier": "$c0",
-     "files": 4,
+     "files": 6,
      "example": {
       "file": "/usr/bin/luajithbtex",
       "offset": 4498720,
@@ -1076,7 +2531,7 @@
     },
     {
      "identifier": "$c1",
-     "files": 4,
+     "files": 6,
      "example": {
       "file": "/usr/bin/luajithbtex",
       "offset": 4498724,
@@ -1086,7 +2541,7 @@
     },
     {
      "identifier": "$c2",
-     "files": 4,
+     "files": 6,
      "example": {
       "file": "/usr/bin/luajithbtex",
       "offset": 4498728,
@@ -1096,7 +2551,7 @@
     },
     {
      "identifier": "$c3",
-     "files": 4,
+     "files": 6,
      "example": {
       "file": "/usr/bin/luajithbtex",
       "offset": 4498732,
@@ -1106,7 +2561,7 @@
     },
     {
      "identifier": "$c4",
-     "files": 4,
+     "files": 6,
      "example": {
       "file": "/usr/bin/luajithbtex",
       "offset": 4498736,
@@ -1116,7 +2571,7 @@
     },
     {
      "identifier": "$c5",
-     "files": 4,
+     "files": 6,
      "example": {
       "file": "/usr/bin/luajithbtex",
       "offset": 4498740,
@@ -1126,7 +2581,7 @@
     },
     {
      "identifier": "$c6",
-     "files": 4,
+     "files": 6,
      "example": {
       "file": "/usr/bin/luajithbtex",
       "offset": 4498744,
@@ -1136,7 +2591,7 @@
     },
     {
      "identifier": "$c7",
-     "files": 4,
+     "files": 6,
      "example": {
       "file": "/usr/bin/luajithbtex",
       "offset": 4498748,
@@ -1147,15 +2602,244 @@
    ],
    "matched_a_flagged_string": []
   },
+  "SHA3_constants": {
+   "file": "corpus/yara-rules/crypto/crypto_signatures.yar",
+   "score": 14,
+   "band": "low",
+   "benign_files": 1,
+   "strings": [
+    {
+     "identifier": "$c0",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_cryptography-51.0.1-cp311-abi3-win_amd64/cryptography/hazmat/bindings/_rust.pyd",
+      "offset": 8982616,
+      "bytes": "\\x00\\x80\\x00\\x80\\x00\\x00\\x00\\x80"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c1",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_cryptography-51.0.1-cp311-abi3-win_amd64/cryptography/hazmat/bindings/_rust.pyd",
+      "offset": 8982744,
+      "bytes": "\\x0a\\x00\\x00\\x80\\x00\\x00\\x00\\x80"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c10",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_cryptography-51.0.1-cp311-abi3-win_amd64/cryptography/hazmat/bindings/_rust.pyd",
+      "offset": 8982712,
+      "bytes": "\\x03\\x80\\x00\\x00\\x00\\x00\\x00\\x80"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c11",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_cryptography-51.0.1-cp311-abi3-win_amd64/cryptography/hazmat/bindings/_rust.pyd",
+      "offset": 5026783,
+      "bytes": "\\x8b\\x80\\x00\\x00\\x00\\x00\\x00\\x00"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c12",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_cryptography-51.0.1-cp311-abi3-win_amd64/cryptography/hazmat/bindings/_rust.pyd",
+      "offset": 8982632,
+      "bytes": "\\x01\\x00\\x00\\x80\\x00\\x00\\x00\\x00"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c13",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_cryptography-51.0.1-cp311-abi3-win_amd64/cryptography/hazmat/bindings/_rust.pyd",
+      "offset": 8982736,
+      "bytes": "\\x0a\\x80\\x00\\x00\\x00\\x00\\x00\\x00"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c14",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_cryptography-51.0.1-cp311-abi3-win_amd64/cryptography/hazmat/bindings/_rust.pyd",
+      "offset": 8982648,
+      "bytes": "\\x09\\x80\\x00\\x00\\x00\\x00\\x00\\x80"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c15",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_cryptography-51.0.1-cp311-abi3-win_amd64/cryptography/hazmat/bindings/_rust.pyd",
+      "offset": 8982728,
+      "bytes": "\\x80\\x00\\x00\\x00\\x00\\x00\\x00\\x80"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c16",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_cryptography-51.0.1-cp311-abi3-win_amd64/cryptography/hazmat/bindings/_rust.pyd",
+      "offset": 291183,
+      "bytes": "\\x88\\x00\\x00\\x00\\x00\\x00\\x00\\x00"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c17",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_cryptography-51.0.1-cp311-abi3-win_amd64/cryptography/hazmat/bindings/_rust.pyd",
+      "offset": 8982688,
+      "bytes": "\\x8b\\x80\\x00\\x80\\x00\\x00\\x00\\x00"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c18",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_cryptography-51.0.1-cp311-abi3-win_amd64/cryptography/hazmat/bindings/_rust.pyd",
+      "offset": 8302672,
+      "bytes": "\\x8a\\x00\\x00\\x00\\x00\\x00\\x00\\x00"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c19",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_cryptography-51.0.1-cp311-abi3-win_amd64/cryptography/hazmat/bindings/_rust.pyd",
+      "offset": 8982640,
+      "bytes": "\\x81\\x80\\x00\\x80\\x00\\x00\\x00\\x80"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c2",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_cryptography-51.0.1-cp311-abi3-win_amd64/cryptography/hazmat/bindings/_rust.pyd",
+      "offset": 8982760,
+      "bytes": "\\x80\\x80\\x00\\x00\\x00\\x00\\x00\\x80"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c20",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_cryptography-51.0.1-cp311-abi3-win_amd64/cryptography/hazmat/bindings/_rust.pyd",
+      "offset": 405,
+      "bytes": "\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c21",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_cryptography-51.0.1-cp311-abi3-win_amd64/cryptography/hazmat/bindings/_rust.pyd",
+      "offset": 8982608,
+      "bytes": "\\x8a\\x80\\x00\\x00\\x00\\x00\\x00\\x80"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c3",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_cryptography-51.0.1-cp311-abi3-win_amd64/cryptography/hazmat/bindings/_rust.pyd",
+      "offset": 8982696,
+      "bytes": "\\x8b\\x00\\x00\\x00\\x00\\x00\\x00\\x80"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c4",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_cryptography-51.0.1-cp311-abi3-win_amd64/cryptography/hazmat/bindings/_rust.pyd",
+      "offset": 6533185,
+      "bytes": "\\x82\\x80\\x00\\x00\\x00\\x00\\x00\\x00"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c5",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_cryptography-51.0.1-cp311-abi3-win_amd64/cryptography/hazmat/bindings/_rust.pyd",
+      "offset": 8982704,
+      "bytes": "\\x89\\x80\\x00\\x00\\x00\\x00\\x00\\x80"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c6",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_cryptography-51.0.1-cp311-abi3-win_amd64/cryptography/hazmat/bindings/_rust.pyd",
+      "offset": 8982776,
+      "bytes": "\\x08\\x80\\x00\\x80\\x00\\x00\\x00\\x80"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c7",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_cryptography-51.0.1-cp311-abi3-win_amd64/cryptography/hazmat/bindings/_rust.pyd",
+      "offset": 8982672,
+      "bytes": "\\x09\\x80\\x00\\x80\\x00\\x00\\x00\\x00"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c8",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_cryptography-51.0.1-cp311-abi3-win_amd64/cryptography/hazmat/bindings/_rust.pyd",
+      "offset": 8982720,
+      "bytes": "\\x02\\x80\\x00\\x00\\x00\\x00\\x00\\x80"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c9",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_cryptography-51.0.1-cp311-abi3-win_amd64/cryptography/hazmat/bindings/_rust.pyd",
+      "offset": 8982680,
+      "bytes": "\\x0a\\x00\\x00\\x80\\x00\\x00\\x00\\x00"
+     },
+     "flagged_by": null
+    }
+   ],
+   "matched_a_flagged_string": []
+  },
   "SHA512_Constants": {
    "file": "corpus/yara-rules/crypto/crypto_signatures.yar",
    "score": 14,
    "band": "low",
-   "benign_files": 2,
+   "benign_files": 3,
    "strings": [
     {
      "identifier": "$c1",
-     "files": 2,
+     "files": 3,
      "example": {
       "file": "/usr/bin/luajithbtex",
       "offset": 3564297,
@@ -1165,7 +2849,7 @@
     },
     {
      "identifier": "$c3",
-     "files": 2,
+     "files": 3,
      "example": {
       "file": "/usr/bin/luajithbtex",
       "offset": 4572908,
@@ -1175,7 +2859,7 @@
     },
     {
      "identifier": "$c5",
-     "files": 2,
+     "files": 3,
      "example": {
       "file": "/usr/bin/luajithbtex",
       "offset": 4572916,
@@ -1185,7 +2869,7 @@
     },
     {
      "identifier": "$c7",
-     "files": 2,
+     "files": 3,
      "example": {
       "file": "/usr/bin/luajithbtex",
       "offset": 4572924,
@@ -1195,7 +2879,7 @@
     },
     {
      "identifier": "$c9",
-     "files": 2,
+     "files": 3,
      "example": {
       "file": "/usr/bin/luajithbtex",
       "offset": 3564857,
@@ -1210,11 +2894,11 @@
    "file": "corpus/yara-rules/crypto/crypto_signatures.yar",
    "score": 14,
    "band": "low",
-   "benign_files": 1,
+   "benign_files": 2,
    "strings": [
     {
      "identifier": "$c0",
-     "files": 1,
+     "files": 2,
      "example": {
       "file": "/usr/bin/redis-cli",
       "offset": 197564,
@@ -1224,7 +2908,7 @@
     },
     {
      "identifier": "$c1",
-     "files": 1,
+     "files": 2,
      "example": {
       "file": "/usr/bin/redis-cli",
       "offset": 197521,
@@ -1234,7 +2918,7 @@
     },
     {
      "identifier": "$c2",
-     "files": 1,
+     "files": 2,
      "example": {
       "file": "/usr/bin/redis-cli",
       "offset": 197548,
@@ -1244,7 +2928,7 @@
     },
     {
      "identifier": "$c3",
-     "files": 1,
+     "files": 2,
      "example": {
       "file": "/usr/bin/redis-cli",
       "offset": 197538,
@@ -1255,15 +2939,131 @@
    ],
    "matched_a_flagged_string": []
   },
+  "Str_Win32_Internet_API": {
+   "file": "corpus/yara-rules/capabilities/capabilities.yar",
+   "score": 14,
+   "band": "low",
+   "benign_files": 1,
+   "strings": [
+    {
+     "identifier": "$wininet_call_closeh",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_pywin32-312-cp311-cp311-win_amd64/win32/win32inet.pyd",
+      "offset": 30832,
+      "bytes": "InternetCloseHandle"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$wininet_call_connect",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_pywin32-312-cp311-cp311-win_amd64/win32/win32inet.pyd",
+      "offset": 31154,
+      "bytes": "InternetConnect"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$wininet_call_open",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_pywin32-312-cp311-cp311-win_amd64/win32/win32inet.pyd",
+      "offset": 31215,
+      "bytes": "InternetOpen"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$wininet_call_readf",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_pywin32-312-cp311-cp311-win_amd64/win32/win32inet.pyd",
+      "offset": 31371,
+      "bytes": "InternetReadFile"
+     },
+     "flagged_by": null
+    }
+   ],
+   "matched_a_flagged_string": []
+  },
+  "Str_Win32_Wininet_Library": {
+   "file": "corpus/yara-rules/capabilities/capabilities.yar",
+   "score": 29,
+   "band": "moderate",
+   "benign_files": 1,
+   "strings": [
+    {
+     "identifier": "$wininet_lib",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_pywin32-312-cp311-cp311-win_amd64/win32/win32inet.pyd",
+      "offset": 34008,
+      "bytes": "wininet.dll"
+     },
+     "flagged_by": null
+    }
+   ],
+   "matched_a_flagged_string": []
+  },
+  "Str_Win32_Winsock2_Library": {
+   "file": "corpus/yara-rules/capabilities/capabilities.yar",
+   "score": 14,
+   "band": "low",
+   "benign_files": 4,
+   "strings": [
+    {
+     "identifier": "$ws2_lib",
+     "files": 4,
+     "example": {
+      "file": "/tmp/pew/x_cryptography-51.0.1-cp311-abi3-win_amd64/cryptography/hazmat/bindings/_rust.pyd",
+      "offset": 9815406,
+      "bytes": "WS2_32.dll"
+     },
+     "flagged_by": null
+    }
+   ],
+   "matched_a_flagged_string": []
+  },
+  "System_Tools": {
+   "file": "corpus/yara-rules/utils/suspicious_strings.yar",
+   "score": 14,
+   "band": "low",
+   "benign_files": 2,
+   "strings": [
+    {
+     "identifier": "$a18",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_pywin32-312-cp311-cp311-win_amd64/pywin32_system32/pythoncom311.dll",
+      "offset": 450816,
+      "bytes": "regsvr32.exe"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$a5",
+     "files": 1,
+     "example": {
+      "file": "/tmp/overmatch/corpus/public/sqlite-src-3450000/tool/GetTclKit.bat",
+      "offset": 2289,
+      "bytes": "sc.exe"
+     },
+     "flagged_by": null
+    }
+   ],
+   "matched_a_flagged_string": []
+  },
   "ThreadControl__Context": {
    "file": "corpus/yara-rules/antidebug_antivm/antidebug_antivm.yar",
    "score": 55,
    "band": "high",
-   "benign_files": 1,
+   "benign_files": 2,
    "strings": [
     {
      "identifier": "$",
-     "files": 1,
+     "files": 2,
      "example": {
       "file": "/usr/lib/x86_64-linux-gnu/libopenal.so.1.19.1",
       "offset": 12444,
@@ -1293,15 +3093,44 @@
    ],
    "matched_a_flagged_string": []
   },
+  "WHIRLPOOL_Constants": {
+   "file": "corpus/yara-rules/crypto/crypto_signatures.yar",
+   "score": 14,
+   "band": "low",
+   "benign_files": 1,
+   "strings": [
+    {
+     "identifier": "$c0",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_cryptography-51.0.1-cp311-abi3-win_amd64/cryptography/hazmat/bindings/_rust.pyd",
+      "offset": 9007232,
+      "bytes": "\\x18\\x18`\\x18\\xc0x0\\xd8"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c2",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_cryptography-51.0.1-cp311-abi3-win_amd64/cryptography/hazmat/bindings/_rust.pyd",
+      "offset": 9007248,
+      "bytes": "##\\x8c#\\x05\\xafF&"
+     },
+     "flagged_by": null
+    }
+   ],
+   "matched_a_flagged_string": []
+  },
   "android_meterpreter": {
    "file": "corpus/yara-rules/deprecated/Android/Android_Metasploit.yar",
    "score": 15,
    "band": "low",
-   "benign_files": 36,
+   "benign_files": 60,
    "strings": [
     {
      "identifier": "$stopEval",
-     "files": 32,
+     "files": 56,
      "example": {
       "file": "/usr/bin/bash",
       "offset": 87678,
@@ -1311,7 +3140,7 @@
     },
     {
      "identifier": "$stopBase64",
-     "files": 6,
+     "files": 7,
      "example": {
       "file": "/usr/bin/luajithbtex",
       "offset": 216631,
@@ -1322,15 +3151,73 @@
    ],
    "matched_a_flagged_string": []
   },
+  "anti_dbg": {
+   "file": "corpus/yara-rules/antidebug_antivm/antidebug_antivm.yar",
+   "score": 14,
+   "band": "low",
+   "benign_files": 90,
+   "strings": [
+    {
+     "identifier": "$c2",
+     "files": 90,
+     "example": {
+      "file": "/tmp/pew/x_cffi-2.1.1-cp311-cp311-win_amd64/_cffi_backend.cp311-win_amd64.pyd",
+      "offset": 158588,
+      "bytes": "IsDebuggerPresent"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$d1",
+     "files": 90,
+     "example": {
+      "file": "/tmp/pew/x_cffi-2.1.1-cp311-cp311-win_amd64/_cffi_backend.cp311-win_amd64.pyd",
+      "offset": 158606,
+      "bytes": "KERNEL32.dll"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c3",
+     "files": 11,
+     "example": {
+      "file": "/tmp/pew/x_numpy-2.4.6-cp311-cp311-win_amd64/numpy.libs/libscipy_openblas64_-63c857e738469261263c764a36be9436.dll",
+      "offset": 20399110,
+      "bytes": "OutputDebugString"
+     },
+     "flagged_by": null
+    }
+   ],
+   "matched_a_flagged_string": []
+  },
+  "antisb_threatExpert": {
+   "file": "corpus/yara-rules/antidebug_antivm/antidebug_antivm.yar",
+   "score": 29,
+   "band": "moderate",
+   "benign_files": 1,
+   "strings": [
+    {
+     "identifier": "$f1",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_cryptography-51.0.1-cp311-abi3-win_amd64/cryptography/hazmat/bindings/_rust.pyd",
+      "offset": 9034432,
+      "bytes": "dbghelp.dll"
+     },
+     "flagged_by": null
+    }
+   ],
+   "matched_a_flagged_string": []
+  },
   "contains_base64": {
    "file": "corpus/yara-rules/utils/base64.yar",
    "score": 27,
    "band": "moderate",
-   "benign_files": 385,
+   "benign_files": 651,
    "strings": [
     {
      "identifier": "$a",
-     "files": 385,
+     "files": 651,
      "example": {
       "file": "/usr/bin/411toppm",
       "offset": 1494,
@@ -1341,15 +3228,103 @@
    ],
    "matched_a_flagged_string": []
   },
+  "create_service": {
+   "file": "corpus/yara-rules/capabilities/capabilities.yar",
+   "score": 14,
+   "band": "low",
+   "benign_files": 1,
+   "strings": [
+    {
+     "identifier": "$c1",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_pywin32-312-cp311-cp311-win_amd64/win32/win32service.pyd",
+      "offset": 33808,
+      "bytes": "CreateService"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c2",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_pywin32-312-cp311-cp311-win_amd64/win32/win32service.pyd",
+      "offset": 35891,
+      "bytes": "ControlService"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c3",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_pywin32-312-cp311-cp311-win_amd64/win32/win32service.pyd",
+      "offset": 33856,
+      "bytes": "StartService"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c4",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_pywin32-312-cp311-cp311-win_amd64/win32/win32service.pyd",
+      "offset": 34482,
+      "bytes": "QueryServiceStatus"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$f1",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_pywin32-312-cp311-cp311-win_amd64/win32/win32service.pyd",
+      "offset": 47710,
+      "bytes": "ADVAPI32.dll"
+     },
+     "flagged_by": null
+    }
+   ],
+   "matched_a_flagged_string": []
+  },
+  "cred_local": {
+   "file": "corpus/yara-rules/capabilities/capabilities.yar",
+   "score": 14,
+   "band": "low",
+   "benign_files": 2,
+   "strings": [
+    {
+     "identifier": "$c1",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_pywin32-312-cp311-cp311-win_amd64/win32/win32security.pyd",
+      "offset": 78193,
+      "bytes": "LsaEnumerateLogonSessions"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c6",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_pywin32-312-cp311-cp311-win_amd64/win32/win32cred.pyd",
+      "offset": 31860,
+      "bytes": "CredEnumerateW"
+     },
+     "flagged_by": null
+    }
+   ],
+   "matched_a_flagged_string": []
+  },
   "domain": {
    "file": "corpus/yara-rules/utils/domain.yar",
    "score": 32,
    "band": "moderate",
-   "benign_files": 399,
+   "benign_files": 698,
    "strings": [
     {
      "identifier": "$domain_regex",
-     "files": 399,
+     "files": 698,
      "example": {
       "file": "/usr/bin/411toppm",
       "offset": 1,
@@ -1359,6 +3334,165 @@
     }
    ],
    "matched_a_flagged_string": []
+  },
+  "ecc_order": {
+   "file": "corpus/yara-rules/crypto/crypto_signatures.yar",
+   "score": 14,
+   "band": "low",
+   "benign_files": 1,
+   "strings": [
+    {
+     "identifier": "$prime256v1",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_cryptography-51.0.1-cp311-abi3-win_amd64/cryptography/hazmat/bindings/_rust.pyd",
+      "offset": 7900900,
+      "bytes": "\\xff\\xff\\xff\\xff\\x00\\x00\\x00\\x00\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xbc\\xe6\\xfa\\xad\\xa7\\x17\\x9e\\x84\\xf3\\xb9\\xca\\xc2\\xfcc%Q"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$secp192k1",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_cryptography-51.0.1-cp311-abi3-win_amd64/cryptography/hazmat/bindings/_rust.pyd",
+      "offset": 7902184,
+      "bytes": "\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xfe&\\xf2\\xfc\\x17\\x0fiFjt\\xde\\xfd\\x8d"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$secp192r1",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_cryptography-51.0.1-cp311-abi3-win_amd64/cryptography/hazmat/bindings/_rust.pyd",
+      "offset": 7898636,
+      "bytes": "\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\x99\\xde\\xf86\\x14k\\xc9\\xb1\\xb4\\xd2(1"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$secp224k1",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_cryptography-51.0.1-cp311-abi3-win_amd64/cryptography/hazmat/bindings/_rust.pyd",
+      "offset": 7902369,
+      "bytes": "\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x01\\xdc\\xe8\\xd2\\xeca\\x84\\xca\\xf0\\xa9qv\\x9f\\xb1\\xf7"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$secp224r1",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_cryptography-51.0.1-cp311-abi3-win_amd64/cryptography/hazmat/bindings/_rust.pyd",
+      "offset": 7898848,
+      "bytes": "\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\x16\\xa2\\xe0\\xb8\\xf0>\\x13\\xdd)E\\\\*="
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$secp256k1",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_cryptography-51.0.1-cp311-abi3-win_amd64/cryptography/hazmat/bindings/_rust.pyd",
+      "offset": 7902576,
+      "bytes": "\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xfe\\xba\\xae\\xdc\\xe6\\xafH\\xa0;\\xbf\\xd2^\\x8c\\xd06AA"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$secp384r1",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_cryptography-51.0.1-cp311-abi3-win_amd64/cryptography/hazmat/bindings/_rust.pyd",
+      "offset": 7899156,
+      "bytes": "\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xc7cM\\x81\\xf47-\\xdfX\\x1a\\x0d\\xb2H\\xb0\\xa7z..."
+     },
+     "flagged_by": null
+    }
+   ],
+   "matched_a_flagged_string": []
+  },
+  "escalate_priv": {
+   "file": "corpus/yara-rules/capabilities/capabilities.yar",
+   "score": 14,
+   "band": "low",
+   "benign_files": 1,
+   "strings": [
+    {
+     "identifier": "$c2",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_pywin32-312-cp311-cp311-win_amd64/win32/win32security.pyd",
+      "offset": 74844,
+      "bytes": "AdjustTokenPrivileges"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$d1",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_pywin32-312-cp311-cp311-win_amd64/win32/win32security.pyd",
+      "offset": 111816,
+      "bytes": "ADVAPI32.dll"
+     },
+     "flagged_by": null
+    }
+   ],
+   "matched_a_flagged_string": []
+  },
+  "keylogger": {
+   "file": "corpus/yara-rules/capabilities/capabilities.yar",
+   "score": 34,
+   "band": "moderate",
+   "benign_files": 3,
+   "strings": [
+    {
+     "identifier": "$f1",
+     "files": 3,
+     "example": {
+      "file": "/tmp/pew/x_pywin32-312-cp311-cp311-win_amd64/pythonwin/scintilla.dll",
+      "offset": 1424114,
+      "bytes": "USER32.dll"
+     },
+     "flagged_by": "OM105"
+    },
+    {
+     "identifier": "$c2",
+     "files": 2,
+     "example": {
+      "file": "/tmp/pew/x_pywin32-312-cp311-cp311-win_amd64/pythonwin/scintilla.dll",
+      "offset": 1424086,
+      "bytes": "GetKeyState"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c3",
+     "files": 2,
+     "example": {
+      "file": "/tmp/pew/x_pywin32-312-cp311-cp311-win_amd64/pythonwin/win32ui.pyd",
+      "offset": 961318,
+      "bytes": "MapVirtualKey"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c1",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_pywin32-312-cp311-cp311-win_amd64/win32/win32api.pyd",
+      "offset": 80794,
+      "bytes": "GetAsyncKeyState"
+     },
+     "flagged_by": null
+    }
+   ],
+   "matched_a_flagged_string": [
+    "$f1"
+   ]
   },
   "ldpreload": {
    "file": "corpus/yara-rules/capabilities/capabilities.yar",
@@ -1502,15 +3636,320 @@
    ],
    "matched_a_flagged_string": []
   },
+  "network_dns": {
+   "file": "corpus/yara-rules/capabilities/capabilities.yar",
+   "score": 14,
+   "band": "low",
+   "benign_files": 4,
+   "strings": [
+    {
+     "identifier": "$c3",
+     "files": 4,
+     "example": {
+      "file": "/tmp/pew/x_cryptography-51.0.1-cp311-abi3-win_amd64/cryptography/hazmat/bindings/_rust.pyd",
+      "offset": 7890808,
+      "bytes": "getaddrinfo"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$f2",
+     "files": 4,
+     "example": {
+      "file": "/tmp/pew/x_cryptography-51.0.1-cp311-abi3-win_amd64/cryptography/hazmat/bindings/_rust.pyd",
+      "offset": 9815406,
+      "bytes": "WS2_32.dll"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c4",
+     "files": 3,
+     "example": {
+      "file": "/tmp/pew/x_cryptography-51.0.1-cp311-abi3-win_amd64/cryptography/hazmat/bindings/_rust.pyd",
+      "offset": 8523744,
+      "bytes": "gethostbyname"
+     },
+     "flagged_by": null
+    }
+   ],
+   "matched_a_flagged_string": []
+  },
+  "network_http": {
+   "file": "corpus/yara-rules/capabilities/capabilities.yar",
+   "score": 14,
+   "band": "low",
+   "benign_files": 1,
+   "strings": [
+    {
+     "identifier": "$c1",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_pywin32-312-cp311-cp311-win_amd64/win32/win32inet.pyd",
+      "offset": 31154,
+      "bytes": "InternetConnect"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c2",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_pywin32-312-cp311-cp311-win_amd64/win32/win32inet.pyd",
+      "offset": 31215,
+      "bytes": "InternetOpen"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c3",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_pywin32-312-cp311-cp311-win_amd64/win32/win32inet.pyd",
+      "offset": 31215,
+      "bytes": "InternetOpenUrl"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c4",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_pywin32-312-cp311-cp311-win_amd64/win32/win32inet.pyd",
+      "offset": 31371,
+      "bytes": "InternetReadFile"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c5",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_pywin32-312-cp311-cp311-win_amd64/win32/win32inet.pyd",
+      "offset": 31443,
+      "bytes": "InternetWriteFile"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$f1",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_pywin32-312-cp311-cp311-win_amd64/win32/win32inet.pyd",
+      "offset": 34008,
+      "bytes": "wininet.dll"
+     },
+     "flagged_by": null
+    }
+   ],
+   "matched_a_flagged_string": []
+  },
+  "network_smtp_raw": {
+   "file": "corpus/yara-rules/capabilities/capabilities.yar",
+   "score": 14,
+   "band": "low",
+   "benign_files": 1,
+   "strings": [
+    {
+     "identifier": "$s1",
+     "files": 1,
+     "example": {
+      "file": "/tmp/overmatch/corpus/public/curl-8.7.1/tests/data/test944",
+      "offset": 627,
+      "bytes": "MAIL FROM:"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$s2",
+     "files": 1,
+     "example": {
+      "file": "/tmp/overmatch/corpus/public/curl-8.7.1/tests/data/test944",
+      "offset": 659,
+      "bytes": "RCPT TO:"
+     },
+     "flagged_by": null
+    }
+   ],
+   "matched_a_flagged_string": []
+  },
+  "network_tcp_listen": {
+   "file": "corpus/yara-rules/capabilities/capabilities.yar",
+   "score": 14,
+   "band": "low",
+   "benign_files": 4,
+   "strings": [
+    {
+     "identifier": "$f1",
+     "files": 4,
+     "example": {
+      "file": "/tmp/pew/x_cryptography-51.0.1-cp311-abi3-win_amd64/cryptography/hazmat/bindings/_rust.pyd",
+      "offset": 9815406,
+      "bytes": "WS2_32.dll"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c1",
+     "files": 3,
+     "example": {
+      "file": "/tmp/pew/x_cryptography-51.0.1-cp311-abi3-win_amd64/cryptography/hazmat/bindings/_rust.pyd",
+      "offset": 7555396,
+      "bytes": "bind"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c10",
+     "files": 3,
+     "example": {
+      "file": "/tmp/pew/x_cryptography-51.0.1-cp311-abi3-win_amd64/cryptography/hazmat/bindings/_rust.pyd",
+      "offset": 7785199,
+      "bytes": "listen"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c2",
+     "files": 3,
+     "example": {
+      "file": "/tmp/pew/x_cryptography-51.0.1-cp311-abi3-win_amd64/cryptography/hazmat/bindings/_rust.pyd",
+      "offset": 7791320,
+      "bytes": "accept"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c3",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_pywin32-312-cp311-cp311-win_amd64/win32/win32file.pyd",
+      "offset": 84795,
+      "bytes": "GetAcceptExSockaddrs"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c4",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_pywin32-312-cp311-cp311-win_amd64/win32/win32file.pyd",
+      "offset": 84701,
+      "bytes": "AcceptEx"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c5",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_cryptography-51.0.1-cp311-abi3-win_amd64/cryptography/hazmat/bindings/_rust.pyd",
+      "offset": 8524592,
+      "bytes": "WSAStartup"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c7",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_cryptography-51.0.1-cp311-abi3-win_amd64/cryptography/hazmat/bindings/_rust.pyd",
+      "offset": 8241896,
+      "bytes": "WSASocket"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$f2",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_pywin32-312-cp311-cp311-win_amd64/win32/win32file.pyd",
+      "offset": 114706,
+      "bytes": "MSWSOCK.dll"
+     },
+     "flagged_by": null
+    }
+   ],
+   "matched_a_flagged_string": []
+  },
+  "network_tcp_socket": {
+   "file": "corpus/yara-rules/capabilities/capabilities.yar",
+   "score": 14,
+   "band": "low",
+   "benign_files": 3,
+   "strings": [
+    {
+     "identifier": "$c2",
+     "files": 3,
+     "example": {
+      "file": "/tmp/pew/x_cryptography-51.0.1-cp311-abi3-win_amd64/cryptography/hazmat/bindings/_rust.pyd",
+      "offset": 8212928,
+      "bytes": "socket"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c3",
+     "files": 3,
+     "example": {
+      "file": "/tmp/pew/x_cryptography-51.0.1-cp311-abi3-win_amd64/cryptography/hazmat/bindings/_rust.pyd",
+      "offset": 7890076,
+      "bytes": "send"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c6",
+     "files": 3,
+     "example": {
+      "file": "/tmp/pew/x_cryptography-51.0.1-cp311-abi3-win_amd64/cryptography/hazmat/bindings/_rust.pyd",
+      "offset": 6497076,
+      "bytes": "connect"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$f1",
+     "files": 3,
+     "example": {
+      "file": "/tmp/pew/x_cryptography-51.0.1-cp311-abi3-win_amd64/cryptography/hazmat/bindings/_rust.pyd",
+      "offset": 9815406,
+      "bytes": "WS2_32.dll"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c1",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_cryptography-51.0.1-cp311-abi3-win_amd64/cryptography/hazmat/bindings/_rust.pyd",
+      "offset": 8241896,
+      "bytes": "WSASocket"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c7",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_cryptography-51.0.1-cp311-abi3-win_amd64/cryptography/hazmat/bindings/_rust.pyd",
+      "offset": 8524592,
+      "bytes": "WSAStartup"
+     },
+     "flagged_by": null
+    }
+   ],
+   "matched_a_flagged_string": []
+  },
   "possible_includes_base64_packed_functions": {
    "file": "corpus/yara-rules/packers/Javascript_exploit_and_obfuscation.yar",
    "score": 17,
    "band": "low",
-   "benign_files": 7,
+   "benign_files": 9,
    "strings": [
     {
      "identifier": "$f",
-     "files": 7,
+     "files": 9,
      "example": {
       "file": "/usr/lib/x86_64-linux-gnu/libQt5Quick.so.5.15.3",
       "offset": 4697186,
@@ -1520,11 +3959,122 @@
     },
     {
      "identifier": "$fff",
-     "files": 7,
+     "files": 9,
      "example": {
       "file": "/usr/lib/x86_64-linux-gnu/libQt5Quick.so.5.15.3",
       "offset": 2841,
       "bytes": "FA0Q"
+     },
+     "flagged_by": null
+    }
+   ],
+   "matched_a_flagged_string": []
+  },
+  "powershell": {
+   "file": "corpus/yara-rules/maldocs/Maldoc_PowerPointMouse.yar",
+   "score": 52,
+   "band": "high",
+   "benign_files": 1,
+   "strings": [
+    {
+     "identifier": "$a",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_pywin32-312-cp311-cp311-win_amd64/pythonwin/scintilla.dll",
+      "offset": 1338808,
+      "bytes": "powershell"
+     },
+     "flagged_by": "OM105"
+    }
+   ],
+   "matched_a_flagged_string": [
+    "$a"
+   ]
+  },
+  "screenshot": {
+   "file": "corpus/yara-rules/capabilities/capabilities.yar",
+   "score": 34,
+   "band": "moderate",
+   "benign_files": 8,
+   "strings": [
+    {
+     "identifier": "$c2",
+     "files": 8,
+     "example": {
+      "file": "/tmp/pew/x_pillow-13.0.0-cp311-cp311-win_amd64/PIL/_imaging.cp311-win_amd64.pyd",
+      "offset": 2555214,
+      "bytes": "GetDC"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$d2",
+     "files": 8,
+     "example": {
+      "file": "/tmp/pew/x_pillow-13.0.0-cp311-cp311-win_amd64/PIL/_imaging.cp311-win_amd64.pyd",
+      "offset": 2450240,
+      "bytes": "User32.dll"
+     },
+     "flagged_by": "OM105"
+    },
+    {
+     "identifier": "$d1",
+     "files": 7,
+     "example": {
+      "file": "/tmp/pew/x_pillow-13.0.0-cp311-cp311-win_amd64/PIL/_imaging.cp311-win_amd64.pyd",
+      "offset": 2555720,
+      "bytes": "GDI32.dll"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c1",
+     "files": 4,
+     "example": {
+      "file": "/tmp/pew/x_pillow-13.0.0-cp311-cp311-win_amd64/PIL/_imaging.cp311-win_amd64.pyd",
+      "offset": 2555586,
+      "bytes": "BitBlt"
+     },
+     "flagged_by": null
+    }
+   ],
+   "matched_a_flagged_string": [
+    "$d2"
+   ]
+  },
+  "spreading_share": {
+   "file": "corpus/yara-rules/capabilities/capabilities.yar",
+   "score": 14,
+   "band": "low",
+   "benign_files": 1,
+   "strings": [
+    {
+     "identifier": "$c1",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_pywin32-312-cp311-cp311-win_amd64/win32/win32net.pyd",
+      "offset": 45856,
+      "bytes": "NetShareGetInfo"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c2",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_pywin32-312-cp311-cp311-win_amd64/win32/win32net.pyd",
+      "offset": 45824,
+      "bytes": "NetShareEnum"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$f1",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_pywin32-312-cp311-cp311-win_amd64/win32/win32net.pyd",
+      "offset": 64376,
+      "bytes": "NETAPI32.dll"
      },
      "flagged_by": null
     }
@@ -1554,11 +4104,11 @@
    "file": "corpus/yara-rules/utils/url.yar",
    "score": 32,
    "band": "moderate",
-   "benign_files": 68,
+   "benign_files": 208,
    "strings": [
     {
      "identifier": "$url_regex",
-     "files": 68,
+     "files": 208,
      "example": {
       "file": "/usr/bin/bash",
       "offset": 1109081,
@@ -1582,6 +4132,243 @@
       "file": "/usr/bin/xfce4-display-settings",
       "offset": 343064,
       "bytes": "VMware"
+     },
+     "flagged_by": null
+    }
+   ],
+   "matched_a_flagged_string": []
+  },
+  "win_files_operation": {
+   "file": "corpus/yara-rules/capabilities/capabilities.yar",
+   "score": 14,
+   "band": "low",
+   "benign_files": 9,
+   "strings": [
+    {
+     "identifier": "$c1",
+     "files": 9,
+     "example": {
+      "file": "/tmp/pew/x_cryptography-51.0.1-cp311-abi3-win_amd64/cryptography/hazmat/bindings/_rust.pyd",
+      "offset": 9816400,
+      "bytes": "WriteFile"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c3",
+     "files": 9,
+     "example": {
+      "file": "/tmp/pew/x_cryptography-51.0.1-cp311-abi3-win_amd64/cryptography/hazmat/bindings/_rust.pyd",
+      "offset": 9816400,
+      "bytes": "WriteFile"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$f1",
+     "files": 9,
+     "example": {
+      "file": "/tmp/pew/x_cryptography-51.0.1-cp311-abi3-win_amd64/cryptography/hazmat/bindings/_rust.pyd",
+      "offset": 9816958,
+      "bytes": "KERNEL32.dll"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c9",
+     "files": 8,
+     "example": {
+      "file": "/tmp/pew/x_cryptography-51.0.1-cp311-abi3-win_amd64/cryptography/hazmat/bindings/_rust.pyd",
+      "offset": 9816306,
+      "bytes": "FindClose"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c2",
+     "files": 7,
+     "example": {
+      "file": "/tmp/pew/x_pillow-13.0.0-cp311-cp311-win_amd64/PIL/_imaging.cp311-win_amd64.pyd",
+      "offset": 2554494,
+      "bytes": "SetFilePointer"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c4",
+     "files": 7,
+     "example": {
+      "file": "/tmp/pew/x_pillow-13.0.0-cp311-cp311-win_amd64/PIL/_imaging.cp311-win_amd64.pyd",
+      "offset": 2554482,
+      "bytes": "ReadFile"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c11",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_pywin32-312-cp311-cp311-win_amd64/win32/win32file.pyd",
+      "offset": 87721,
+      "bytes": "CopyFile"
+     },
+     "flagged_by": null
+    }
+   ],
+   "matched_a_flagged_string": []
+  },
+  "win_hook": {
+   "file": "corpus/yara-rules/antidebug_antivm/antidebug_antivm.yar",
+   "score": 34,
+   "band": "moderate",
+   "benign_files": 1,
+   "strings": [
+    {
+     "identifier": "$c3",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_pywin32-312-cp311-cp311-win_amd64/pythonwin/win32ui.pyd",
+      "offset": 961358,
+      "bytes": "CallNextHookEx"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$f1",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_pywin32-312-cp311-cp311-win_amd64/pythonwin/win32ui.pyd",
+      "offset": 962040,
+      "bytes": "USER32.dll"
+     },
+     "flagged_by": "OM105"
+    }
+   ],
+   "matched_a_flagged_string": [
+    "$f1"
+   ]
+  },
+  "win_mutex": {
+   "file": "corpus/yara-rules/capabilities/capabilities.yar",
+   "score": 29,
+   "band": "moderate",
+   "benign_files": 4,
+   "strings": [
+    {
+     "identifier": "$c1",
+     "files": 4,
+     "example": {
+      "file": "/tmp/pew/x_cryptography-51.0.1-cp311-abi3-win_amd64/cryptography/hazmat/bindings/_rust.pyd",
+      "offset": 9816806,
+      "bytes": "CreateMutex"
+     },
+     "flagged_by": null
+    }
+   ],
+   "matched_a_flagged_string": []
+  },
+  "win_registry": {
+   "file": "corpus/yara-rules/capabilities/capabilities.yar",
+   "score": 14,
+   "band": "low",
+   "benign_files": 9,
+   "strings": [
+    {
+     "identifier": "$c3",
+     "files": 9,
+     "example": {
+      "file": "/tmp/pew/x_pywin32-312-cp311-cp311-win_amd64/isapi/PyISAPI_loader.dll",
+      "offset": 54790,
+      "bytes": "RegCloseKey"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c6",
+     "files": 9,
+     "example": {
+      "file": "/tmp/pew/x_pywin32-312-cp311-cp311-win_amd64/isapi/PyISAPI_loader.dll",
+      "offset": 54790,
+      "bytes": "RegCloseKey"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$f1",
+     "files": 9,
+     "example": {
+      "file": "/tmp/pew/x_pywin32-312-cp311-cp311-win_amd64/isapi/PyISAPI_loader.dll",
+      "offset": 54826,
+      "bytes": "ADVAPI32.dll"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c1",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_pywin32-312-cp311-cp311-win_amd64/win32/win32help.pyd",
+      "offset": 42504,
+      "bytes": "RegQueryValueExA"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c2",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_pywin32-312-cp311-cp311-win_amd64/win32/win32help.pyd",
+      "offset": 42524,
+      "bytes": "RegOpenKeyExA"
+     },
+     "flagged_by": null
+    }
+   ],
+   "matched_a_flagged_string": []
+  },
+  "win_token": {
+   "file": "corpus/yara-rules/capabilities/capabilities.yar",
+   "score": 14,
+   "band": "low",
+   "benign_files": 6,
+   "strings": [
+    {
+     "identifier": "$c3",
+     "files": 6,
+     "example": {
+      "file": "/tmp/pew/x_pyinstaller-6.22.3-py3-none-win_amd64/PyInstaller/bootloader/Windows-64bit-intel/run.exe",
+      "offset": 293942,
+      "bytes": "OpenProcessToken"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$f1",
+     "files": 6,
+     "example": {
+      "file": "/tmp/pew/x_pyinstaller-6.22.3-py3-none-win_amd64/PyInstaller/bootloader/Windows-64bit-intel/run.exe",
+      "offset": 294064,
+      "bytes": "ADVAPI32.dll"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c1",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_pywin32-312-cp311-cp311-win_amd64/win32/win32security.pyd",
+      "offset": 77751,
+      "bytes": "DuplicateTokenEx"
+     },
+     "flagged_by": null
+    },
+    {
+     "identifier": "$c2",
+     "files": 1,
+     "example": {
+      "file": "/tmp/pew/x_pywin32-312-cp311-cp311-win_amd64/win32/win32security.pyd",
+      "offset": 74844,
+      "bytes": "AdjustTokenPrivileges"
      },
      "flagged_by": null
     }

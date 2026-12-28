@@ -24,6 +24,7 @@ import functools
 import json
 import os
 import re
+import subprocess
 import sys
 import time
 
@@ -1195,12 +1196,46 @@ def sarif_payload(shown):
     }
 
 
+RULE_SUFFIXES = ("*.yar", "*.yara")
+
+
+def changed_rule_files(ref: str):
+    """The rule files that differ from a git ref, plus the ones git does not track yet.
+
+    This is the CI gate without a workflow file: a rule file that arrives in a change is
+    the one nobody has linted, and the whole corpus is too slow and too noisy to lint on
+    every commit. Returns None when the question cannot be answered (not a repository, or
+    a ref git does not know), so the caller can exit 2 with a message rather than lint
+    nothing and report success.
+    """
+    def git(*args):
+        return subprocess.run(["git"] + list(args), capture_output=True, text=True)
+
+    inside = git("rev-parse", "--is-inside-work-tree")
+    if inside.returncode != 0:
+        sys.stderr.write("overmatch: --changed needs a git repository; %s is not inside one\n"
+                         % os.getcwd())
+        return None
+    tracked = git("diff", "--name-only", "--diff-filter=d", ref, "--", *RULE_SUFFIXES)
+    if tracked.returncode != 0:
+        detail = (tracked.stderr or "").strip().splitlines()
+        sys.stderr.write("overmatch: cannot diff against %r: %s\n"
+                         % (ref, detail[-1] if detail else "git refused the ref"))
+        return None
+    untracked = git("ls-files", "--others", "--exclude-standard", "--", *RULE_SUFFIXES)
+    names = set(tracked.stdout.splitlines()) | set(untracked.stdout.splitlines())
+    return sorted(name for name in names if os.path.isfile(name))
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(
         prog="overmatch",
         description="Lint YARA rules for properties that make them match benign files.",
     )
-    ap.add_argument("paths", nargs="+", help="rule file or directory of .yar/.yara files")
+    ap.add_argument("paths", nargs="*", help="rule file or directory of .yar/.yara files")
+    ap.add_argument("--changed", default=None, metavar="REF",
+                    help="lint only the .yar/.yara files that differ from REF, "
+                         "e.g. origin/main; exits 0 when none do")
     out = ap.add_mutually_exclusive_group()
     out.add_argument("--json", action="store_true", help="machine-readable output")
     out.add_argument("--sarif", action="store_true",
@@ -1214,6 +1249,23 @@ def main(argv=None) -> int:
                     help="compare against a file from --write-baseline; with --fail-on, only new or worse rules fail")
     ap.add_argument("--version", action="version", version=f"overmatch {VERSION}")
     args = ap.parse_args(argv)
+
+    if args.changed:
+        if args.paths:
+            ap.error("give paths or --changed, not both")
+        picked = changed_rule_files(args.changed)
+        if picked is None:
+            return 2
+        if not picked:
+            sys.stderr.write("no .yar or .yara file differs from %s: nothing to lint\n" % args.changed)
+            return 0
+        # stderr, because this line would otherwise sit in front of --json or --sarif
+        # and break every consumer of them.
+        sys.stderr.write("linting %d rule file(s) that differ from %s\n"
+                         % (len(picked), args.changed))
+        args.paths = picked
+    elif not args.paths:
+        ap.error("give a path to lint, or --changed REF to lint what a change touches")
 
     results = []
     for path in args.paths:

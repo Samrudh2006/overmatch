@@ -111,7 +111,15 @@ overmatch rules/ --benign /path/to/clean/files
 # what is new or worse tomorrow
 overmatch rules/ --write-baseline lint-baseline.json
 overmatch rules/ --baseline lint-baseline.json --fail-on high
+
+# lint only what a change touches: the rule files that differ from a git ref,
+# plus the ones git does not track yet. Nothing changed exits 0.
+overmatch --changed origin/main --fail-on high
 ```
+
+`--changed` is the gate without a workflow file: it asks git which rule files differ
+from the ref you name, lints those, and passes when the answer is none. It needs a git
+repository and a ref git knows; anything else exits 2 with the reason.
 
 The linter is standard-library Python 3.10+. It runs on Windows, Linux and Termux.
 `--benign` needs `yara-python`, and nothing else does.

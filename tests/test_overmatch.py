@@ -318,6 +318,71 @@ class BracesInStrings(unittest.TestCase):
         self.assertEqual([r[0] for r in overmatch.find_rules(text)], ["A", "B"])
 
 
+class ChangedMode(unittest.TestCase):
+    """--changed lints what a git ref differs from, and says so when the answer is none.
+
+    It exists so a repository can gate rule changes without a workflow file. The three
+    behaviours that matter are pinned: nothing changed exits 0 rather than failing on an
+    empty list, a new rule file is found even though git does not track it yet, and a
+    ref git does not know exits 2 instead of linting nothing and reporting success.
+    """
+
+    def setUp(self):
+        import tempfile
+        self.tmp = tempfile.TemporaryDirectory()
+        self.repo = self.tmp.name
+        self.git("init", "-q", ".")
+        self.git("config", "user.email", "t@example.invalid")
+        self.git("config", "user.name", "t")
+        with open(os.path.join(HERE, "fixtures", "good.yar"), encoding="utf-8") as fh:
+            good = fh.read()
+        with open(os.path.join(self.repo, "good.yar"), "w", encoding="utf-8") as fh:
+            fh.write(good)
+        self.git("add", ".")
+        self.git("commit", "-qm", "base")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def git(self, *args):
+        subprocess.run(["git"] + list(args), cwd=self.repo, check=True,
+                       capture_output=True, text=True)
+
+    def run_cli(self, *args):
+        return subprocess.run([sys.executable, os.path.join(ROOT, "overmatch.py")] + list(args),
+                              cwd=self.repo, capture_output=True, text=True)
+
+    def write_bad_rule(self, name="new.yar"):
+        with open(os.path.join(self.repo, name), "w", encoding="utf-8") as fh:
+            fh.write('rule New_Bad\n{\n    strings:\n        $a = "MZ"\n    condition:\n        $a\n}\n')
+
+    def test_nothing_changed_exits_zero(self):
+        proc = self.run_cli("--changed", "HEAD", "--fail-on", "high")
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertIn("nothing to lint", proc.stderr)
+
+    def test_an_untracked_rule_file_is_linted_and_can_fail_the_gate(self):
+        self.write_bad_rule()
+        proc = self.run_cli("--changed", "HEAD", "--fail-on", "high")
+        self.assertEqual(proc.returncode, 1, proc.stderr)
+        self.assertIn("New_Bad", proc.stdout)
+
+    def test_the_machine_formats_stay_parseable(self):
+        self.write_bad_rule()
+        for flag in ("--json", "--sarif"):
+            proc = self.run_cli("--changed", "HEAD", flag)
+            json.loads(proc.stdout)  # the "linting N file(s)" line must not land here
+
+    def test_an_unknown_ref_is_a_usage_error(self):
+        proc = self.run_cli("--changed", "no-such-ref")
+        self.assertEqual(proc.returncode, 2)
+        self.assertIn("cannot diff against", proc.stderr)
+
+    def test_paths_and_changed_together_are_refused(self):
+        proc = self.run_cli("good.yar", "--changed", "HEAD")
+        self.assertEqual(proc.returncode, 2)
+
+
 class LineNumbers(unittest.TestCase):
     """A finding has to say where in the file its rule lives.
 

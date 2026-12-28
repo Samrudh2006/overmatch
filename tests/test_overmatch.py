@@ -141,6 +141,33 @@ class FixtureTests(unittest.TestCase):
             self.assertIn("worse", proc.stdout)
             self.assertIn("Adoptable", proc.stdout)
 
+    def test_a_bad_baseline_is_a_usage_error_not_a_traceback(self):
+        """The flag a CI script passes must fail cleanly when it points at nothing.
+
+        Passing a path that is not a baseline (a README, a truncated file) used to
+        raise a NameError and print a stack trace; a reader cannot act on that, and
+        exit code 2 is what the tool documents for a usage or read error.
+        """
+        import subprocess
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            rule = os.path.join(tmp, "r.yar")
+            with open(rule, "w", encoding="utf-8") as fh:
+                fh.write('rule R : t\n{\n    meta:\n        description = "x"\n'
+                         '    strings:\n        $a = "a long enough marker"\n'
+                         '    condition:\n        $a and filesize < 1MB\n}\n')
+            not_a_baseline = os.path.join(tmp, "notes.txt")
+            with open(not_a_baseline, "w", encoding="utf-8") as fh:
+                fh.write("this is not json\n")
+            for path in (not_a_baseline, os.path.join(tmp, "missing.json")):
+                proc = subprocess.run(
+                    [sys.executable, os.path.join(ROOT, "overmatch.py"), rule, "--baseline", path],
+                    capture_output=True, text=True)
+                self.assertEqual(proc.returncode, 2, proc.stdout + proc.stderr)
+                self.assertIn("cannot use the baseline", proc.stderr)
+                self.assertNotIn("Traceback", proc.stderr)
+
     def test_score_is_capped(self):
         text = """
 rule Everything : t

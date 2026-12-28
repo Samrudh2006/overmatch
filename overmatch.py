@@ -805,7 +805,10 @@ def compare_baseline(path: str, results: list) -> dict:
     or arrived since the baseline was written.
     """
     with open(path, encoding="utf-8") as fh:
-        recorded = (json.load(fh) or {}).get("rules") or {}
+        payload = json.load(fh)
+    if not isinstance(payload, dict) or not isinstance(payload.get("rules"), dict):
+        raise ValueError("no \"rules\" object in it: a baseline comes from --write-baseline")
+    recorded = payload["rules"]
     report = {"baseline": path, "new": [], "worse": [], "same": 0, "better": [], "absent": 0}
     seen = set()
     for r in results:
@@ -1134,7 +1137,17 @@ def main(argv=None) -> int:
         sys.stderr.write("overmatch: baseline written for %d rules to %s\n"
                          % (written, args.write_baseline))
 
-    report = compare_baseline(args.baseline, results) if args.baseline else None
+    if args.baseline:
+        try:
+            report = compare_baseline(args.baseline, results)
+        except (OSError, ValueError) as exc:
+            # A wrong path or a file that is not a baseline is a usage error, not a
+            # traceback: this is the flag a CI script passes, so the message has to
+            # say what to do instead of showing a stack.
+            sys.stderr.write("overmatch: cannot use the baseline %s: %s\n" % (args.baseline, exc))
+            return 2
+    else:
+        report = None
 
     floor = BAND_ORDER[args.min_band]
     shown = [r for r in results if BAND_ORDER[r["band"]] >= floor]

@@ -120,6 +120,30 @@ Browser build: open the [live page](https://samrudh2006.github.io/overmatch/) an
 a rule. It runs in the page, nothing is uploaded. `node tests/parity.mjs` checks that the
 browser build and the CLI report the same findings on the same fixtures.
 
+## The JSON it writes
+
+`--json` writes one object. This is the contract a consumer codes against, and
+`scripts/check_json_docs.py` fails if this section and the output drift apart.
+
+| Key | What it holds |
+| --- | --- |
+| `tool`, `version` | `"overmatch"` and the version string |
+| `summary` | `rules`, `flagged`, `flagged_pct`, `bands` (low/moderate/high/severe), `by_finding` (one count per finding id), `mean_score` |
+| `rules` | one object per rule at or above `--min-band` |
+| `baseline` | only with `--baseline`: `new`, `worse`, `same`, `better`, `absent` |
+
+`summary` counts **every rule linted**, not only the ones `--min-band` shows: a
+percentage computed from `rules[]` after filtering would be the percentage of what
+you asked to see, not of the rule set. Each row in `rules` carries `rule`, `tags`,
+`strings` (a count), `score`, `band`, `findings`, `structure`, and `file` (the CLI
+knows the path; the browser build does not). Each finding carries `id`, `title`,
+`severity`, `weight`, `why`, `fix`, `detail` and `evidence`; `structure` is a list
+of `{code, detail}` for the four "would not compile" codes.
+
+The report the page downloads is the same object plus a `source` block (input
+sha256, length, lint time, when), and without `file`. The test in
+`tests/parity.mjs` checks the numbers; this section is what a consumer reads.
+
 ## What no other tool does
 
 - **A score with a published formula.** Every property has a weight, the weights sum to a

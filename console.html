@@ -125,6 +125,13 @@ td.f{word-break:break-word;max-width:250px;color:var(--soft)}
   every finding with the property, the evidence and the fix. Nothing is uploaded, nothing is compiled, and there is no key and no sign-in. What the page can tell you is whether a rule is structurally broken (no condition, a string used but never defined, a duplicate identifier); that is a subset of what libyara rejects, and it is labelled as such.
   The same checks and the same weights are in <code class="mono">overmatch.py</code>, so the number you get here is the number the CLI gives you.</p>
 
+  <noscript>
+    <p class="lede" style="margin:14px 0 0;padding:12px 14px;border-left:3px solid #E2542B;background:#fbf3ef">
+    This linter runs in your browser, and JavaScript is off, so the box below will not score anything.
+    Nothing is broken: the page just cannot compute here. The same checks and weights are in
+    <code class="mono">overmatch.py</code> - <code class="mono">pip install git+https://github.com/Samrudh2006/overmatch.git</code>
+    then <code class="mono">overmatch your-rule.yar</code> gives the same score on the command line.</p>
+  </noscript>
   <div class="panel">
     <div class="panel-head"><span>your rule source</span><span class="spacer"></span><span>paste one or many</span></div>
     <label for="rules" class="hidden">YARA rule source</label>
@@ -178,11 +185,14 @@ td.f{word-break:break-word;max-width:250px;color:var(--soft)}
     </div>
     <p class="swipe-hint">seven columns do not fit a phone - swipe the table sideways</p>
   </div>
-  <p class="note">The slice is nine of the 18,537 rules across 566 files in the Yara-Rules corpus the measurement names,
-  pinned at commit <code class="mono">0f93570</code>. The nine are the top offenders the committed results list, not a random sample.
-  The full corpus lives at <a href="https://github.com/Yara-Rules/rules">github.com/Yara-Rules/rules</a> and the whole measurement is in
-  <code class="mono">results/measurement.json</code>. A slice is enough to check that the linter still produces the published scores;
-  it is not enough to re-derive the corpus-wide rate, and this page does not claim to.</p>
+  <p class="note">The slice is nine of the 18,825 rules the measurement names, all nine from the
+  Yara-Rules corpus (566 files, pinned at commit <code class="mono">0f93570</code>); the other corpus,
+  signature-base at <code class="mono">a64d708</code>, contributes the remaining 756 files. The nine are
+  the top offenders the committed results list, not a random sample. The full corpora live at
+  <a href="https://github.com/Yara-Rules/rules">github.com/Yara-Rules/rules</a> and
+  <a href="https://github.com/Neo23x0/signature-base">Neo23x0/signature-base</a>, and the whole measurement is in
+  <code class="mono">results/measurement.json</code>. A slice is enough to check that the linter still produces
+  the published scores; it is not enough to re-derive the corpus-wide rate, and this page does not claim to.</p>
   <p class="note">What this console cannot do: compile a rule (no libyara in the browser), or scan a directory of your files
   (<code class="mono">--benign</code>). Both are in the CLI, and <a href="./index.html#limits">the page</a> says why.</p>
 </div></main>

@@ -97,6 +97,13 @@
   </div>
   <p style="margin:10px 0 0;font:13px/1.55 var(--sans);color:var(--muted)">The console takes a rule you paste and returns its score, its band and every finding with the fix, computed in your tab: no key, no sign-in, nothing uploaded. It also re-lints nine rules from the committed measurement and checks each score against the results file. The box below does the same, in place.</p>
 
+  <noscript>
+    <p class="lede" style="margin:14px 0 0;padding:12px 14px;border-left:3px solid #E2542B;background:#fbf3ef">
+    This linter runs in your browser, and JavaScript is off, so the box below will not score anything.
+    Nothing is broken: the page just cannot compute here. The same checks and weights are in
+    <code class="mono">overmatch.py</code> - <code class="mono">pip install git+https://github.com/Samrudh2006/overmatch.git</code>
+    then <code class="mono">overmatch your-rule.yar</code> gives the same score on the command line.</p>
+  </noscript>
   <div class="tool" id="tool">
     <div class="panel">
       <div class="panel-head">

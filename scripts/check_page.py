@@ -283,6 +283,17 @@ def main() -> int:
             if row not in facts:
                 problems.append("FACTS.md does not state the rejected-file breakdown row %r" % row)
 
+    # console.html states the corpus size in its own sentence, and nothing read
+    # that file: it said "nine of the 18,537 rules" for a full measurement after
+    # the parser fix had moved the corpus to 18,825.
+    console_path = os.path.join(ROOT, "console.html")
+    if os.path.exists(console_path):
+        with open(console_path, encoding="utf-8") as fh:
+            console = fh.read()
+        sentence = "nine of the %s rules" % "{:,}".format(totals["rules"])
+        if sentence not in console:
+            problems.append("console.html does not state the corpus size as %r" % sentence)
+
     # A benign-corpus size stated anywhere in prose must be the scanned size. The
     # limits sentence in README.md said 499 files for several runs after the set
     # grew to 700, because the only guard read one page phrasing.

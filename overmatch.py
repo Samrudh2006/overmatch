@@ -713,6 +713,25 @@ def lint_text(text: str) -> list:
     return results
 
 
+INCLUDE_LINE = re.compile(r'(?m)^[ \t]*include[ \t]+"([^"]+)"')
+
+
+def includes_in(path: str):
+    """The files a rule file pulls in with include "...", in order.
+
+    overmatch reads rule source; it does not follow includes, because the included
+    file is linted on its own when the corpus is walked. That is right, but it left
+    a confusing output: every index file in both corpora lints to "no rules found",
+    which reads like an empty file rather than a file whose rules live elsewhere.
+    """
+    try:
+        with open(path, "r", encoding="utf-8", errors="replace") as fh:
+            text = fh.read()
+    except OSError:
+        return []
+    return INCLUDE_LINE.findall(text)
+
+
 def lint_path(path: str) -> list:
     results = []
     if os.path.isdir(path):
@@ -970,6 +989,17 @@ def main(argv=None) -> int:
 
     if not results:
         sys.stderr.write("overmatch: no rules found\n")
+        for path in args.paths:
+            if not os.path.isfile(path):
+                continue
+            includes = includes_in(path)
+            if not includes:
+                continue
+            shown = ", ".join(includes[:4]) + (", ..." if len(includes) > 4 else "")
+            sys.stderr.write(
+                "  %s includes %d file(s) and defines no rule of its own: %s\n"
+                "  overmatch does not follow include directives; lint the included files "
+                "directly, or point it at the directory.\n" % (path, len(includes), shown))
         return 2
 
     if args.benign:

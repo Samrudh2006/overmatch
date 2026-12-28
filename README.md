@@ -159,7 +159,9 @@ that scores low can still be wrong for reasons no linter sees.
 ## Limits
 
 - It reads rule source with a small state machine. It is not a YARA parser and it does not
-  compile rules, so a rule that libyara rejects can still be linted. Four structural errors are
+  compile rules, so a rule that libyara rejects can still be linted. It does not follow
+  `include` directives either: an index file lints to no rules, and the CLI says which files
+  it includes so that is not mistaken for an empty file. Four structural errors are
   named separately because they are definite: no condition section (`Y001`), a strings section
   that defines no string (`Y002`), a duplicate string identifier (`Y003`), and a condition that
   uses a string that is not defined (`Y004`). That is a subset of what libyara rejects, not a

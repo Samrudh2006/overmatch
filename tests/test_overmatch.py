@@ -71,6 +71,29 @@ class FixtureTests(unittest.TestCase):
                 self.fail("%s: %s is reported as %s and libyara compiles it"
                           % (name, rule_name, ", ".join(codes)))
 
+    def test_an_index_file_says_where_its_rules_are(self):
+        """An include-only file is not empty, and "no rules found" alone reads like one.
+
+        Every index file in both corpora lints to zero rules, because the rules it
+        names are linted as their own files. The message has to say that instead of
+        leaving a reader to conclude the file is blank.
+        """
+        import subprocess
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            index = os.path.join(tmp, "index.yar")
+            with open(index, "w", encoding="utf-8") as fh:
+                fh.write('include "one.yar"\ninclude "two.yar"\n')
+            proc = subprocess.run(
+                [sys.executable, os.path.join(ROOT, "overmatch.py"), index],
+                capture_output=True, text=True)
+        self.assertEqual(proc.returncode, 2, proc.stderr)
+        self.assertIn("no rules found", proc.stderr)
+        self.assertIn("includes 2 file(s)", proc.stderr)
+        self.assertIn("one.yar", proc.stderr)
+        self.assertIn("does not follow include directives", proc.stderr)
+
     def test_score_is_capped(self):
         text = """
 rule Everything : t

@@ -90,7 +90,7 @@
     Every finding carries a severity, a weight and a fix. It reads rule source, so it works on a rule you have not compiled yet.
   </p>
 
-<div class="scoreline"><div><b>18,825<small> rules</small></b><i>linted from 1,322 rule files, 1,251 compiled</i><span>two pinned public corpora. Linted 28 Dec, compiled 28 Dec</span></div><div><b>10,136<small> flagged</small></b><i>53.8% of 18,825 rules</i><span>at least one overmatching property, lint re-run 28 Dec</span></div><div><b>87<small> of 18,825 rules</small></b><i>fired on 699 benign files</i><span>0.5% of the corpus, every file pinned by sha256. An existence proof, not a rate. Scan run 28 Dec</span></div></div>
+<div class="scoreline"><div><b>18,825<small> rules</small></b><i>linted from 1,322 rule files, 1,251 compiled</i><span>two pinned public corpora. Linted 28 Dec, compiled 28 Dec</span></div><div><b>10,121<small> flagged</small></b><i>53.8% of 18,825 rules</i><span>at least one overmatching property, lint re-run 28 Dec</span></div><div><b>87<small> of 18,825 rules</small></b><i>fired on 699 benign files</i><span>0.5% of the corpus, every file pinned by sha256. An existence proof, not a rate. Scan run 28 Dec</span></div></div>
   <div class="actions" style="padding:0 0 26px">
     <a class="btn-primary" href="./console.html" style="font:600 13px/1 var(--sans);padding:12px 18px;background:var(--hot);color:#fbfbfc;border-radius:2px;text-decoration:none">Lint your own rule</a>
     <a href="https://github.com/Samrudh2006/overmatch" style="font:600 13px/1 var(--sans);padding:12px 18px;border:1px solid var(--line2);border-radius:2px;text-decoration:none;color:var(--fg)">Read the source</a>
@@ -141,7 +141,7 @@
 
   <p class="sub" style="margin-top:-26px">
     The linter above is <code>app.js</code>, the same checks and the same weights as <code>overmatch.py</code>.
-    <code>node tests/parity.mjs</code> runs both over 12 fixtures and 24 rules: <strong>0 mismatches</strong>.
+    <code>node tests/parity.mjs</code> runs both over 12 fixtures and 27 rules: <strong>0 mismatches</strong>.
   </p>
 
   <section class="mech-sec" id="mechanisms">
@@ -228,7 +228,7 @@ python3 overmatch.py rules/ --baseline base.json --fail-on high</pre>
           prints. So this page does not claim a comparison with <code>-w</code>, and the honest comparison it can
           make is the one below. The nine highest-scoring rules carry between 1 and 62 strings and between 4 and
           526 bytes of literal, 99 strings and 830 literal bytes in total, against a corpus mean score of
-          21.3 across 18,825 rules, 10,136 of them flagged. A band says how much a rule matches; a compiler warning
+          21.3 across 18,825 rules, 10,121 of them flagged. A band says how much a rule matches; a compiler warning
           says how expensive it is to run. They are different measurements and this page only makes the first.
         </p>
       </div>
@@ -247,7 +247,7 @@ python3 overmatch.py rules/ --baseline base.json --fail-on high</pre>
   </footer>
 
 </div>
-<script src="app.js?v=f1054f46eb"></script>
+<script src="app.js?v=31af1e3bcb"></script>
 <script>
 (function(){
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;

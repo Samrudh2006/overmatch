@@ -33,6 +33,12 @@
       [
         "Y003"
       ]
+    ],
+    [
+      "Offset_Of_A_String_That_Does_Not_Exist",
+      [
+        "Y004"
+      ]
     ]
   ],
   "comments.yar": [
@@ -104,6 +110,14 @@
     ],
     [
       "Any_Of_Them_Covers_All",
+      []
+    ],
+    [
+      "Offset_Operator_Counts_As_A_Reference",
+      []
+    ],
+    [
+      "Count_Operator_Counts_As_A_Reference",
       []
     ]
   ],

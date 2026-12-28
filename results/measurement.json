@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-28T04:12:03Z",
+  "generated": "2026-12-28T09:16:05Z",
   "tool": {
     "name": "overmatch",
     "version": "1.0.0"
@@ -7,28 +7,28 @@
   "libyara": "4.5.4",
   "stages": {
     "lint": {
-      "run": "2026-12-28T04:12:03Z",
+      "run": "2026-12-28T09:16:05Z",
       "mode": "full",
       "linter": {
         "name": "overmatch",
         "version": "1.0.0"
       },
       "linter_source": {
-        "commit": "86c5fd2327ccbae33a3b3c14b35417c781b97e51",
+        "commit": "a2aef90aa8bd9f5ae44ed24bcbe619a4b073f622",
         "dirty_worktree": true
       },
       "rule_files": 1322,
       "rules": 18825
     },
     "compile": {
-      "run": "2026-12-28T04:11:54Z"
+      "run": "2026-12-28T09:15:54Z"
     },
     "scan": {
-      "run": "2026-12-28T04:11:54Z",
+      "run": "2026-12-28T09:15:55Z",
       "rebuilt_from_cache": false
     },
     "literal_check": {
-      "run": "2026-12-28T04:12:03Z"
+      "run": "2026-12-28T09:16:04Z"
     }
   },
   "corpora": {
@@ -52,35 +52,35 @@
   },
   "bands": {
     "low": {
-      "rules": 8689,
+      "rules": 8704,
       "matched_benign": 45,
       "pct": 0.5
     },
     "moderate": {
-      "rules": 9296,
+      "rules": 9285,
       "matched_benign": 33,
       "pct": 0.4
     },
     "high": {
-      "rules": 773,
+      "rules": 771,
       "matched_benign": 9,
       "pct": 1.2
     },
     "severe": {
-      "rules": 67,
+      "rules": 65,
       "matched_benign": 0,
       "pct": 0.0
     }
   },
   "summary": {
     "rules": 18825,
-    "flagged": 10136,
+    "flagged": 10121,
     "flagged_pct": 53.8,
     "bands": {
-      "low": 8689,
-      "moderate": 9296,
-      "high": 773,
-      "severe": 67
+      "low": 8704,
+      "moderate": 9285,
+      "high": 771,
+      "severe": 65
     },
     "by_finding": {
       "OM101": 256,
@@ -94,7 +94,7 @@
       "OM109": 9889,
       "OM110": 10386,
       "OM112": 14,
-      "OM113": 289,
+      "OM113": 0,
       "OM111": 0
     },
     "mean_score": 21.3
@@ -107,10 +107,10 @@
     "rules_matching_any": 87,
     "pct_rules_matching_any": 0.5,
     "high_matching": 9,
-    "high_total": 840,
+    "high_total": 836,
     "high_pct": 1.1,
     "low_matching": 45,
-    "low_total": 8689,
+    "low_total": 8704,
     "low_pct": 0.5
   },
   "by_finding_benign": {
@@ -227,10 +227,10 @@
     "OM113": {
       "title": "String is defined but the condition never references it",
       "severity": "low",
-      "rules_with": 98,
+      "rules_with": 0,
       "matched_with": 0,
       "pct_with": 0.0,
-      "rules_without": 18727,
+      "rules_without": 18825,
       "matched_without": 87,
       "pct_without": 0.5
     },

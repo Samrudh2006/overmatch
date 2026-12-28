@@ -61,6 +61,15 @@
    [
     "OM103"
    ]
+  ],
+  [
+   "Offset_Of_A_String_That_Does_Not_Exist",
+   27,
+   "moderate",
+   [
+    "OM103",
+    "OM108"
+   ]
   ]
  ],
  "comments.yar": [
@@ -185,6 +194,18 @@
   ],
   [
    "Any_Of_Them_Covers_All",
+   0,
+   "low",
+   []
+  ],
+  [
+   "Offset_Operator_Counts_As_A_Reference",
+   0,
+   "low",
+   []
+  ],
+  [
+   "Count_Operator_Counts_As_A_Reference",
    0,
    "low",
    []

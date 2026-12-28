@@ -411,6 +411,8 @@
       /* A wildcard reference ($b*) matches every identifier with that prefix,
          so it is only undefined when no string carries the prefix. */
       var used = condition.match(/\$[A-Za-z0-9_]+\*?|\$\*/g) || [];
+      /* @id, #id and !id name a string too. */
+      (condition.match(/[@#!]([A-Za-z0-9_]+)/g) || []).forEach(function (m) { used.push("$" + m.slice(1)); });
       var missing = [];
       used.forEach(function (u) {
         var gone;
@@ -493,6 +495,8 @@
       var coversAll = /\b(?:all|any|\d+)\s+of\s+them\b/.test(cond) || condition.indexOf("$*") >= 0;
       if (!coversAll) {
         var named = condition.match(/\$[A-Za-z0-9_]+/g) || [];
+        /* @id, #id and !id reference a string too: offset, count, length. */
+        (condition.match(/[@#!]([A-Za-z0-9_]+)/g) || []).forEach(function (m) { named.push("$" + m.slice(1)); });
         var wild = condition.match(/\$[A-Za-z0-9_]*\*/g) || [];
         strings.forEach(function (s) {
           if (s.id === "$" || named.indexOf(s.id) >= 0) return;

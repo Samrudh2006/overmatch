@@ -30,3 +30,13 @@ rule Duplicate_Identifier : test
     condition:
         $a
 }
+
+rule Offset_Of_A_String_That_Does_Not_Exist : test
+{
+    meta:
+        description = "the condition reads the offset of a string the rule never defines"
+    strings:
+        $a = "abcdefgh"
+    condition:
+        @missing < 0x4000 and $a
+}

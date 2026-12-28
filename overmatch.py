@@ -614,7 +614,8 @@ def structure_issues(body: str):
         # A wildcard reference ($b*) matches every defined identifier with that
         # prefix, so it is only undefined when no string carries the prefix.
         # Reading "$b*" as "$b" reported 1,557 corpus rules as using an
-        # undefined string when libyara compiles them.
+        # undefined string when libyara compiles them. @id, #id and !id name a
+        # string too - offset, count and length - so they count as references.
         missing = []
         for token in re.findall(r"\$[A-Za-z0-9_]+\*?|\$\*", condition):
             if token.endswith("*"):
@@ -623,6 +624,9 @@ def structure_issues(body: str):
                     missing.append(token)
             elif token not in defined:
                 missing.append(token)
+        for ident in re.findall(r"[@#!]([A-Za-z0-9_]+)", condition):
+            if "$" + ident not in defined:
+                missing.append("$" + ident)
         missing = sorted(set(missing))
         if missing:
             issues.append({"code": "Y004",
@@ -714,6 +718,10 @@ def lint_rule(name: str, tags: str, body: str) -> dict:
         covers_all = bool(re.search(r"\b(?:all|any|\d+)\s+of\s+them\b", cond_l)) or "$*" in condition
         if not covers_all:
             named = set(re.findall(r"\$[A-Za-z0-9_]+", condition))
+            # A string is referenced by $id, and also by the offset (@id), count
+            # (#id) and length (!id) operators. Reading only $id reported a rule
+            # that tests @vfs_header as carrying a string it never references.
+            named |= {"$" + ident for ident in re.findall(r"[@#!]([A-Za-z0-9_]+)", condition)}
             wild = re.findall(r"\$[A-Za-z0-9_]*\*", condition)
             for s in strings:
                 ident = s["id"]

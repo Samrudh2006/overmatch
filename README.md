@@ -1,4 +1,4 @@
-<p align="center"><img src="https://raw.githubusercontent.com/Samrudh2006/overmatch/main/docs/img/overmatch-header.svg" alt="overmatch: 18,825 rules linted from 1,322 files, 10,136 flagged, 87 of 18,825 fired on 699 ordinary files" width="940"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/Samrudh2006/overmatch/main/docs/img/overmatch-header.svg" alt="overmatch: 18,825 rules linted from 1,322 files, 10,121 flagged, 87 of 18,825 fired on 699 ordinary files" width="940"></p>
 
 # overmatch
 
@@ -9,7 +9,7 @@ Measured: **18,825 rules** linted from two public corpora, pinned at their upstr
 
 A linter for YARA rules that fire too easily.
 
-**Use it now in the browser: https://samrudh2006.github.io/overmatch/** — paste a rule, get the score, the findings and a fix for each one. The page runs the same checks and weights as `overmatch.py`; `node tests/parity.mjs` reports 12 fixtures, 24 rules, 0 mismatches.
+**Use it now in the browser: https://samrudh2006.github.io/overmatch/** — paste a rule, get the score, the findings and a fix for each one. The page runs the same checks and weights as `overmatch.py`; `node tests/parity.mjs` reports 12 fixtures, 27 rules, 0 mismatches.
 
 Install: `pip install git+https://github.com/Samrudh2006/overmatch.git` - then `overmatch rules/`
 
@@ -89,7 +89,7 @@ flowchart LR
 | OM112 | Literal is a well-known algorithm or format constant | medium | 0 | Pair it with a family-unique string and a structural test |
 | OM113 | String is defined but the condition never references it | low | 5 | Reference the string, or delete it |
 
-Every finding carries the reason it matters and the fix, not just the ID. Two findings were unscored while their behaviour was unmeasured, and both have since been measured. `OM111` still carries weight 0, because it needs files to appear at all and only shows up with `--benign`, naming the string, the file and the offset where an ordinary file matched. `OM113` now carries 5: it names a string the condition never references, 289 strings across 98 of the 18,825 rules in the shipped corpus (regenerable with `python3 scripts/dead_strings.py`), and 0 of those 98 rules fired on any of the 699 benign files, against 0.5% of rules without it - so it is a hygiene signal, not a breadth one, and 5 keeps it below the moderate threshold on its own.
+Every finding carries the reason it matters and the fix, not just the ID. Two findings were unscored while their behaviour was unmeasured, and both have since been measured. `OM111` still carries weight 0, because it needs files to appear at all and only shows up with `--benign`, naming the string, the file and the offset where an ordinary file matched. `OM113` now carries 5: it names a string the condition never references, and the first version of it was wrong - it reported 289 strings across 98 of the 18,825 rules, and all 98 were false positives, because a string can be read through `@id` (offset), `#id` (count) and `!id` (length) as well as `$id`. With those counted, **no rule in either corpus carries an unreferenced string** (0 strings across 0 of the 18,825 rules; regenerable with `python3 scripts/dead_strings.py`). It stays a finding because a rule you paste can still have one, and the fixture proves the case: a dead string is reported, a string read only through `@` is not.
 
 ## Quick start
 
@@ -166,7 +166,7 @@ From `results/measurement.json`, produced by `measure.py` (method and reproducti
 
 - **18,825 rules** linted from two public corpora, pinned at
   `Yara-Rules/rules@0f93570` and `Neo23x0/signature-base@a64d708`.
-- **53.8%** carry at least one overmatch property. **840** score high or severe.
+- **53.8%** carry at least one overmatch property. **836** score high or severe.
 - The most common property is a missing file-size or file-type guard: **12,811 rules**.
 - **1,251 of 1,322** rule files compile with libyara. The other 71 are reported as invalid
   rather than as clean.

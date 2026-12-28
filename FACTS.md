@@ -29,16 +29,16 @@ practice, not a random sample of all rules in existence.
 Counted by `overmatch.find_rules` over every `.yar`/`.yara` file in both corpora.
 1,322 files contain 18,825 rule blocks.
 
-## 3. Flagged: 10,136 rules (53.8%)
+## 3. Flagged: 10,121 rules (53.8%)
 
 A rule is "flagged" when its score reaches the `moderate` band or above (20+).
 
 | Band | Rules |
 | --- | --- |
-| severe (70-100) | 67 |
-| high (45-69) | 773 |
-| moderate (20-44) | 9,296 |
-| low (0-19) | 8,689 |
+| severe (70-100) | 65 |
+| high (45-69) | 771 |
+| moderate (20-44) | 9,285 |
+| low (0-19) | 8,704 |
 
 Mean score across all rules: 21.3.
 
@@ -131,7 +131,7 @@ something that is not malware. The correction is the useful part of the number: 
 150 rule files that were being skipped held the worst offenders in the corpora -
 `ldpreload` matches 8 of the 699 ordinary files, `DebuggerException__SetConsoleCtrl`
 6, `without_images` 3, `DebuggerException__ConsoleCtrl` 2 - so a scan that dropped
-them reported 27 where the truth was 87, a third of the real figure. Nine of the 840
+them reported 27 where the truth was 87, a third of the real figure. Nine of the 836
 high-or-severe rules fire on ordinary files, and 45 of the 8,689 low-band rules do.
 The per-rule counts here are distinct files. An earlier version of this table counted
 the same file once per rule chunk, which inflated a rule defined in several files:
@@ -157,58 +157,39 @@ A flagged literal is 10.5x more likely to appear in an ordinary file than a cont
 The sample is small (38), and this measures the premise of one check, not the accuracy of
 the score.
 
-## 8. Browser and CLI agree: 12 fixtures, 24 rules, 0 mismatches
+## 8. Browser and CLI agree: 12 fixtures, 27 rules, 0 mismatches
 
 `tests/expected.json` pins the score, band and finding IDs for every fixture. Both builds
 are tested against it.
 
 ```bash
 python3 -m unittest discover -s tests -p 'test_*.py'   # the runner check_all and CI both use
-node tests/parity.mjs                                  # 12 fixtures, 24 rules, 0 mismatches
+node tests/parity.mjs                                  # 12 fixtures, 27 rules, 0 mismatches
 ```
 
-## 8b. Strings a condition never references: 289 across 98 rules
+## 8b. Strings a condition never references: 0 across 0 rules
 
-OM113 reports a string the rule defines and its condition never tests. Over the corpus,
+OM113 reports a string the rule defines and its condition never tests.
 `results/dead-strings.json` (written by `python3 scripts/dead_strings.py --write
-results/dead-strings.json`) counts **98 of 18,825 rules** carrying one, and
-**289 dead string definitions**. The first five, as the script prints them:
+results/dead-strings.json`) counts **0 of 18,825 rules** carrying one, and
+**0 dead string definitions**.
 
-| File | Rule | Strings never tested |
-| --- | --- | --- |
-| `APT_Sauron.yar` | `apt_ProjectSauron_encrypted_container` | $vfs_header |
-| `APT_Waterbug.yar` | `WaterBug_wipbot_2013_core_PDF` | $a, $b |
-| `MALW_FakeM.yar` | `HTMLVariant` | $s2 |
-| `RAT_DarkComet.yar` | `DarkComet_Keylogger_File` | $entry, $timestamp |
-| `RAT_Njrat.yar` | `network_traffic_njRAT` | $idle_string |
+**Corrected on 2026-12-28, and this is the correction that matters.** The first version of
+this check reported 289 strings across 98 rules, and every one of those 98 was a false
+positive: it looked only for `$id` references, and a YARA condition can read a string
+through `@id` (offset), `#id` (count) and `!id` (length) as well. `apt_ProjectSauron_
+encrypted_container` tests `@vfs_header < 0x4000`, which is a reference, and was reported
+as carrying a string it never tests. The same gap was in `Y004`, which could not see a
+condition reading the offset of a string the rule never defines; both are fixed, and both
+have a fixture: a string read only through `@` or `#` is not reported, and `@missing` is
+reported as undefined.
 
-A rule that carries a string it never tests is not doing what its author wrote, which is why
-this is reported at all. It carries weight 5, decided from the benign scan rather than by feel:
-**0 of the 98 rules that carry it fired on any of the 699 benign files**, against 0.5% of the
-rules without it. So the property does not predict overmatching, and a weight that could push a
-rule over a band on its own would be claiming something the data does not support. 5 is below
-the moderate threshold by itself. The fix is one line - reference the string in the condition,
-or delete it.
-
-## 8c. The CI gate can be adopted: 12,911 rules baselined, 0 new and 0 worse
-
-`--fail-on` alone fails a repository on its first run, because every rule it already has
-counts. `--write-baseline` records the current scores and `--baseline` makes the gate fail
-only on a rule that is new or got worse. Measured on `corpus/yara-rules`:
-
-```bash
-python3 overmatch.py corpus/yara-rules --write-baseline /tmp/yr.json
-python3 overmatch.py corpus/yara-rules --baseline /tmp/yr.json --fail-on high   # exit 0
-python3 overmatch.py corpus/yara-rules --fail-on high                            # exit 1
-```
-
-The re-run reports **0 new, 0 worse, 12,911 unchanged, 0 better** and exits 0, while the
-same tree without a baseline exits 1. The baseline keys on the rule name, which is what a
-reviewer recognises and what survives a file moving; two rules can share a name - 2,004 do
-across the two public corpora - and the higher score is kept, so a duplicate can only make
-the baseline stricter. Comparing two different rule packs is legitimate but makes shared
-names look like regressions, so the report also counts the baseline entries this run never
-saw: 10,907 when signature-base is compared against a yara-rules baseline.
+The finding was found by trying to build a `--fix` for it: deleting the "dead" strings
+from a copy of all 98 rules and compiling the result with libyara. Every rewritten file
+failed to compile - `undefined string "$vfs_header"` - which is what a false positive
+looks like when a machine acts on it. Nothing in the corpus carries an unreferenced
+string now, so the finding is priced at zero rules and kept for what a reader pastes:
+`Dead_String` in `tests/fixtures/unused_strings.yar` still scores 5 and still reports it.
 
 ## 9. Weights and bands
 
@@ -389,8 +370,8 @@ pinned corpora:
 | rules found | 18,537 | 18,825 |
 | files that parsed as zero rules | 15 | 0 |
 | files with fewer rules than they contain | 46 | 0 |
-| flagged | 10,134 (54.7%) | 10,136 (53.8%) |
-| bands low / moderate / high / severe | 8,403 / 9,300 / 773 / 61 | 8,689 / 9,296 / 773 / 67 |
+| flagged | 10,134 (54.7%) | 10,121 (53.8%) |
+| bands low / moderate / high / severe | 8,403 / 9,300 / 773 / 61 | 8,704 / 9,285 / 771 / 65 |
 
 The fix is `mask()`: braces are matched in a view where comments, string bodies and regex
 bodies are blanked, with every offset kept, so the body slice is still taken from the real
@@ -404,4 +385,4 @@ instead of being re-sampled, and all four stages now carry the same date. The be
 unchanged at 87; the generic-literal control moved from 14 of 150 to 9 of 150 because five control
 literals had been matching `corpus/public/provenance.json`, the corpus's own record, which was
 counted as an ordinary file. A test fixture with braces in its literals pins the behaviour in both builds, and
-`tests/expected.json` now has 12 fixtures and 24 rules.
+`tests/expected.json` now has 12 fixtures and 27 rules.

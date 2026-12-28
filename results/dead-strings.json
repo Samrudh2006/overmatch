@@ -1,44 +1,6 @@
 {
- "dead_strings": 289,
- "examples": [
-  {
-   "file": "corpus/yara-rules/malware/APT_Sauron.yar",
-   "rule": "apt_ProjectSauron_encrypted_container",
-   "strings": [
-    "$vfs_header"
-   ]
-  },
-  {
-   "file": "corpus/yara-rules/malware/APT_Waterbug.yar",
-   "rule": "WaterBug_wipbot_2013_core_PDF",
-   "strings": [
-    "$a",
-    "$b"
-   ]
-  },
-  {
-   "file": "corpus/yara-rules/malware/MALW_FakeM.yar",
-   "rule": "HTMLVariant",
-   "strings": [
-    "$s2"
-   ]
-  },
-  {
-   "file": "corpus/yara-rules/malware/RAT_DarkComet.yar",
-   "rule": "DarkComet_Keylogger_File",
-   "strings": [
-    "$entry",
-    "$timestamp"
-   ]
-  },
-  {
-   "file": "corpus/yara-rules/malware/RAT_Njrat.yar",
-   "rule": "network_traffic_njRAT",
-   "strings": [
-    "$idle_string"
-   ]
-  }
- ],
+ "dead_strings": 0,
+ "examples": [],
  "rules": 18825,
- "rules_with_a_dead_string": 98
+ "rules_with_a_dead_string": 0
 }

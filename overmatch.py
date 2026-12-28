@@ -973,9 +973,12 @@ def scan_benign(rule_files, benign_dir, chunk=150, timeout=30):
         for fn in sorted(files):
             benign.append(os.path.join(root, fn))
     if not benign:
-        return {}, f"no files under {benign_dir}"
+        # An empty directory is the same failure as a mistyped path: the scan reads
+        # nothing and "0 rules fired" would be a reassuring answer to no question.
+        return {}, f"no files under {benign_dir} (nothing was scanned)"
 
     matches = {}
+    unreadable = 0
     for start in range(0, len(rule_files), chunk):
         batch = rule_files[start:start + chunk]
         sources = {}
@@ -995,6 +998,10 @@ def scan_benign(rule_files, benign_dir, chunk=150, timeout=30):
             try:
                 hits = rules.match(path, timeout=timeout)
             except Exception:
+                # A file the scan cannot read is not a file that matched nothing.
+                # Counting it as scanned is how a run reports a clean result over
+                # an empty set, so it is counted and reported instead.
+                unreadable += 1
                 continue
             for rule_name, rec in attribute_hits(hits, path).items():
                 merged = matches.setdefault(rule_name, {"files": [], "strings": {}})
@@ -1008,7 +1015,12 @@ def scan_benign(rule_files, benign_dir, chunk=150, timeout=30):
         rec["files"] = sorted(set(rec["files"]))
         for entry in rec["strings"].values():
             entry["files"] = sorted(set(entry["files"]))
-    return matches, f"{len(benign)} benign files"
+    note = f"{len(benign)} benign files"
+    if unreadable:
+        note += f", {unreadable} could not be read"
+    if unreadable and unreadable >= len(benign):
+        note += " (nothing was scanned)"
+    return matches, note
 
 
 # --------------------------------------------------------------------------
@@ -1097,13 +1109,25 @@ def main(argv=None) -> int:
             if not os.path.isfile(path):
                 continue
             includes = includes_in(path)
-            if not includes:
+            if includes:
+                shown = ", ".join(includes[:4]) + (", ..." if len(includes) > 4 else "")
+                sys.stderr.write(
+                    "  %s includes %d file(s) and defines no rule of its own: %s\n"
+                    "  overmatch does not follow include directives; lint the included files "
+                    "directly, or point it at the directory.\n" % (path, len(includes), shown))
                 continue
-            shown = ", ".join(includes[:4]) + (", ..." if len(includes) > 4 else "")
-            sys.stderr.write(
-                "  %s includes %d file(s) and defines no rule of its own: %s\n"
-                "  overmatch does not follow include directives; lint the included files "
-                "directly, or point it at the directory.\n" % (path, len(includes), shown))
+            # A truncated paste is the other way to get zero rules: the text says
+            # "rule" but no block closes, so the reader needs the likely cause
+            # rather than "no rules found".
+            try:
+                with open(path, "r", encoding="utf-8", errors="replace") as fh:
+                    text = fh.read()
+            except OSError:
+                continue
+            if re.search(r"\brule\s+[A-Za-z_]", text):
+                sys.stderr.write(
+                    "  %s mentions a rule but no complete rule block was found: a missing "
+                    "closing brace or an unterminated string are the usual causes\n" % path)
         return 2
 
     if args.benign:
@@ -1116,7 +1140,17 @@ def main(argv=None) -> int:
                             rule_files.append(os.path.join(root, fn))
             else:
                 rule_files.append(path)
+        if not os.path.isdir(args.benign):
+            sys.stderr.write(
+                "overmatch: --benign needs a directory of files you trust; %s is not one\n"
+                % args.benign)
+            return 2
         matches, note = scan_benign(rule_files, args.benign)
+        if "nothing was scanned" in note:
+            sys.stderr.write("overmatch: benign scan - %s\n" % note)
+            sys.stderr.write("overmatch: no benign file could be read, so \"0 rules fired\" would "
+                             "mean nothing\n")
+            return 2
         for r in results:
             rec = matches.get(r["rule"]) or {"files": [], "strings": {}}
             r["benign_hits"] = list(rec["files"])

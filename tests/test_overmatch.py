@@ -168,6 +168,35 @@ class FixtureTests(unittest.TestCase):
                 self.assertIn("cannot use the baseline", proc.stderr)
                 self.assertNotIn("Traceback", proc.stderr)
 
+    def test_benign_scan_refuses_a_set_it_could_not_read(self):
+        """`--benign` must not answer "0 rules fired" over nothing.
+
+        A mistyped path, a file instead of a directory, an empty directory and a
+        file with no read permission all used to exit 0 with "0 rules fired", which
+        reads like a clean result. Each one is a usage error now.
+        """
+        import subprocess
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            empty = os.path.join(tmp, "empty")
+            os.makedirs(empty)
+            one_file = os.path.join(tmp, "a.txt")
+            with open(one_file, "w", encoding="utf-8") as fh:
+                fh.write("harmless\n")
+            missing = os.path.join(tmp, "nope")
+
+            def run(target):
+                return subprocess.run(
+                    [sys.executable, os.path.join(ROOT, "overmatch.py"),
+                     os.path.join(HERE, "fixtures", "good.yar"), "--benign", target],
+                    capture_output=True, text=True)
+
+            for target in (missing, one_file, empty):
+                proc = run(target)
+                self.assertEqual(proc.returncode, 2, "%s: %s" % (target, proc.stderr))
+                self.assertNotIn("Traceback", proc.stderr)
+
     def test_score_is_capped(self):
         text = """
 rule Everything : t

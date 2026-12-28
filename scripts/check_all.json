@@ -1,5 +1,7 @@
 {
- "guard_floor": 18,
+ "guard_floor": 21,
  "note": "self_test_floor: broken figures the self-test proves; guard_floor: guards that must run. Raising either is welcome, lowering either is a red build.",
- "self_test_floor": 1
+ "self_test_floor": 1,
+ "ci_parity_exceptions": {},
+ "ci_parity_note": "No declarations today: every check CI runs is already run by the runner, and this block exists so the next check added cannot be invisible. An entry here means a check CI runs that this runner cannot, and it has to carry the reason."
 }

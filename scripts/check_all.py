@@ -60,9 +60,13 @@ def guards() -> list:
         path = os.path.join(ROOT, "scripts", name)
         if os.path.exists(path) and _supports(path, "--check"):
             found.append((path, ["--check"]))
-    for path in _python_files("render_*.py"):
-        if _supports(path, "--check"):
-            found.append((path, ["--check"]))
+    # Builders answer --check too, and a builder added tomorrow has to be in this
+    # list the day it is added: the parity guard compares CI against this run, so a
+    # builder missing here is a check that CI runs and nobody runs locally.
+    for pattern in ("render_*.py", "build_*.py"):
+        for path in _python_files(pattern):
+            if _supports(path, "--check"):
+                found.append((path, ["--check"]))
     return found
 
 

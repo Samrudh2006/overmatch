@@ -632,6 +632,7 @@
     var html = results.map(function (r) {
       var head = '<div class="finding" style="border-left-color:var(--' + r.band + ')">' +
         '<div class="head"><span class="title">' + esc(r.rule) + '</span>' +
+        (r.line ? lineChip(r.line) : "") +
         '<span class="id">' + r.strings + " strings</span>" +
         '<span class="sev">' + r.band + " " + r.score + "/100</span></div>";
       if (!r.findings.length) {
@@ -640,6 +641,7 @@
       return head + structureBlock(r) + r.findings.map(function (f) {
         return '<div class="finding ' + f.severity + '" style="margin:10px 0 0">' +
           '<div class="head"><span class="id">' + f.id + '</span><span class="title">' + esc(f.title) + '</span>' +
+          (f.line ? lineChip(f.line) : "") +
           '<span class="sev">' + f.severity + " +" + f.weight + "</span></div>" +
           '<div class="detail">' + esc(f.detail) + "</div>" +
           (f.evidence ? '<div class="evidence">' + esc(f.evidence) + "</div>" : "") +
@@ -649,6 +651,25 @@
       }).join("") + "</div>";
     }).join("");
     host.innerHTML = html;
+  }
+
+  /* The line is only worth showing if it takes you to the place. The chip selects that
+   * line in the box, which is the closest thing to a jump a paste can offer. */
+  function lineChip(line) {
+    return '<button type="button" class="fline" data-line="' + line +
+      '" title="select this line in the rule">line ' + line + "</button>";
+  }
+
+  function selectLine(line) {
+    if (!line || !els.input) return;
+    var lines = els.input.value.split("\n");
+    if (line > lines.length) return;
+    var start = 0;
+    for (var i = 0; i < line - 1; i++) start += lines[i].length + 1;
+    els.input.focus();
+    els.input.setSelectionRange(start, start + lines[line - 1].length);
+    var lineHeight = parseFloat(window.getComputedStyle(els.input).lineHeight) || 18;
+    els.input.scrollTop = Math.max(0, (line - 1) * lineHeight - els.input.clientHeight / 3);
   }
 
   function run() {
@@ -686,6 +707,12 @@
     if (!markupIsCurrent()) { sayStaleCopy(); return; }
     els.input = document.getElementById("rules");
     els.results = document.getElementById("findings");
+    if (els.results) {
+      els.results.addEventListener("click", function (event) {
+        var chip = event.target.closest ? event.target.closest(".fline") : null;
+        if (chip) selectLine(Number(chip.dataset.line));
+      });
+    }
     els.summary = document.getElementById("summary");
     els.scoreEl = document.getElementById("score");
     els.bandEl = document.getElementById("band");

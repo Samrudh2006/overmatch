@@ -69,7 +69,9 @@ button:disabled{opacity:.45;cursor:default}
 .fhead{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;font:600 13.5px/1.4 var(--sans)}
 .fhead .fid{font:600 11.5px/1 var(--mono);letter-spacing:.06em;color:var(--accent)}
 .fhead .fw{margin-left:auto;font:11.5px/1 var(--mono);color:var(--muted)}
-.fline{font:11.5px/1 var(--mono);color:var(--muted);letter-spacing:.04em}
+.fline{font:11.5px/1 var(--mono);color:var(--muted);letter-spacing:.04em;background:none;border:0;
+  padding:2px 0;cursor:pointer;text-decoration:underline dotted;text-underline-offset:2px}
+.fline:hover,.fline:focus-visible{color:var(--accent)}
 .findings p{margin:6px 0 0;font-size:13.5px;color:var(--soft)}
 .findings .ev{font:12px/1.5 var(--mono);color:var(--ink);background:#f4f0e4;border:1px solid var(--line);padding:5px 8px;display:inline-block;max-width:100%;word-break:break-all}
 .findings .fix b{color:var(--accent)}
@@ -257,7 +259,7 @@ function card(r) {
   const findings = r.findings.length
     ? '<ol class="findings">' + r.findings.map((f) =>
         '<li><div class="fhead"><span class="fid">' + f.id + "</span><span>" + esc(f.title) + "</span>" +
-        (f.line ? '<span class="fline">line ' + f.line + "</span>" : "") +
+        (f.line ? '<button type="button" class="fline" data-line="' + f.line + '" title="select this line in the rule">line ' + f.line + "</button>" : "") +
         '<span class="fw">' + f.severity + " +" + f.weight + "</span></div>" +
         (f.detail ? '<p class="ev">' + esc(f.detail) + (f.evidence ? " &middot; " + esc(f.evidence) : "") + "</p>" : "") +
         '<p class="why">' + esc(f.why) + "</p>" +
@@ -265,12 +267,33 @@ function card(r) {
     : '<p class="clean">No overmatch properties found in this rule.</p>';
   return '<article class="rulecard ' + r.band + '"><header>' +
     '<span class="rname">' + esc(r.rule) + "</span>" +
-    (r.line ? '<span class="fline">line ' + r.line + "</span>" : "") +
+    (r.line ? '<button type="button" class="fline" data-line="' + r.line + '" title="select this line in the rule">line ' + r.line + "</button>" : "") +
     '<span class="rmeta">' + r.strings + (r.strings === 1 ? " string" : " strings") + " &middot; " +
     r.findings.length + (r.findings.length === 1 ? " finding" : " findings") + "</span>" +
     '<span class="rscore">' + r.score + "/100 <span class=\"badge " + r.band + '">' + r.band + "</span></span>" +
     "</header>" + structure(r) + findings + "</article>";
 }
+
+/* A line number is only useful if it takes you there. Clicking one selects that line in
+   the box above, so "line 6" is a place in the rule the reader wrote, not a decoration.
+   A paste has no file, so this is the closest thing to a jump the page can offer. */
+function selectLine(line) {
+  if (!line) return;
+  const lines = input.value.split("\n");
+  if (line > lines.length) return;
+  let start = 0;
+  for (let i = 0; i < line - 1; i++) start += lines[i].length + 1;
+  const end = start + lines[line - 1].length;
+  input.focus();
+  input.setSelectionRange(start, end);
+  const lineHeight = parseFloat(getComputedStyle(input).lineHeight) || 18;
+  input.scrollTop = Math.max(0, (line - 1) * lineHeight - input.clientHeight / 3);
+}
+
+results.addEventListener("click", (event) => {
+  const chip = event.target.closest(".fline");
+  if (chip) selectLine(Number(chip.dataset.line));
+});
 
 function run() {
   const text = input.value || "";

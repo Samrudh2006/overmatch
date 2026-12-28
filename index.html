@@ -29,6 +29,10 @@
   .mo-w{display:inline-block;opacity:1;transform:translateY(6px);transition:opacity .28s ease-out,transform .28s ease-out}
   .mo-w.in{opacity:1;transform:none}
 }
+/* A line chip in the demo: quiet until you want it, then a place to click. */
+.fline{font:11px/1 var(--mono);color:var(--muted);letter-spacing:.04em;background:none;border:0;
+  padding:2px 0;cursor:pointer;text-decoration:underline dotted;text-underline-offset:2px}
+.fline:hover,.fline:focus-visible{color:var(--hot)}
 /* --- mechanisms: one technique, one consequence, one proof --- */
 .mech-sec{border-top:1px solid var(--line2);padding:30px 0 6px}
 .mech-sec h2{margin:0 0 6px}
@@ -251,7 +255,7 @@ python3 overmatch.py rules/ --baseline base.json --fail-on high</pre>
   </footer>
 
 </div>
-<script src="app.js?v=c6c7eb312d"></script>
+<script src="app.js?v=177652d176"></script>
 <script>
 (function(){
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;

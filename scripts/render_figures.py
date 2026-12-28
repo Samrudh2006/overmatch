@@ -25,15 +25,18 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "results", "figures.json")
 
-# (name, value, file, keys, note). keys are resolved in order and joined for the
-# reader; the first one is the figure itself.
+# (name, value, file, keys, note[, hub_name]). keys are resolved in order and
+# joined for the reader; the first one is the figure itself. hub_name is the label
+# a citing page uses when it is not this file's own name, so a reader can match
+# the two without guessing: "Rules that fail to compile" counts rule files, and
+# the label here says so.
 FIGURES = [
     ("Rules linted", "18,825", "results/measurement.json", ["totals.rules"], "two pinned public corpora"),
     ("Rule files linted", "1,322", "results/measurement.json",
      ["corpora.yara-rules.rule_files", "corpora.signature-base.rule_files"],
      "566 from Yara-Rules, 756 from signature-base"),
     ("Rule files that fail to compile", "71", "results/measurement.json", ["totals.files_invalid"],
-     "files, not rules: 1,251 of 1,322 compile with libyara"),
+     "files, not rules: 1,251 of 1,322 compile with libyara", "Rules that fail to compile"),
     ("Rules matching an ordinary file", "87", "results/measurement.json", ["benign.rules_matching_any"],
      "of 18,825 rules, over 699 ordinary files; an existence proof, not a rate"),
     ("High-or-severe rules matching an ordinary file", "9", "results/measurement.json",
@@ -67,7 +70,7 @@ def resolve(document: dict, key: str):
 def build() -> dict:
     measurement = read_json("results/measurement.json")
     figures = []
-    for name, value, rel, keys, note in FIGURES:
+    for name, value, rel, keys, note, *rest in FIGURES:
         document = read_json(rel)
         computed = [resolve(document, key) for key in keys]
         figures.append({
@@ -78,6 +81,7 @@ def build() -> dict:
             "computed": computed[0] if len(computed) == 1 else sum(computed),
             "note": note,
             "derivable": True,
+            **({"hub_name": rest[0]} if rest else {}),
         })
     for name, value, rel, note in SUPERSEDED:
         figures.append({

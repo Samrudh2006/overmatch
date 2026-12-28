@@ -36,7 +36,8 @@
    ],
    "computed": 71,
    "note": "files, not rules: 1,251 of 1,322 compile with libyara",
-   "derivable": true
+   "derivable": true,
+   "hub_name": "Rules that fail to compile"
   },
   {
    "name": "Rules matching an ordinary file",

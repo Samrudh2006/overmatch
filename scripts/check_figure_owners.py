@@ -54,6 +54,7 @@ OWNERS = {
     "results/predictive-lift.json": ["check_page.py"],
     "scripts/check_all.py": ["the guard runner"],
     "results/figures.json": ["render_figures.py", "check_page.py"],
+    "docs/svg-claims.json": ["check_svg_claims.py"],
     "scripts/check_header_svg.py": ["the header guard itself: its table names the labels and the "
                                     "figures.json entries they draw"],
     "scripts/check_guards_can_fail.py": ["the meta-guard: the numbers in it are the mutations"],

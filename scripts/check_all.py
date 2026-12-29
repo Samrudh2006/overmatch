@@ -58,6 +58,10 @@ def guards() -> list:
     # examine nothing and pass, which is the failure this runner exists to avoid.
     skip = {"check_all.py", "check_staged.py", "check_readme_numbers.py"}
     found = [(p, []) for p in _python_files("check_*.py") if os.path.basename(p) not in skip]
+    # The README row report reads a ref, not the working tree: HEAD is what a commit is
+    # about to become, and origin/main lags it until the push lands.
+    found = [(p, ["--ref", "HEAD"] if os.path.basename(p) == "check_readme_row_numbers.py" else a)
+             for p, a in found]
     # Generators that can verify their own output belong in the run, not only in the
     # meta-guard: a file that is checked only by the guard that proves guards fail is
     # checked once removed from the list.

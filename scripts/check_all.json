@@ -1,5 +1,5 @@
 {
- "guard_floor": 23,
+ "guard_floor": 25,
  "note": "self_test_floor: broken figures the self-test proves; guard_floor: guards that must run. Raising either is welcome, lowering either is a red build.",
  "self_test_floor": 1,
  "ci_parity_exceptions": {},

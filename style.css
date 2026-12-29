@@ -209,3 +209,9 @@ section.mech-sec { padding-top: 56px; }
 /* One measure per band. The intro paragraph sat at 78ch while the list under it
    ran the full column, so a reader saw a narrow block beside a wide one. */
 section.bench > .sub { max-width: none; }
+
+/* The funnel is drawn by scripts/make_chart.py from results/figures.json. */
+.funnelchart { display: block; }
+.funnelchart-label { fill: #14161a; font: 500 14px/1 var(--sans, sans-serif); }
+.funnelchart-note { fill: rgba(20, 22, 26, 0.7); font: 12px/1 var(--mono, monospace); }
+.funnelchart-value { fill: #14161a; font: 600 14px/1 var(--mono, monospace); }

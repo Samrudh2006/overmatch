@@ -20,7 +20,7 @@
 <link rel="preload" href="fonts/368013b051c0.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/0a7197f9e2dd.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts/fonts.css?v=ac05500df7">
-<link rel="stylesheet" href="style.css?v=8964eebdd5">
+<link rel="stylesheet" href="style.css?v=933e99cb78">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/svg+xml" href="favicon.svg?v=691bf69f31">
 <style>/* shared motion */
@@ -233,6 +233,28 @@ python3 overmatch.py rules/ --baseline base.json --fail-on high</pre>
     <figure class="chart" id="chart" style="margin:0 0 26px">
       <figcaption class="sub" style="margin:0 0 12px">Which property the 87 rules that fired on ordinary files carry, against how many rules carry it at all. Drawn from <code class="mono">results/measurement.json</code> by <code class="mono">app.js</code>; the same numbers are in the table below, so the chart is a second reading of them, not a second source.</figcaption>
       <div class="mbars" id="bars"></div>
+    </figure>
+    <figure class="chart" id="funnel">
+      <figcaption class="sub" style="margin:0 0 12px">The same three counts in a line, from <code>results/figures.json</code>: every rule linted, the ones carrying a property, and the ones that fired on a file that is not malware.</figcaption>
+      <!-- chart:corpus-funnel:start -->
+<svg class="funnelchart" viewBox="0 0 640 142" width="100%" style="height:auto" role="img" aria-label="Rules linted 18,825; Rules flagged 10,121; Rules matching an ordinary file 87">
+<text x="0" y="20" class="funnelchart-label">Rules linted</text>
+<text x="0" y="34" class="funnelchart-note">from two pinned public corpora</text>
+<rect x="250" y="6" width="320" height="34" rx="2" fill="#1b2029"/>
+<rect x="250" y="6" width="320.0" height="34" rx="2" fill="#9c3315"/>
+<text x="584" y="28" class="funnelchart-value">18,825</text>
+<text x="0" y="64" class="funnelchart-label">Rules flagged</text>
+<text x="0" y="78" class="funnelchart-note">at least one overmatching property</text>
+<rect x="250" y="50" width="320" height="34" rx="2" fill="#1b2029"/>
+<rect x="250" y="50" width="172.0" height="34" rx="2" fill="#9c3315"/>
+<text x="584" y="72" class="funnelchart-value">10,121</text>
+<text x="0" y="108" class="funnelchart-label">Rules matching an ordinary file</text>
+<text x="0" y="122" class="funnelchart-note">fired on 699 files that are not malware</text>
+<rect x="250" y="94" width="320" height="34" rx="2" fill="#1b2029"/>
+<rect x="250" y="94" width="1.5" height="34" rx="2" fill="#9c3315"/>
+<text x="584" y="116" class="funnelchart-value">87</text>
+</svg>
+<!-- chart:corpus-funnel:end -->
     </figure>
     <div class="stats" id="stats"></div>
     <div id="bench-body">

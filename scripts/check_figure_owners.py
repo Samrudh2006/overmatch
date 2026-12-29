@@ -54,6 +54,8 @@ OWNERS = {
     "results/predictive-lift.json": ["check_page.py"],
     "scripts/check_all.py": ["the guard runner"],
     "results/figures.json": ["render_figures.py", "check_page.py"],
+    "scripts/make_chart.py": ["make_chart.py --check: the funnel it draws is computed from "
+                              "results/figures.json, so the guard and the writer are one file"],
     "docs/svg-claims.json": ["check_svg_claims.py"],
     "scripts/check_header_svg.py": ["the header guard itself: its table names the labels and the "
                                     "figures.json entries they draw"],

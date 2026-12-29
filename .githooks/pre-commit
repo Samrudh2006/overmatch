@@ -9,3 +9,11 @@
 # read-back guard in scripts/check_commit_identity.py (run by check_all and by CI)
 # is the only check, and it looks at commits after they exist.
 exec python3 "$(git rev-parse --show-toplevel)/scripts/check_commit_identity.py" --staged-identity
+
+# And a commit that git will silently not stage: after a sandbox restart a restored
+# file keeps an older mtime, so `git add` skips it and `git status` calls the tree
+# clean. This reads the working tree with git hash-object and compares it to HEAD.
+# The list has to be passed explicitly: --intends-all reads `git diff --name-only`, which is
+# empty at pre-commit time because everything is already staged, so it would examine nothing
+# and pass. The staged paths are what the commit intends.
+python3 "$(git rev-parse --show-toplevel)/scripts/check_staged.py" --intends $(git diff --cached --name-only) || exit 1

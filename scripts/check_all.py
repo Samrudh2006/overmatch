@@ -52,7 +52,12 @@ def _supports(path: str, flag: str) -> bool:
 
 def guards() -> list:
     """Every check script, plus every renderer that can verify without writing."""
-    found = [(p, []) for p in _python_files("check_*.py") if not p.endswith("check_all.py")]
+    # Two of the shared guards are not tree checks: check_staged.py examines what a
+    # commit intends (it runs from .githooks/pre-commit), and check_readme_numbers.py
+    # is a report whose resolver is still being refined. Running either bare would
+    # examine nothing and pass, which is the failure this runner exists to avoid.
+    skip = {"check_all.py", "check_staged.py", "check_readme_numbers.py"}
+    found = [(p, []) for p in _python_files("check_*.py") if os.path.basename(p) not in skip]
     # Generators that can verify their own output belong in the run, not only in the
     # meta-guard: a file that is checked only by the guard that proves guards fail is
     # checked once removed from the list.

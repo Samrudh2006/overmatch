@@ -1,0 +1,11 @@
+{
+ "_comment": "The figures each SVG in this repository draws, by the name results/figures.json publishes. scripts/check_svg_claims.py reads this: a claimed number that has gone stale fails, and a number drawn in a claimed SVG that no claim names fails, so a new figure cannot be added to a picture and go unowned.",
+ "docs/img/overmatch-header.svg": [
+  "Rules linted",
+  "Rule files linted",
+  "Rules flagged",
+  "Flagged share of the corpus",
+  "Rules matching an ordinary file",
+  "Ordinary files scanned"
+ ]
+}

@@ -19,7 +19,7 @@
 <link rel="preload" href="fonts/368013b051c0.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/0a7197f9e2dd.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts/fonts.css?v=ac05500df7">
-<link rel="stylesheet" href="style.css?v=9ea87d2a0a">
+<link rel="stylesheet" href="style.css?v=14d714dbad">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/svg+xml" href="favicon.svg?v=691bf69f31">
 <style>/* shared motion */
@@ -30,7 +30,7 @@
   .mo-w.in{opacity:1;transform:none}
 }
 /* A line chip in the demo: quiet until you want it, then a place to click. */
-.fline{font:11px/1 var(--mono);color:var(--muted);letter-spacing:.04em;background:none;border:0;
+.fline{font:12px/1 var(--mono);color:var(--muted);letter-spacing:.04em;background:none;border:0;
   padding:2px 0;cursor:pointer;text-decoration:underline dotted;text-underline-offset:2px}
 .fline:hover,.fline:focus-visible{color:var(--hot)}
 /* --- mechanisms: one technique, one consequence, one proof --- */
@@ -38,7 +38,7 @@
 .mech-sec h2{margin:0 0 6px}
 .mech-hud{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;position:sticky;top:var(--hud-top,0);z-index:15;
  background:var(--ink);margin:10px 0 18px;padding:10px 0;border-top:2px solid var(--fg);border-bottom:1px solid var(--line);
- font:500 11.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+ font:500 12px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .mech-hud.hud-static{position:static;background:transparent}
 .mech-hud .stage{color:var(--fg);white-space:nowrap}
 .mech-hud .seg{display:flex;gap:3px}
@@ -48,9 +48,9 @@
 .mech-hud .narrow{display:none}
 .mech{list-style:none;margin:0;padding:0}
 .mech li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,320px);gap:6px 32px;padding:20px 0;border-bottom:1px solid var(--line)}
-.mech h3{font:600 24px/1.15 var(--sans);letter-spacing:-.01em;margin:0}
-.mech p{margin:8px 0 0;color:var(--soft);font-size:15.5px}
-.mech .proof{font:11.5px/1.7 var(--mono);color:var(--muted);text-align:right;align-self:center}
+.mech h3{font:600 26px/1.15 var(--sans);letter-spacing:-.01em;margin:0}
+.mech p{margin:8px 0 0;color:var(--soft);font-size:14px}
+.mech .proof{font:12px/1.7 var(--mono);color:var(--muted);text-align:right;align-self:center}
 .mech .beat{padding:30px 0 26px}
 .mech .beat p{margin:0;font:600 clamp(20px,2.3vw,26px)/1.25 var(--sans);letter-spacing:-.01em;color:var(--fg);max-width:34ch}
 @media (max-width:820px){
@@ -65,7 +65,7 @@
  section.bench{min-width:0}
 }
 @media (max-width:480px){
- .mech-hud{font-size:11px;letter-spacing:.06em;gap:8px 12px}
+ .mech-hud{font-size:12px;letter-spacing:.06em;gap:8px 12px}
  .mech-hud .seg i{width:12px;height:5px}
  .mech-hud .wide{display:none}
  .mech-hud .narrow{display:inline}
@@ -100,11 +100,11 @@
 
 <div class="scoreline"><div><b>18,825<small> rules</small></b><i>linted from 1,322 rule files, 1,251 compiled</i><span>two pinned public corpora. Linted 28 Dec, compiled 28 Dec</span></div><div><b>10,121<small> flagged</small></b><i>53.8% of 18,825 rules</i><span>at least one overmatching property, lint re-run 28 Dec</span></div><div><b>87<small> of 18,825 rules</small></b><i>fired on 699 benign files</i><span>0.5% of the corpus, every file pinned by sha256. An existence proof, not a rate. Scan run 28 Dec</span></div></div>
   <div class="actions" style="padding:0 0 26px">
-    <a class="btn-primary" href="./console.html?run=1" style="font:600 13px/1 var(--sans);padding:12px 18px;background:var(--hot);color:#fbfbfc;border-radius:2px;text-decoration:none">Lint your own rule</a>
-    <a href="https://github.com/Samrudh2006/overmatch" style="font:600 13px/1 var(--sans);padding:12px 18px;border:1px solid var(--line2);border-radius:2px;text-decoration:none;color:var(--fg)">Read the source</a>
+    <a class="btn-primary" href="./console.html?run=1" style="font:600 14px/1 var(--sans);padding:12px 18px;background:var(--hot);color:#fbfbfc;border-radius:2px;text-decoration:none">Lint your own rule</a>
+    <a href="https://github.com/Samrudh2006/overmatch" style="font:600 14px/1 var(--sans);padding:12px 18px;border:1px solid var(--line2);border-radius:2px;text-decoration:none;color:var(--fg)">Read the source</a>
   </div>
-  <p style="margin:10px 0 0;font:13px/1.55 var(--sans);color:var(--muted)">The console opens on the bundled weak example and lints it on arrival, then takes any rule you paste and returns its score, its band and every finding with the fix, computed in your tab: no key, no sign-in, nothing uploaded. It also re-lints nine rules from the committed measurement and checks each score against the results file.</p>
-  <p id="arrival-note" style="margin:8px 0 0;font:13px/1.55 var(--sans);color:var(--muted)">The box below does the same, in place, and it lints the bundled weak example as the page loads. The score you see there was computed on arrival in your tab, not by a button: nothing was pressed to produce it. That example and the score it gets are recorded in <code class="mono">results/landing-sample.json</code>, written by <code class="mono">node scripts/measure_landing_sample.mjs</code>, which also fails if the landing page and the console stop carrying the same example.</p>
+  <p style="margin:10px 0 0;font:14px/1.55 var(--sans);color:var(--muted)">The console opens on the bundled weak example and lints it on arrival, then takes any rule you paste and returns its score, its band and every finding with the fix, computed in your tab: no key, no sign-in, nothing uploaded. It also re-lints nine rules from the committed measurement and checks each score against the results file.</p>
+  <p id="arrival-note" style="margin:8px 0 0;font:14px/1.55 var(--sans);color:var(--muted)">The box below does the same, in place, and it lints the bundled weak example as the page loads. The score you see there was computed on arrival in your tab, not by a button: nothing was pressed to produce it. That example and the score it gets are recorded in <code class="mono">results/landing-sample.json</code>, written by <code class="mono">node scripts/measure_landing_sample.mjs</code>, which also fails if the landing page and the console stop carrying the same example.</p>
 
   <noscript>
     <p class="lede" style="margin:14px 0 0;padding:12px 14px;border-left:3px solid #E2542B;background:#fbf3ef">
@@ -204,7 +204,7 @@
     <h2>Run it on your own rules</h2>
     <p class="sub">Standard-library Python 3.8+, no dependencies for the linter. <code>--benign</code> is the only thing that needs <code>yara-python</code>.</p>
     <div class="method">
-      <pre class="install-cmds" style="background:var(--ink2);border:1px solid var(--line);padding:14px;font:12.5px/1.8 var(--mono);color:var(--soft);margin:0">git clone https://github.com/Samrudh2006/overmatch &amp;&amp; cd overmatch
+      <pre class="install-cmds" style="background:var(--ink2);border:1px solid var(--line);padding:14px;font:12px/1.8 var(--mono);color:var(--soft);margin:0">git clone https://github.com/Samrudh2006/overmatch &amp;&amp; cd overmatch
 python3 overmatch.py rules/                    # one rule, or a directory
 python3 overmatch.py rules/ --json > lint.json # machine-readable
 python3 overmatch.py rules/ --fail-on high     # a CI gate
@@ -313,7 +313,7 @@ python3 overmatch.py rules/ --baseline base.json --fail-on high</pre>
 </script>
 <div class="syssearch" id="syssearch" role="dialog" aria-label="Search this page">
   <div class="box"><input id="syssearch-input" type="search" placeholder="Search sections and findings" aria-label="Search">
-  <ul id="syssearch-list"></ul><p style="font:11px/1.4 var(--mono);color:var(--muted);margin:8px 0 0">Enter opens the first match. Esc closes.</p></div>
+  <ul id="syssearch-list"></ul><p style="font:12px/1.4 var(--mono);color:var(--muted);margin:8px 0 0">Enter opens the first match. Esc closes.</p></div>
 </div>
 <script>
 (function(){

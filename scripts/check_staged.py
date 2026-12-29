@@ -65,13 +65,35 @@ def main(argv: list[str] | None = None) -> int:
 
     intended = list(args.intends)
     if args.intends_all:
-        changed = git("diff", "--name-only").splitlines()
+        # Everything the commit would carry, staged or not. `git diff --name-only` is
+        # empty once the work is staged, so building the list from it made a pre-commit
+        # hook examine nothing and pass - the failure this guard exists to catch.
+        changed = git("diff", "HEAD", "--name-only").splitlines()
         intended.extend(p for p in changed if p not in intended)
+        if not intended:
+            print("STAGING: --intends-all found nothing that differs from HEAD, so this run "
+                  "examined nothing; a commit with no changes is the only case where that is "
+                  "honest, and it is not this one", file=sys.stderr)
+            return 1
     if not intended:
-        # Bare invocation happens in the repo-wide check sweep; this check needs the list of
-        # files a commit intends to change, so with none it has nothing to say and says so.
-        print("no files named as intended; run this before a commit with --intends or "
-              "--intends-all")
+        # Bare invocation: compare every tracked file against its index blob, so the
+        # repo-wide sweep cannot pass by watching nothing.
+        tracked = git("ls-files").splitlines()
+        skipped = 0
+        for path in tracked:
+            full = os.path.join(REPO, path)
+            if not os.path.exists(full):
+                continue
+            head = at_head(path)
+            working = blob(path)
+            if head is not None and working != head and not staged(path):
+                print("STAGING: %s differs from HEAD but is not staged" % path, file=sys.stderr)
+                skipped += 1
+        if skipped:
+            print("%d tracked file(s) differ from HEAD and are not staged" % skipped, file=sys.stderr)
+            return 1
+        print("%d tracked file(s) compared against their index blob; none differs from HEAD "
+              "without being staged" % len(tracked))
         return 0
 
     # core.checkStat=false is the setting that makes this environment dangerous: git stops

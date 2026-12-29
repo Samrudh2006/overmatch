@@ -16,4 +16,4 @@ exec python3 "$(git rev-parse --show-toplevel)/scripts/check_commit_identity.py"
 # The list has to be passed explicitly: --intends-all reads `git diff --name-only`, which is
 # empty at pre-commit time because everything is already staged, so it would examine nothing
 # and pass. The staged paths are what the commit intends.
-python3 "$(git rev-parse --show-toplevel)/scripts/check_staged.py" --intends $(git diff --cached --name-only) || exit 1
+python3 "$(git rev-parse --show-toplevel)/scripts/check_staged.py" --intends-all || exit 1

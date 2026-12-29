@@ -47,7 +47,7 @@ def local_assets() -> list[str]:
     with open(os.path.join(ROOT, PAGE), encoding="utf-8") as fh:
         text = fh.read()
     found: list[str] = []
-    for match in re.finditer(r'(?:href|src)="([^"]+)"', text):
+    for match in re.finditer(r'(?:href|src|srcset)="([^"]+)"', text):
         url = html.unescape(match.group(1)).split("?")[0].split("#")[0]
         if not url or url.startswith(("http://", "https://", "mailto:", "//", "data:")):
             continue
@@ -63,8 +63,13 @@ def local_assets() -> list[str]:
 
 
 def compute() -> dict:
-    files = {PAGE: sha256(os.path.join(ROOT, PAGE))}
+    # Every page at the root, not only index.html: a build identity that covers one
+    # page of three lets console.html change without the served build saying so.
+    pages = sorted(p for p in os.listdir(ROOT) if p.endswith(".html"))
+    files = {name: sha256(os.path.join(ROOT, name)) for name in pages}
     for path in local_assets():
+        if path in files:
+            continue
         files[path] = sha256(os.path.join(ROOT, path))
     digest = hashlib.sha256()
     for path in sorted(files):

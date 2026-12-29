@@ -201,7 +201,21 @@ From `results/measurement.json`, produced by `measure.py` (method and reproducti
 - The most common property is a missing file-size or file-type guard: **12,811 rules**.
 - **1,251 of 1,322** rule files compile with libyara. The other 71 are reported as invalid
   rather than as clean.
-- Every rule that compiles was run against **699 ordinary files** - 200 system binaries, 200 Python sources, 99 Windows PE files from seven public wheels, and 200 files from six pinned public source releases with per-file provenance. The set is pinned to the manifest by path and sha256, so a re-run measures the same files rather than re-sampling whatever tree is on disk. **87** fired on files that are not malware. That is the whole positive class, which is why it is reported as a count and not as a rate.
+- | Figure | Value | Read from |
+| --- | --- | --- |
+| Rules linted | 18,825 | `results/measurement.json` -> `totals.rules` |
+| Rules flagged | 10,121 | `results/measurement.json` -> `summary.flagged` |
+| Flagged share of the corpus | 53.8% | `results/measurement.json` -> `summary.flagged_pct` |
+| Rule files that compile | 1,251 | `results/measurement.json` -> `totals.files_compiled` |
+| Rule files that fail to compile | 71 | `results/measurement.json` -> `totals.files_invalid` |
+| Ordinary files scanned | 699 | `results/measurement.json` -> `benign.files` |
+| Rules that fired on an ordinary file | 87 | `results/measurement.json` -> `benign.rules_matching_any` |
+
+Every row names the file and the node its figure comes from, so the number can be checked
+without asking anyone; `python3 scripts/check_readme_row_numbers.py --repo . --ref HEAD`
+reads this table and reports a row whose number its own source does not carry.
+
+Every rule that compiles was run against **699 ordinary files** - 200 system binaries, 200 Python sources, 99 Windows PE files from seven public wheels, and 200 files from six pinned public source releases with per-file provenance. The set is pinned to the manifest by path and sha256, so a re-run measures the same files rather than re-sampling whatever tree is on disk. **87** fired on files that are not malware. That is the whole positive class, which is why it is reported as a count and not as a rate.
 - The generic-literal check holds on this set: **24 of 38** literals it flags (63.2%)
   appear verbatim in those ordinary files, against **9 of 150** control literals (6.0%).
 - **`yara -w` was not run, and the page says so.** YARA's own compiler warnings are the nearest

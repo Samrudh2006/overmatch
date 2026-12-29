@@ -200,5 +200,12 @@ html[data-theme="dark"] .btn-primary,html[data-theme="dark"] .primary{color:#121
 /* One spacing rhythm. The measured page had sections abutting each other (gaps of
    0px between blocks), which reads as a wall; every section now starts on the same
    72px beat, and the first one keeps the header's own space. */
-main > section, .wrap > section { padding-top: 72px; }
-main > section:first-of-type, .wrap > section:first-of-type { padding-top: 0; }
+/* Every band starts on the same 72px beat. The selector names the two section
+   classes the page actually uses: the earlier rule matched neither, which is why
+   the measured padding-top stayed at 0 and 26. */
+section.bench, section.mech-sec { padding-top: 72px; padding-bottom: 48px; }
+section.mech-sec { padding-top: 56px; }
+
+/* One measure per band. The intro paragraph sat at 78ch while the list under it
+   ran the full column, so a reader saw a narrow block beside a wide one. */
+section.bench > .sub { max-width: none; }

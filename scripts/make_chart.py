@@ -26,6 +26,8 @@ PAGE = os.path.join(ROOT, "index.html")
 FIGURES = os.path.join(ROOT, "results", "figures.json")
 START = "<!-- chart:corpus-funnel:start -->"
 END = "<!-- chart:corpus-funnel:end -->"
+TEXT_START = "<!-- chart:corpus-funnel-text:start -->"
+TEXT_END = "<!-- chart:corpus-funnel-text:end -->"
 
 WANT = [
     ("Rules linted", "two pinned public corpora"),
@@ -78,6 +80,20 @@ def svg() -> str:
     return "\n".join(parts)
 
 
+def text_fallback() -> str:
+    """The same counts as lines of text, for a phone.
+
+    At 390 the drawing renders about 263px from a 640-unit viewBox, so its 14px
+    labels paint at about 5.7px: right numbers, unreadable. These lines carry the
+    same values at the size the page uses for text.
+    """
+    rows = "".join(
+        '<li><span class="chart-text-label">%s</span><span class="chart-text-value">%s</span></li>'
+        % (name, format(value, ",")) for name, value, _ in numbers()
+    )
+    return '<ul class="chart-text" aria-label="The corpus funnel">%s</ul>' % rows
+
+
 def norm(text: str) -> str:
     return "\n".join(line.strip() for line in text.strip().splitlines())
 
@@ -89,6 +105,18 @@ def main() -> int:
     want = svg()
     with open(PAGE, encoding="utf-8") as fh:
         page = fh.read()
+    text_want = text_fallback()
+    bars = len(re.findall(r'class="funnelchart-value">', want))
+    lines = len(re.findall(r"<li>", text_want))
+    if bars != lines:
+        print("CHART: the drawing has %d bar(s) and the text fallback has %d line(s); they "
+              "describe different data" % (bars, lines), file=sys.stderr)
+        return 1
+    match_text = re.search(re.escape(TEXT_START) + r"(.*?)" + re.escape(TEXT_END), page, re.S)
+    if not match_text:
+        print("CHART: index.html has no %s block, so a phone has no readable fallback - "
+              "this is not a pass" % TEXT_START, file=sys.stderr)
+        return 1
     match = re.search(re.escape(START) + r"(.*?)" + re.escape(END), page, re.S)
     if not match:
         print("CHART: index.html has no %s block, so the funnel is not on the page - "
@@ -102,10 +130,18 @@ def main() -> int:
             print("CHART: the page draws %s but results/figures.json says %s"
                   % (got or "no values", exp or "no values"), file=sys.stderr)
             return 1
-        print("corpus funnel: %d bar(s), %d number(s) checked against results/figures.json, 0 stale"
-              % (len(WANT), len(WANT)))
+        if norm(match_text.group(1)) != norm(text_want):
+            got = re.findall(r'class="chart-text-value">([^<]+)<', match_text.group(1))
+            exp = re.findall(r'class="chart-text-value">([^<]+)<', text_want)
+            print("CHART: the text fallback shows %s but results/figures.json says %s"
+                  % (got or "nothing", exp), file=sys.stderr)
+            return 1
+        print("corpus funnel: %d bar(s), %d line(s) of text fallback, %d number(s) checked "
+              "against results/figures.json, 0 stale" % (bars, lines, len(WANT)))
         return 0
     out = page[:match.start(1)] + "\n" + want + "\n" + page[match.end(1):]
+    out = re.sub(re.escape(TEXT_START) + r".*?" + re.escape(TEXT_END),
+                 lambda _: TEXT_START + "\n" + text_want + "\n" + TEXT_END, out, flags=re.S)
     if out == page:
         print("funnel already current")
         return 0

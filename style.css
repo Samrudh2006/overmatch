@@ -215,3 +215,17 @@ section.bench > .sub { max-width: none; }
 .funnelchart-label { fill: #14161a; font: 500 14px/1 var(--sans, sans-serif); }
 .funnelchart-note { fill: rgba(20, 22, 26, 0.7); font: 12px/1 var(--mono, monospace); }
 .funnelchart-value { fill: #14161a; font: 600 14px/1 var(--mono, monospace); }
+
+/* A drawing rendered from a 640-unit viewBox at 263px paints its 14px labels at
+   about 5.7px. Below 700px the drawing is hidden and the same numbers are shown
+   as lines, generated from the same file, at the size the page uses for text. */
+.chart-text { display: none; }
+@media (max-width: 700px) {
+  .funnelchart { display: none; }
+  .chart-text { display: block; margin: 0; padding: 0; list-style: none; }
+  .chart-text li { display: flex; justify-content: space-between; gap: 12px;
+    padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .chart-text li:last-child { border-bottom: none; }
+  .chart-text-label { color: var(--fg); }
+  .chart-text-value { color: var(--fg); font-family: var(--mono, monospace); font-weight: 600; }
+}

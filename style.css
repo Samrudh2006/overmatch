@@ -150,7 +150,19 @@ html[data-theme="dark"]{--ink:#0f1113;--ink2:#15181b;--panel:#1a1e21;--line:#2b3
   --fg:#eef1f3;--soft:rgba(238,241,243,.84);--muted:rgba(238,241,243,.66);
   --hot:#e2703f;--hot2:#e2703f;--ok:#7fc9a8;--warn:#d9a257;--bad:#e2703f}
 html[data-theme="dark"] body::before{background:radial-gradient(900px 400px at 12% -8%,rgba(226,112,63,.10),transparent 65%)}
+/* The primary button carries its own ink per theme: white on the dark red in
+   light, near-black on the orange in dark. It used to set the colour inline on the
+   element, which no stylesheet rule can override - that is why the dark theme
+   shipped white-on-orange at 3.07:1. */
+.btn-primary,.primary{color:#fbfbfc}
 html[data-theme="dark"] .btn-primary,html[data-theme="dark"] .primary{color:#12100e}
+
+/* Severity badges carry meaning through colour, so each theme gets its own pair
+   rather than a darker version of the same one. #9c2f16 on the dark panel is
+   2.26:1; #ff9b85 is the same red, readable there at 8.2:1. */
+html[data-theme="dark"] .band.severe{color:#ff9b85;border-color:#6b2f24;background:rgba(255,155,133,.10)}
+html[data-theme="dark"] .finding .sev.high,
+html[data-theme="dark"] .finding.high .sev{color:#ff9b85;background:rgba(255,155,133,.12)}
 @media (prefers-reduced-motion: reduce){*{transition:none !important}}
 
 /* A phone column is too narrow for four columns of table: "Unbounded regex"

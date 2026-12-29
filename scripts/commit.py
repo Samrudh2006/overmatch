@@ -1,0 +1,86 @@
+#!/usr/bin/env python3
+"""Commit with the guards' own output in the message, and his identity pinned.
+
+Why this exists: three commit messages in this repository quoted a file count
+from an earlier run instead of the run that produced the commit, so each one
+states a number that was already wrong when it was written. The count is not
+worth remembering - it is worth reading at the moment it is written.
+
+This script runs the staging guard once, keeps its stdout, and appends that
+stdout verbatim to the message you pass. It then commits with the author and
+committer pinned on the command line rather than inherited from the box's
+/etc/gitconfig, and reads the identity back so a wrong one is loud.
+
+    python3 scripts/commit.py --message-file /tmp/msg.txt
+    python3 scripts/commit.py --message-file /tmp/msg.txt --amend
+
+--amend still runs the guards. It is refused when the tree matches HEAD, which
+is the guard doing its job; pass --allow-empty-tree only when you have read the
+guard's message and know the amend changes nothing but the message.
+"""
+
+from __future__ import annotations
+
+import argparse
+import os
+import subprocess
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+NAME = "Venkata Satya Samrudh Dwivedula"
+EMAIL = "samrudhdwivedula12@gmail.com"
+
+
+def run(args: list[str], capture: bool = True) -> subprocess.CompletedProcess:
+    return subprocess.run(args, cwd=ROOT, text=True,
+                          capture_output=capture)
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--message-file", required=True)
+    ap.add_argument("--amend", action="store_true")
+    ap.add_argument("--allow-empty-tree", action="store_true",
+                    help="let the staging guard's 'nothing to commit' through, for a "
+                         "message-only amend you have read")
+    args = ap.parse_args()
+
+    guard = run([sys.executable, os.path.join(ROOT, "scripts", "check_staged.py"),
+                 "--intends-all"])
+    guard_line = guard.stdout.strip().splitlines()[-1] if guard.stdout.strip() else ""
+    if guard.returncode != 0:
+        if not (args.amend and args.allow_empty_tree):
+            print(guard.stdout, file=sys.stderr)
+            print(guard.stderr, file=sys.stderr)
+            print("commit: the staging guard failed, so this commit would ship something "
+                  "other than what is on disk. Nothing was committed.", file=sys.stderr)
+            return 1
+        guard_line = "staging guard: the tree matches HEAD (message-only amend)"
+
+    with open(args.message_file, encoding="utf-8") as fh:
+        message = fh.read().rstrip("\n")
+    message += "\n\nGuards, read from the run that produced this commit:\n  scripts/check_staged.py   " + guard_line + "\n"
+
+    with open("/tmp/commit-message.txt", "w", encoding="utf-8") as fh:
+        fh.write(message)
+
+    cmd = ["git", "-c", "user.name=" + NAME, "-c", "user.email=" + EMAIL,
+           "commit", "-F", "/tmp/commit-message.txt"]
+    if args.amend:
+        cmd.append("--amend")
+    env = {k: v for k, v in os.environ.items() if k != "GIT_CONFIG_PARAMETERS"}
+    result = subprocess.run(cmd, cwd=ROOT, env=env, text=True)
+    if result.returncode != 0:
+        return result.returncode
+
+    readback = run(["git", "log", "-1", "--format=%an <%ae> / %cn <%ce>"]).stdout.strip()
+    print("committed as: " + readback)
+    if NAME not in readback or EMAIL not in readback:
+        print("commit: the identity read back is not his. Fix it before pushing.",
+              file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -161,6 +161,28 @@
       <span class="seg" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i><i></i></span>
       <span class="live"><span class="wide">18,825 rules, 699 ordinary files</span><span class="narrow">18,825 rules</span></span>
     </div>
+    <figure class="chart" id="funnel">
+      <figcaption class="sub" style="margin:0 0 12px">The same three counts in a line, from <code>results/figures.json</code>: every rule linted, the ones carrying a property, and the ones that fired on a file that is not malware.</figcaption>
+      <!-- chart:corpus-funnel:start -->
+<svg class="funnelchart" viewBox="0 0 640 142" width="100%" style="height:auto" role="img" aria-label="Rules linted 18,825; Rules flagged 10,121; Rules matching an ordinary file 87">
+<text x="0" y="20" class="funnelchart-label">Rules linted</text>
+<text x="0" y="34" class="funnelchart-note">two pinned public corpora</text>
+<rect x="296" y="6" width="246" height="34" rx="2" fill="#1b2029"/>
+<rect x="296" y="6" width="246.0" height="34" rx="2" fill="#9c3315"/>
+<text x="556" y="28" class="funnelchart-value">18,825</text>
+<text x="0" y="64" class="funnelchart-label">Rules flagged</text>
+<text x="0" y="78" class="funnelchart-note">one overmatching property</text>
+<rect x="296" y="50" width="246" height="34" rx="2" fill="#1b2029"/>
+<rect x="296" y="50" width="132.3" height="34" rx="2" fill="#9c3315"/>
+<text x="556" y="72" class="funnelchart-value">10,121</text>
+<text x="0" y="108" class="funnelchart-label">Rules matching an ordinary file</text>
+<text x="0" y="122" class="funnelchart-note">fired on 699 non-malware files</text>
+<rect x="296" y="94" width="246" height="34" rx="2" fill="#1b2029"/>
+<rect x="296" y="94" width="6" height="34" rx="2" fill="#9c3315"/>
+<text x="556" y="116" class="funnelchart-value">87</text>
+</svg>
+<!-- chart:corpus-funnel:end -->
+    </figure>
     <ol class="mech">
       <li><div><h3>Benign replay</h3><p>every rule that compiles is run against 699 ordinary files.</p></div><div class="proof">87 of 18,825 &middot; 0.5%</div></li>
       <li><div><h3>Literal check</h3><p>a rule carrying a literal string is the one that fires on ordinary files.</p></div><div class="proof">24 of 38 with &middot; 9 of 150 without</div></li>
@@ -212,6 +234,35 @@ python3 overmatch.py rules/ --fail-on high     # a CI gate
 python3 overmatch.py rules/ --benign /path/to/clean/files
 python3 overmatch.py rules/ --write-baseline base.json  # adopt the gate without fixing everything first
 python3 overmatch.py rules/ --baseline base.json --fail-on high</pre>
+      <figure class="term" style="margin:14px 0 0">
+        <div class="cmd-head"><span>captured from the command above, unedited</span></div>
+        <pre id="cli-run">$ python3 overmatch.py tests/fixtures/bad.yar
+
+Bad_Generic_MZ  [severe 87/100]  tests/fixtures/bad.yar:1
+  OM101  high   String shorter than 4 bytes - $a is 2 byte(s)  line 4
+          "MZ"
+  OM105  high   Generic literal - $b is a generic literal  line 5
+          "This program"
+  OM102  high   any of them with fewer than three strings - any of them over 2 string(s)
+          any of them
+  OM103  medium No file-size or file-type guard - condition has no filesize or magic-byte test
+          any of them
+  OM109  low    No meta description - no meta description
+  OM110  low    No tags - no tags
+
+Bad_Hex_Wild  [high 59/100]  tests/fixtures/bad.yar:10
+  OM104  high   Wildcard-heavy hex pattern - $h is 8/12 wildcard bytes  line 15
+          { 4D 5A ?? ?? ?? ?? ?? ?? ?? ?? 50 45 }
+  OM107  high   Unbounded regex - $r is unbounded  line 16
+          /.*cmd\.exe.*/
+  OM103  medium No file-size or file-type guard - condition has no filesize or magic-byte test
+          $h or $r
+  OM110  low    No tags - no tags
+
+2 rules, 2 flagged (100.0%), mean score 73.0
+  low 0  moderate 0  high 1  severe 1</pre>
+        <figcaption class="sub" style="margin:10px 0 0">The transcript is <code>results/cli-run.txt</code> and a guard compares it to this block, so the page cannot drift from what the tool prints. Two rules, both flagged: one 87/100 severe on a two-byte <code>MZ</code> and a generic literal, one 59/100 high on a wildcard-heavy hex pattern.</figcaption>
+      </figure>
     </div>
   </section>
 
@@ -233,28 +284,6 @@ python3 overmatch.py rules/ --baseline base.json --fail-on high</pre>
     <figure class="chart" id="chart" style="margin:0 0 26px">
       <figcaption class="sub" style="margin:0 0 12px">Which property the 87 rules that fired on ordinary files carry, against how many rules carry it at all. Drawn from <code class="mono">results/measurement.json</code> by <code class="mono">app.js</code>; the same numbers are in the table below, so the chart is a second reading of them, not a second source.</figcaption>
       <div class="mbars" id="bars"></div>
-    </figure>
-    <figure class="chart" id="funnel">
-      <figcaption class="sub" style="margin:0 0 12px">The same three counts in a line, from <code>results/figures.json</code>: every rule linted, the ones carrying a property, and the ones that fired on a file that is not malware.</figcaption>
-      <!-- chart:corpus-funnel:start -->
-<svg class="funnelchart" viewBox="0 0 640 142" width="100%" style="height:auto" role="img" aria-label="Rules linted 18,825; Rules flagged 10,121; Rules matching an ordinary file 87">
-<text x="0" y="20" class="funnelchart-label">Rules linted</text>
-<text x="0" y="34" class="funnelchart-note">from two pinned public corpora</text>
-<rect x="250" y="6" width="320" height="34" rx="2" fill="#1b2029"/>
-<rect x="250" y="6" width="320.0" height="34" rx="2" fill="#9c3315"/>
-<text x="584" y="28" class="funnelchart-value">18,825</text>
-<text x="0" y="64" class="funnelchart-label">Rules flagged</text>
-<text x="0" y="78" class="funnelchart-note">at least one overmatching property</text>
-<rect x="250" y="50" width="320" height="34" rx="2" fill="#1b2029"/>
-<rect x="250" y="50" width="172.0" height="34" rx="2" fill="#9c3315"/>
-<text x="584" y="72" class="funnelchart-value">10,121</text>
-<text x="0" y="108" class="funnelchart-label">Rules matching an ordinary file</text>
-<text x="0" y="122" class="funnelchart-note">fired on 699 files that are not malware</text>
-<rect x="250" y="94" width="320" height="34" rx="2" fill="#1b2029"/>
-<rect x="250" y="94" width="1.5" height="34" rx="2" fill="#9c3315"/>
-<text x="584" y="116" class="funnelchart-value">87</text>
-</svg>
-<!-- chart:corpus-funnel:end -->
     </figure>
     <div class="stats" id="stats"></div>
     <div id="bench-body">

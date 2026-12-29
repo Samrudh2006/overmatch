@@ -28,9 +28,9 @@ START = "<!-- chart:corpus-funnel:start -->"
 END = "<!-- chart:corpus-funnel:end -->"
 
 WANT = [
-    ("Rules linted", "from two pinned public corpora"),
-    ("Rules flagged", "at least one overmatching property"),
-    ("Rules matching an ordinary file", "fired on 699 files that are not malware"),
+    ("Rules linted", "two pinned public corpora"),
+    ("Rules flagged", "one overmatching property"),
+    ("Rules matching an ordinary file", "fired on 699 non-malware files"),
 ]
 
 
@@ -53,7 +53,7 @@ def numbers() -> list[tuple[str, int, str]]:
 def svg() -> str:
     rows = numbers()
     top = max(v for _, v, _ in rows) or 1
-    row_h, gap, bar_x, bar_max = 34, 10, 250, 320
+    row_h, gap, bar_x, bar_max = 34, 10, 296, 246
     height = len(rows) * (row_h + gap) + 10
     parts = [
         '<svg class="funnelchart" viewBox="0 0 640 %d" width="100%%" style="height:auto" '
@@ -62,7 +62,10 @@ def svg() -> str:
     ]
     for i, (name, value, note) in enumerate(rows):
         y = 6 + i * (row_h + gap)
-        width = max(round(bar_max * value / top, 1), 1.5)
+        # 87 out of 18,825 is 0.46% of the bar: at a true scale it is invisible, and an
+        # invisible bar reads as "no data" rather than "this few". Six pixels is the
+        # smallest mark that still reads as a bar, and the value beside it carries the rest.
+        width = max(round(bar_max * value / top, 1), 6)
         parts.append('<text x="0" y="%d" class="funnelchart-label">%s</text>' % (y + 14, name))
         parts.append('<text x="0" y="%d" class="funnelchart-note">%s</text>' % (y + 28, note))
         parts.append('<rect x="%d" y="%d" width="%d" height="%d" rx="2" fill="#1b2029"/>'

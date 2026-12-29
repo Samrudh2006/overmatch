@@ -1,0 +1,25 @@
+$ python3 overmatch.py tests/fixtures/bad.yar
+
+Bad_Generic_MZ  [severe 87/100]  tests/fixtures/bad.yar:1
+  OM101  high   String shorter than 4 bytes - $a is 2 byte(s)  line 4
+          "MZ"
+  OM105  high   Generic literal - $b is a generic literal  line 5
+          "This program"
+  OM102  high   any of them with fewer than three strings - any of them over 2 string(s)
+          any of them
+  OM103  medium No file-size or file-type guard - condition has no filesize or magic-byte test
+          any of them
+  OM109  low    No meta description - no meta description
+  OM110  low    No tags - no tags
+
+Bad_Hex_Wild  [high 59/100]  tests/fixtures/bad.yar:10
+  OM104  high   Wildcard-heavy hex pattern - $h is 8/12 wildcard bytes  line 15
+          { 4D 5A ?? ?? ?? ?? ?? ?? ?? ?? 50 45 }
+  OM107  high   Unbounded regex - $r is unbounded  line 16
+          /.*cmd\.exe.*/
+  OM103  medium No file-size or file-type guard - condition has no filesize or magic-byte test
+          $h or $r
+  OM110  low    No tags - no tags
+
+2 rules, 2 flagged (100.0%), mean score 73.0
+  low 0  moderate 0  high 1  severe 1

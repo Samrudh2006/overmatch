@@ -14,6 +14,9 @@
   },
   "docs/img/om-mech-1440.png": {
    "shows": "the six mechanisms section at 1440"
+  },
+  "docs/img/om-console-1440.png": {
+   "shows": "the console at 1440 with the weak example linted on arrival: 87/100 severe, six findings"
   }
  },
  "note": "What each screenshot of the page was captured from. check_screenshots.py compares page_fingerprint with the page as it is now, and banner.source_sha256 with banner.html, so an image cannot quietly go stale. static: images that are drawn, not captured.",

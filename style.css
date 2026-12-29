@@ -180,3 +180,19 @@ html[data-theme="dark"] .btn-primary,html[data-theme="dark"] .primary{color:#121
   .install-cmds{white-space:pre-wrap;overflow-wrap:break-word;overflow-x:visible}
   .findings-table td:nth-child(3)::before{content:"/ ";color:var(--line2)}
 }
+
+/* The measured chart: one row per property, the share of the rules that carry it
+   which also fired on an ordinary file. The bar is drawn at its final width in the
+   markup and only animated when the browser supports the transition, so a reader
+   with JavaScript off or motion reduced still sees the numbers. */
+.chart .mbars { display: grid; gap: 9px; }
+.chart .mbar { display: grid; grid-template-columns: 260px 1fr 90px; align-items: center; gap: 14px;
+  font: 13px/1.45 var(--sans); color: var(--fg); }
+.chart .mbar .track { position: relative; height: 12px; background: var(--line); }
+.chart .mbar .fill { position: absolute; left: 0; top: 0; bottom: 0; display: block; background: var(--hot);
+  width: var(--w, 0%); transition: width 700ms cubic-bezier(.2,.7,.2,1); }
+.chart .mbar .n { font: 12px/1 var(--mono); color: var(--muted); text-align: right; }
+@media (prefers-reduced-motion: reduce) { .chart .mbar .fill { transition: none; } }
+@media (max-width: 620px) {
+  .chart .mbar { grid-template-columns: 130px 1fr 70px; }
+}

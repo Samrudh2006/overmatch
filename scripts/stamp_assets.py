@@ -23,7 +23,8 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ASSETS = ("style.css", "app.js", "lint.mjs", "favicon.svg", "fonts/fonts.css")
+ASSETS = ("style.css", "app.js", "lint.mjs", "favicon.svg", "fonts/fonts.css",
+          "docs/img/om-console-1440.png")
 STAMP = re.compile(r'(?P<pre>(?:href|src)=")(?P<path>[^"?#]+)(?:\?v=[0-9a-f]+)?(?P<post>")')
 IMPORT = re.compile(r'(?P<pre>from\s+"\./)(?P<path>[^"?#]+)(?:\?v=[0-9a-f]+)?(?P<post>")')
 

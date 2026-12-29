@@ -19,7 +19,7 @@
 <link rel="preload" href="fonts/368013b051c0.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/0a7197f9e2dd.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts/fonts.css?v=ac05500df7">
-<link rel="stylesheet" href="style.css?v=1ea6f6e08b">
+<link rel="stylesheet" href="style.css?v=9ea87d2a0a">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/svg+xml" href="favicon.svg?v=691bf69f31">
 <style>/* shared motion */
@@ -172,6 +172,22 @@
     </ol>
   </section>
 
+  <section class="bench" id="beyond">
+    <h2>What this does that <code class="mono">yara -w</code> does not</h2>
+    <p class="sub">The nearest free tool is YARA's own compiler warning. It answers a different question, and this answers the one that decides whether a rule will fire on files that are not malware.</p>
+    <div class="method">
+      <ol>
+        <li><strong>It scores a rule you have not compiled.</strong> <code>yara -w</code> needs the rule to compile first and warns about how expensive it is to run. overmatch reads the source, so a rule that libyara would reject still gets a score and a fix.</li>
+        <li><strong>It measures the rule against ordinary files.</strong> Every rule that compiles is run against 699 files that are not malware, and the string that fired is named with its file and offset. A compiler warning cannot tell you that your rule matches <code>openssl</code>.</li>
+        <li><strong>It states the band from the corpus, not from the shape.</strong> A rule is severe here because it fired on an ordinary file, not because it looks broad: 87 of 18,825 did, and the other 18,738 are not called safe by that.</li>
+      </ol>
+      <figure style="margin:22px 0 0">
+        <img src="docs/img/om-console-1440.png?v=2d2bdbf493" alt="The overmatch console at 1440: a pasted rule scoring 87/100 severe, with six findings, each naming its line, its evidence and its fix" width="1087" height="1057" loading="lazy" style="width:100%;height:auto;border:1px solid var(--line2);background:var(--card)">
+        <figcaption class="sub" style="margin:10px 0 0">The console, captured from the page itself: the weak example linted on arrival, 87/100 severe, six findings with the line each one is on. Nothing in that picture is drawn by hand.</figcaption>
+      </figure>
+    </div>
+  </section>
+
   <section class="bench" id="limits">
     <h2>What the page cannot do</h2>
     <p class="sub">Three things stay in the CLI, and they are the three that need files rather than a paste.</p>
@@ -213,6 +229,10 @@ python3 overmatch.py rules/ --baseline base.json --fail-on high</pre>
       that match <code>openssl</code> and the Python standard library. They are what <code>OM111</code> reports, and they are
       the list a generic-literal check would be extended from. The MD5 and SHA entries are reported as <code>OM112</code>, which names the constant and says every implementation of that algorithm contains it - a different statement from "this literal is generic", and like <code>OM111</code> it carries no weight.
     </p>
+    <figure class="chart" id="chart" style="margin:0 0 26px">
+      <figcaption class="sub" style="margin:0 0 12px">Which property the 87 rules that fired on ordinary files carry, against how many rules carry it at all. Drawn from <code class="mono">results/measurement.json</code> by <code class="mono">app.js</code>; the same numbers are in the table below, so the chart is a second reading of them, not a second source.</figcaption>
+      <div class="mbars" id="bars"></div>
+    </figure>
     <div class="stats" id="stats"></div>
     <div id="bench-body">
       <div class="panel" style="padding:6px 6px 2px">
@@ -256,7 +276,7 @@ python3 overmatch.py rules/ --baseline base.json --fail-on high</pre>
   </footer>
 
 </div>
-<script src="app.js?v=177652d176"></script>
+<script src="app.js?v=467b8de648"></script>
 <script>
 (function(){
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;

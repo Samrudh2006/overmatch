@@ -201,7 +201,8 @@ From `results/measurement.json`, produced by `measure.py` (method and reproducti
 - The most common property is a missing file-size or file-type guard: **12,811 rules**.
 - **1,251 of 1,322** rule files compile with libyara. The other 71 are reported as invalid
   rather than as clean.
-- | Figure | Value | Read from |
+
+| Figure | Value | Read from |
 | --- | --- | --- |
 | Rules linted | 18,825 | `results/measurement.json` -> `totals.rules` |
 | Rules flagged | 10,121 | `results/measurement.json` -> `summary.flagged` |
@@ -210,7 +211,6 @@ From `results/measurement.json`, produced by `measure.py` (method and reproducti
 | Rule files that fail to compile | 71 | `results/measurement.json` -> `totals.files_invalid` |
 | Ordinary files scanned | 699 | `results/measurement.json` -> `benign.files` |
 | Rules that fired on an ordinary file | 87 | `results/measurement.json` -> `benign.rules_matching_any` |
-
 Every row names the file and the node its figure comes from, so the number can be checked
 without asking anyone; `python3 scripts/check_readme_row_numbers.py --repo . --ref HEAD`
 reads this table and reports a row whose number its own source does not carry.

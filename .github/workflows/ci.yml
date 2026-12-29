@@ -59,5 +59,7 @@ jobs:
         run: |
           python scripts/check_entry_points.py
           python scripts/check_landing_sample.py
+      - name: every README number names the node it comes from
+        run: python scripts/check_readme_row_numbers.py --repo . --ref HEAD
       - name: the numbers on the page match the committed results
         run: python scripts/check_page.py

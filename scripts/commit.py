@@ -45,6 +45,31 @@ def main() -> int:
                          "message-only amend you have read")
     args = ap.parse_args()
 
+    # The gate runs here, as a subprocess, and a non-zero return refuses the commit.
+    # Not in the shell line: a gate piped through tail reports the pipe's status, so a
+    # red gate can look green. Inside the script the exit code cannot be lost.
+    gate = os.path.join(ROOT, "scripts", "check_all.py")
+    if not os.path.exists(gate):
+        gate = os.path.join(ROOT, "scripts", "check.py")
+    if not os.path.exists(gate):
+        print("commit: no gate script found, refusing to commit without one", file=sys.stderr)
+        return 1
+    gate_run = run([sys.executable, gate])
+    with open("/tmp/commit-gate.log", "w", encoding="utf-8") as fh:
+        fh.write(gate_run.stdout + gate_run.stderr)
+    gate_line = ""
+    for line in reversed(gate_run.stdout.strip().splitlines()):
+        if line.strip():
+            gate_line = line.strip()
+            break
+    if gate_run.returncode != 0:
+        tail = "\n".join((gate_run.stdout + gate_run.stderr).strip().splitlines()[-15:])
+        print(tail, file=sys.stderr)
+        print("commit: %s failed with exit %d, so nothing was staged or committed. "
+              "Full log in /tmp/commit-gate.log"
+              % (os.path.basename(gate), gate_run.returncode), file=sys.stderr)
+        return 1
+
     guard = run([sys.executable, os.path.join(ROOT, "scripts", "check_staged.py"),
                  "--intends-all"])
     guard_line = guard.stdout.strip().splitlines()[-1] if guard.stdout.strip() else ""
@@ -59,7 +84,9 @@ def main() -> int:
 
     with open(args.message_file, encoding="utf-8") as fh:
         message = fh.read().rstrip("\n")
-    message += "\n\nGuards, read from the run that produced this commit:\n  scripts/check_staged.py   " + guard_line + "\n"
+    message += ("\n\nGuards, read from the run that produced this commit:\n"
+                "  %s   %s\n  scripts/check_staged.py   %s\n"
+                % (os.path.basename(gate), gate_line, guard_line))
 
     with open("/tmp/commit-message.txt", "w", encoding="utf-8") as fh:
         fh.write(message)

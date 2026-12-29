@@ -55,5 +55,9 @@ jobs:
           python scripts/check_commit_identity.py
           python scripts/check_cited_sources.py
           python scripts/check_assets.py
+      - name: the landing page's use-now control lands on a run
+        run: |
+          python scripts/check_entry_points.py
+          python scripts/check_landing_sample.py
       - name: the numbers on the page match the committed results
         run: python scripts/check_page.py

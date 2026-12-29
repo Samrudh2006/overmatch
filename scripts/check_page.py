@@ -15,7 +15,6 @@ from __future__ import annotations
 import json
 import os
 import re
-import subprocess
 import sys
 from datetime import datetime
 
@@ -370,18 +369,6 @@ def main() -> int:
         for code in m["by_finding_benign"]:
             if code not in tested:
                 problems.append("%s is not in results/predictive-lift.json" % code)
-
-    # Two guards that belong with the page's claims run here rather than only in
-    # check_all.py, because CI runs this script and the deploy token cannot update
-    # a workflow file. A guard that runs only on a laptop is a guard that is off.
-    for guard in ("check_entry_points.py", "check_landing_sample.py"):
-        result = subprocess.run(
-            [sys.executable, os.path.join(ROOT, "scripts", guard)],
-            cwd=ROOT, capture_output=True, text=True,
-        )
-        if result.returncode != 0:
-            detail = (result.stdout + result.stderr).strip().splitlines()
-            problems.append("%s: %s" % (guard, detail[-1] if detail else "exited %d" % result.returncode))
 
     if problems:
         for problem in problems:

@@ -32,6 +32,12 @@ OUT = os.path.join(ROOT, "results", "figures.json")
 # the label here says so.
 FIGURES = [
     ("Rules linted", "18,825", "results/measurement.json", ["totals.rules"], "two pinned public corpora"),
+    ("Rules flagged", "10,121", "results/measurement.json", ["summary.flagged"],
+     "at least one overmatching property: 53.8% of the corpus"),
+    ("Flagged share of the corpus", "53.8%", "results/measurement.json", ["summary.flagged_pct"],
+     "share of the 18,825 rules with at least one finding", None, "percent"),
+    ("Ordinary files scanned", "699", "results/measurement.json", ["benign.files"],
+     "the pinned benign set: 200 ELF binaries, 99 Windows PE files, 200 standard-library sources"),
     ("Rule files linted", "1,322", "results/measurement.json",
      ["corpora.yara-rules.rule_files", "corpora.signature-base.rule_files"],
      "566 from Yara-Rules, 756 from signature-base"),
@@ -71,6 +77,8 @@ def build() -> dict:
     measurement = read_json("results/measurement.json")
     figures = []
     for name, value, rel, keys, note, *rest in FIGURES:
+        hub_name = rest[0] if rest else None
+        fmt = rest[1] if len(rest) > 1 else "comma"
         document = read_json(rel)
         computed = [resolve(document, key) for key in keys]
         figures.append({
@@ -79,9 +87,10 @@ def build() -> dict:
             "file": rel,
             "keys": keys,
             "computed": computed[0] if len(computed) == 1 else sum(computed),
+            "format": fmt,
             "note": note,
             "derivable": True,
-            **({"hub_name": rest[0]} if rest else {}),
+            **({"hub_name": hub_name} if hub_name else {}),
         })
     for name, value, rel, note in SUPERSEDED:
         figures.append({
@@ -103,7 +112,9 @@ def build() -> dict:
     }
 
 
-def formatted(number) -> str:
+def formatted(number, fmt: str = "comma") -> str:
+    if fmt == "percent":
+        return "%s%%" % number
     return "{:,}".format(int(number))
 
 
@@ -124,7 +135,7 @@ def check() -> int:
             problems.append("%r publishes %s; %s says %s"
                             % (figure["name"], match["value"], figure["file"], figure["value"]))
         if figure["derivable"]:
-            text = formatted(figure["computed"])
+            text = formatted(figure["computed"], figure.get("format", "comma"))
             if text != figure["value"]:
                 problems.append("%r publishes %s; %s now computes %s"
                                 % (figure["name"], figure["value"], figure["file"], text))

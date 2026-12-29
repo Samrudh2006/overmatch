@@ -115,6 +115,10 @@ CASES = [
      lambda text: (text.replace('#ff5c26', '#ff5c27', 1), "fill #ff5c26 -> #ff5c27")
      if '#ff5c26' in text else (_ for _ in ()).throw(MutationNotFound('fill')),
      [PY, "scripts/make_favicon.py", "--check"]),
+    ("docs/img/overmatch-header.svg: a drawn figure", "docs/img/overmatch-header.svg",
+     lambda text: (text.replace(">10,121<", ">10,122<", 1), "10,121 -> 10,122")
+     if ">10,121<" in text else (_ for _ in ()).throw(MutationNotFound("10,121")),
+     [PY, "scripts/check_header_svg.py"]),
     ("docs/img/screenshots.json: the figures an image shows", "docs/img/screenshots.json",
      bump(r'("page_fingerprint": "[^"]*?)(\d)', 2), [PY, "scripts/check_screenshots.py"]),
 ]

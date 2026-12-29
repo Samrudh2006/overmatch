@@ -39,7 +39,7 @@ OWNERS = {
     "FACTS.md": ["check_page.py"],
     "banner.html": ["make_banner.py", "check_screenshots.py"],
     "docs/img/overmatch-header.template.svg": ["make_header.py"],
-    "docs/img/overmatch-header.svg": ["make_header.py", "check_screenshots.py"],
+    "docs/img/overmatch-header.svg": ["make_header.py", "check_screenshots.py", "check_header_svg.py"],
     "docs/img/screenshots.json": ["check_screenshots.py"],
     "results/measurement.json": ["the measurement itself: this is the source"],
     "results/benign-strings.json": ["check_page.py", "attribute_benign.py"],
@@ -54,6 +54,9 @@ OWNERS = {
     "results/predictive-lift.json": ["check_page.py"],
     "scripts/check_all.py": ["the guard runner"],
     "results/figures.json": ["render_figures.py", "check_page.py"],
+    "scripts/check_header_svg.py": ["the header guard itself: its table names the labels and the "
+                                    "figures.json entries they draw"],
+    "scripts/check_guards_can_fail.py": ["the meta-guard: the numbers in it are the mutations"],
     "scripts/render_figures.py": ["render_figures.py", "it is the generator, and it checks itself"],
 }
 

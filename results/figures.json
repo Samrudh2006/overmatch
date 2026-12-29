@@ -12,7 +12,44 @@
     "totals.rules"
    ],
    "computed": 18825,
+   "format": "comma",
    "note": "two pinned public corpora",
+   "derivable": true
+  },
+  {
+   "name": "Rules flagged",
+   "value": "10,121",
+   "file": "results/measurement.json",
+   "keys": [
+    "summary.flagged"
+   ],
+   "computed": 10121,
+   "format": "comma",
+   "note": "at least one overmatching property: 53.8% of the corpus",
+   "derivable": true
+  },
+  {
+   "name": "Flagged share of the corpus",
+   "value": "53.8%",
+   "file": "results/measurement.json",
+   "keys": [
+    "summary.flagged_pct"
+   ],
+   "computed": 53.8,
+   "format": "percent",
+   "note": "share of the 18,825 rules with at least one finding",
+   "derivable": true
+  },
+  {
+   "name": "Ordinary files scanned",
+   "value": "699",
+   "file": "results/measurement.json",
+   "keys": [
+    "benign.files"
+   ],
+   "computed": 699,
+   "format": "comma",
+   "note": "the pinned benign set: 200 ELF binaries, 99 Windows PE files, 200 standard-library sources",
    "derivable": true
   },
   {
@@ -24,6 +61,7 @@
     "corpora.signature-base.rule_files"
    ],
    "computed": 1322,
+   "format": "comma",
    "note": "566 from Yara-Rules, 756 from signature-base",
    "derivable": true
   },
@@ -35,6 +73,7 @@
     "totals.files_invalid"
    ],
    "computed": 71,
+   "format": "comma",
    "note": "files, not rules: 1,251 of 1,322 compile with libyara",
    "derivable": true,
    "hub_name": "Rules that fail to compile"
@@ -47,6 +86,7 @@
     "benign.rules_matching_any"
    ],
    "computed": 87,
+   "format": "comma",
    "note": "of 18,825 rules, over 699 ordinary files; an existence proof, not a rate",
    "derivable": true
   },
@@ -58,6 +98,7 @@
     "benign.high_matching"
    ],
    "computed": 9,
+   "format": "comma",
    "note": "of 836 high-or-severe rules",
    "derivable": true
   },
@@ -69,6 +110,7 @@
     "literal_check.flagged_present"
    ],
    "computed": 24,
+   "format": "comma",
    "note": "of 38 flagged literals, 63.2%",
    "derivable": true
   },
@@ -80,6 +122,7 @@
     "literal_check.control_present"
    ],
    "computed": 9,
+   "format": "comma",
    "note": "of 150 control literals, 6.0%",
    "derivable": true
   },

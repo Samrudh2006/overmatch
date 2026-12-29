@@ -24,7 +24,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ASSETS = ("style.css", "app.js", "lint.mjs", "favicon.svg", "fonts/fonts.css",
-          "docs/img/om-console-1440.png", "docs/img/om-console-390.png")
+          "docs/img/om-console-1000.png", "docs/img/om-console-390.png")
 STAMP = re.compile(r'(?P<pre>(?:href|src)=")(?P<path>[^"?#]+)(?:\?v=[0-9a-f]+)?(?P<post>")')
 # A <source srcset> is an asset URL too, and a phone-only capture with no version token
 # is exactly the file a cache would serve stale. The descriptor is optional here.

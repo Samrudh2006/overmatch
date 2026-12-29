@@ -21,7 +21,7 @@ h1{font:800 clamp(30px,4.4vw,52px)/1.02 var(--sans);letter-spacing:-.045em;margi
 h2{font:800 26px/1.15 var(--sans);letter-spacing:-.03em;margin:0 0 10px}
 .lede{color:var(--soft);max-width:74ch;margin:0 0 26px;font-size:16px}
 .lede strong{color:var(--fg)}
-.tool{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:0 0 44px}
+.tool{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:0 0 44px;align-items:start}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:3px}
 .panel-head{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);
   font:12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}

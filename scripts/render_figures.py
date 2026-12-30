@@ -14,6 +14,11 @@ value at HEAD and compare.
 A figure that is not derivable from a file (a superseded number kept in prose so
 the correction stays visible) carries "derivable": false and must still appear in
 the file it names, so it cannot quietly disappear either.
+
+A figure that looks bare on a citing page is a pin question before it is a missing record.
+A page that reads this file at a commit pinned before the file existed cannot see it, and
+nothing published here changes that: check the pin first, then the record. The last pin this
+repository saw was 2026-12-28, one day before results/figures.json was added.
 """
 
 from __future__ import annotations

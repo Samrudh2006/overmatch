@@ -128,8 +128,12 @@ def verify_head() -> int:
         print("commit: could not read the identities off HEAD", file=sys.stderr)
         return 1
     author_name, author_email, committer_name, committer_email = out
+    head = run(["git", "rev-parse", "--short", "HEAD"]).stdout.strip()
     print("committed as: %s <%s> / %s <%s>"
           % (author_name, author_email, committer_name, committer_email))
+    # The sha printed here is local. A rebase or an amend rewrites it, and a report
+    # quoting a sha that never left the machine reads as verified when nothing was.
+    print("local sha %s - quote the sha the push prints, not this one" % head)
     problems = []
     if author_name != NAME:
         problems.append("author name is %r, not %r" % (author_name, NAME))

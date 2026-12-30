@@ -321,6 +321,12 @@ matters as much as the proof:
 usually the very edit being proved: it once deleted the identity readback it was
 there to test, and the check had to be written again from scratch.
 
+Do not use `git stash` in this sandbox. Two of three object-corruption reports
+tonight came from a `stash pop` interrupted by the environment pausing, and a stash
+only saves a copy you could have made anyway: `cp file /tmp/keep` before touching the
+index costs nothing and cannot corrupt an object.
+
+
 ## Licence
 
 MIT, see [LICENSE](LICENSE).

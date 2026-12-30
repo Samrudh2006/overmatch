@@ -74,13 +74,23 @@ TEXT_SUFFIXES = (".html", ".md", ".json", ".py", ".svg", ".mjs", ".js", ".txt", 
 SELF = "scripts/check_figure_owners.py"
 
 
+# Build output is a copy of the source, not another place a figure lives. `pip install .`
+# writes build/lib/overmatch.py, and sweeping it made this guard fail in CI on a file the
+# repository does not contain - the copy was fresh there and stale here, so the same commit
+# passed locally and failed on the runner.
+BUILD_DIRS = ("build/", "dist/", ".eggs/", ".venv/", "venv/", "node_modules/", "__pycache__/")
+
+
 def swept_files():
     """Committed files plus new ones not yet added: a page states its figure the
     moment it is written, and this repository's stale figures were each found by hand
     because the file was outside the sweep."""
     out = subprocess.run(["git", "-C", ROOT, "ls-files", "--cached", "--others", "--exclude-standard"],
                          capture_output=True, text=True, check=True)
-    files = [line for line in out.stdout.splitlines() if line.endswith(TEXT_SUFFIXES)]
+    files = [line for line in out.stdout.splitlines()
+             if line.endswith(TEXT_SUFFIXES)
+             and not line.startswith(BUILD_DIRS)
+             and ".egg-info/" not in line]
     return sorted(set(files) - {SELF})
 
 

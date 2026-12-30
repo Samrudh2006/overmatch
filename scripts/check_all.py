@@ -353,6 +353,7 @@ def self_test() -> int:
         caught = 0
         for figure in figures:
             broken_path = os.path.join(tempfile.mkdtemp(), "index.html")
+            # atomic-io-exempt: a broken copy in a temp dir, the subject of a probe
             with open(broken_path, "w", encoding="utf-8") as fh:
                 fh.write(_break(original, figure))
             rejected = any(_run(p, "--page", broken_path).returncode != 0 for p in page_guards)
@@ -368,11 +369,13 @@ def self_test() -> int:
     caught = 0
     try:
         for figure in figures:
+            # atomic-io-exempt: the real page is restored in a finally; this is the probe
             with open(page, "w", encoding="utf-8") as fh:
                 fh.write(_break(original, figure))
             if any(_run(p, *extra).returncode != 0 for p, extra in guards()):
                 caught += 1
     finally:
+        # atomic-io-exempt: the restore of the probe above, in a finally, by construction
         with open(page, "w", encoding="utf-8") as fh:
             fh.write(original)
     if caught:
@@ -395,6 +398,7 @@ def self_test() -> int:
         # fail; if it does not, the file is not what the guard reads.
         broken = re.sub(r"\d", "9", data)
         try:
+            # atomic-io-exempt: a scratch copy of a page for a probe, not a tracked file
             with open(path, "w", encoding="utf-8") as fh:
                 fh.write(broken)
             if any(_run(p, *extra).returncode != 0 for p, extra in guards()):

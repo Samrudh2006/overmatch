@@ -23,6 +23,7 @@ import os
 import re
 import struct
 import sys
+import atomic_io
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SVG = os.path.join(ROOT, "favicon.svg")
@@ -180,8 +181,7 @@ def main(argv=None) -> int:
                 return 1
         print("favicon.ico is exactly what favicon.svg generates (%d bytes)" % len(data))
         return 0
-    with open(ICO, "wb") as fh:
-        fh.write(data)
+    atomic_io.write_bytes(ICO, data)
     print("wrote %s (%d bytes)" % (ICO, len(data)))
     return 0
 

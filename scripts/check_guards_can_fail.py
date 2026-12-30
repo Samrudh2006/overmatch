@@ -164,6 +164,7 @@ def main(argv=None) -> int:
             print("FAIL %s  the mutation changed nothing" % label, file=sys.stderr)
             continue
         try:
+            # atomic-io-exempt: a scratch copy for a probe, restored immediately
             with open(path, "w", encoding="utf-8") as fh:
                 fh.write(broken)
             try:

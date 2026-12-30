@@ -61,6 +61,7 @@ def main() -> int:
         print("commit: no gate script found, refusing to commit without one", file=sys.stderr)
         return 1
     gate_run = run([sys.executable, gate])
+    # atomic-io-exempt: a log in /tmp for the reader of a failed commit, never a page
     with open("/tmp/commit-gate.log", "w", encoding="utf-8") as fh:
         fh.write(gate_run.stdout + gate_run.stderr)
     gate_line = ""
@@ -98,6 +99,7 @@ def main() -> int:
                 "  %s   exit %d   %s\n  scripts/check_staged.py   %s\n"
                 % (os.path.basename(gate), gate_run.returncode, gate_line, guard_line))
 
+    # atomic-io-exempt: git reads this immediately, and a truncated one fails the commit
     with open("/tmp/commit-message.txt", "w", encoding="utf-8") as fh:
         fh.write(message)
 

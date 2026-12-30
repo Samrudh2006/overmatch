@@ -28,11 +28,22 @@ from __future__ import annotations
 import glob
 import json
 import os
+import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
+
+
 MIN_BYTES = 512
+
+# A write-mode open: the thing that truncates a page before filling it. Matches
+# open(path, "w"), Path(...).open("w") and open(path, mode="w"); a version that required a
+# comma missed .open("w"), which was found by planting a writer rather than by reading it.
+WRITE_OPEN = re.compile(r"open\([^)]*[\"']w")
+# The declaration that makes a write site an exception rather than an oversight, with its
+# reason on the same line. A marker without a reason is not an exemption.
+EXEMPT = re.compile(r"atomic-io-exempt:\s*(\S.{10,})")
 
 # Every script the gate runs that writes a tracked page or a JSON a page reads. The two
 # that write temporary copies inside a probe (check_all.py, check_guards_can_fail.py) are
@@ -114,6 +125,25 @@ def problems(root: str = ROOT) -> list:
             with open(path, "rb") as handle:
                 if not handle.read().endswith(b"\n"):
                     found.append("%s does not end with a newline: the tail of it is missing" % rel)
+    # The list above is typed by hand, so on its own it knows nothing about a writer added
+    # tomorrow. This is the derived half: every script that opens a file for writing has to be
+    # either routed through atomic_io or carrying an exemption with its reason at the site.
+    # A write-mode open in neither is the failure, whether or not anyone remembered the list.
+    for path in sorted(glob.glob(os.path.join(root, "scripts", "*.py"))):
+        rel = os.path.relpath(path, root)
+        if rel == os.path.join("scripts", "atomic_io.py"):
+            continue
+        with open(path, encoding="utf-8", errors="replace") as handle:
+            source = handle.read()
+        if not WRITE_OPEN.search(source):
+            continue
+        if "atomic_io.write_text" in source:
+            continue
+        if EXEMPT.search(source):
+            continue
+        found.append("%s opens a file for writing and neither routes it through "
+                     "atomic_io.write_text nor declares an exemption with its reason "
+                     "(# atomic-io-exempt: ...)" % rel)
     for name in WRITERS:
         path = os.path.join(root, name)
         if not os.path.exists(path):

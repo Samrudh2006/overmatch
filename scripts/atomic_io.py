@@ -46,3 +46,31 @@ def write_text(path: str, text: str, encoding: str = "utf-8") -> None:
         except OSError:
             pass
         raise
+
+def write_bytes(path: str, data: bytes) -> None:
+    """Replace `path` with `data`, atomically. Same window, same fix, for a binary asset.
+
+    A favicon is 4 KB and is read by every browser that loads the page; a truncated one is
+    not a broken page but a broken icon nobody notices until it is cached.
+    """
+    path = os.path.abspath(str(path))
+    directory = os.path.dirname(path) or "."
+    mode = None
+    try:
+        mode = os.stat(path).st_mode & 0o777
+    except FileNotFoundError:
+        mode = 0o644
+    fd, tmp = tempfile.mkstemp(dir=directory, prefix=".atomic-", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.chmod(tmp, mode)
+        os.replace(tmp, path)
+    except BaseException:
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+        raise

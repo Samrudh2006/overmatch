@@ -1,6 +1,5 @@
 // One place that starts headless Chrome for a test, and that says what went wrong
-// when it does not come up. Same file as the sibling project's, so a fault found in
-// one harness is fixed in both.
+// when it does not come up.
 //
 // This exists because of a CI run where the harness printed "TypeError: Invalid URL"
 // and nothing else: the page target was never found, so the WebSocket was constructed
@@ -99,4 +98,32 @@ export async function waitForPageTarget(debugPort, launched, { tries = 80, sleep
     + "  last fetch error: " + lastError + "\n"
     + "  process still running: " + (launched.proc.exitCode === null) + "\n"
     + "  chrome stderr:\n" + stderrTail(launched.stderrPath));
+}
+
+// The browser CI runs, recorded from a workflow log rather than guessed. A local pass
+// on a different major is still a pass, but it is not evidence for CI, and the pass
+// line says which it is instead of leaving the reader to assume.
+const CI_RECORD = new URL("../scripts/ci-chrome.json", import.meta.url);
+
+export function ciChromeNote() {
+  let record;
+  try {
+    record = JSON.parse(fs.readFileSync(CI_RECORD, "utf8"));
+  } catch (e) {
+    return "CI's browser is not recorded in scripts/ci-chrome.json (" + e.message
+      + "), so this pass is not evidence for CI";
+  }
+  const local = chromeVersion();
+  const match = local.match(/Chrome\s+(\d+)/);
+  const age = Math.round((Date.now() - Date.parse(record.observed_at)) / 86400000);
+  const provenance = "CI observed " + record.version + " on run " + record.run_id
+    + ", " + (Number.isFinite(age) ? age + " day(s) ago" : "at an unreadable date");
+  if (!match) {
+    return provenance + "; this machine's chrome version could not be read";
+  }
+  if (match[1] === String(record.major)) {
+    return provenance + "; same major, so this pass covers that leg";
+  }
+  return provenance + "; this machine ran Chrome " + match[1]
+    + ", a different major, so this pass is not evidence for CI";
 }

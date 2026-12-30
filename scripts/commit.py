@@ -38,12 +38,18 @@ def run(args: list[str], capture: bool = True) -> subprocess.CompletedProcess:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--message-file", required=True)
+    ap.add_argument("--message-file", required=False)
+    ap.add_argument("--verify-head", action="store_true",
+                    help="read both identities off HEAD and exit; proves the readback on its own")
     ap.add_argument("--amend", action="store_true")
     ap.add_argument("--allow-empty-tree", action="store_true",
                     help="let the staging guard's 'nothing to commit' through, for a "
                          "message-only amend you have read")
     args = ap.parse_args()
+    if args.verify_head:
+        return verify_head()
+    if not args.message_file:
+        ap.error("--message-file is required unless you are only verifying HEAD")
 
     # The gate runs here, as a subprocess, and a non-zero return refuses the commit.
     # Not in the shell line: a gate piped through tail reports the pipe's status, so a
@@ -107,11 +113,36 @@ def main() -> int:
     if result.returncode != 0:
         return result.returncode
 
-    readback = run(["git", "log", "-1", "--format=%an <%ae> / %cn <%ce>"]).stdout.strip()
-    print("committed as: " + readback)
-    if NAME not in readback or EMAIL not in readback:
-        print("commit: the identity read back is not his. Fix it before pushing.",
-              file=sys.stderr)
+    return verify_head()
+
+
+def verify_head() -> int:
+    """Read both identities off the commit object, not off what we meant to set.
+
+    Setting the four variables proves what the commit was asked to be; reading them
+    back proves what it is. Only the second is about the repository, and it catches
+    anything downstream that rewrote the identity.
+    """
+    out = run(["git", "log", "-1", "--format=%an%n%ae%n%cn%n%ce"]).stdout.strip().splitlines()
+    if len(out) != 4:
+        print("commit: could not read the identities off HEAD", file=sys.stderr)
+        return 1
+    author_name, author_email, committer_name, committer_email = out
+    print("committed as: %s <%s> / %s <%s>"
+          % (author_name, author_email, committer_name, committer_email))
+    problems = []
+    if author_name != NAME:
+        problems.append("author name is %r, not %r" % (author_name, NAME))
+    if author_email != EMAIL:
+        problems.append("author email is %r, not %r" % (author_email, EMAIL))
+    if committer_name != NAME:
+        problems.append("committer name is %r, not %r" % (committer_name, NAME))
+    if committer_email != EMAIL:
+        problems.append("committer email is %r, not %r" % (committer_email, EMAIL))
+    if problems:
+        for problem in problems:
+            print("commit: " + problem, file=sys.stderr)
+        print("commit: HEAD is not his commit. Fix it before pushing.", file=sys.stderr)
         return 1
     return 0
 

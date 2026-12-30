@@ -10,6 +10,7 @@ import fs from "node:fs";
 import net from "node:net";
 import path from "node:path";
 import { spawn } from "node:child_process";
+import { marker, browserProcess, reap } from "./browser_session.mjs";
 
 const OUT = process.argv[2] || "docs/img/om-console-390.png";
 const WIDTH = Number(process.argv[3] || 390);
@@ -26,11 +27,15 @@ const server = spawn("python3", ["-m", "http.server", "0", "--bind", "127.0.0.1"
 // python's http.server prints the port on stdout, which is ignored here; pick our own instead
 server.kill();
 const httpPort = await freePort();
-const srv = spawn("python3", ["-m", "http.server", String(httpPort), "--bind", "127.0.0.1"], { cwd: root, stdio: "ignore" });
+const srv = spawn("python3", ["-m", "http.server", String(httpPort), "--bind", "127.0.0.1"], { cwd: root, stdio: "ignore", detached: true });
 await sleep(900);
 
-const chrome = spawn(CHROME, ["--headless=new", "--remote-debugging-port=" + dp, "--no-sandbox",
-  "--disable-gpu", "--disable-dev-shm-usage", "about:blank"], { stdio: "ignore" });
+// The browser carries a marker, and the close below kills whatever still carries it.
+const tag = marker();
+const chrome = browserProcess(CHROME, ["--headless=new", "--remote-debugging-port=" + dp,
+  "--no-sandbox", "--disable-gpu", "--disable-dev-shm-usage", "about:blank"], tag,
+  { stdio: "ignore", detached: true });
+try {
 let wsUrl = null;
 for (let i = 0; i < 80; i++) {
   try {
@@ -76,5 +81,10 @@ const shot = await send("Page.captureScreenshot", {
 fs.writeFileSync(OUT, Buffer.from(shot.data, "base64"));
 console.log("captured", OUT, Math.ceil(rect.w) + "x" + Math.ceil(rect.h), "at viewport " + WIDTH);
 ws.close();
-chrome.kill();
-srv.kill();
+} finally {
+  const byTag = reap(tag);
+  for (const proc of [chrome, srv]) {
+    try { process.kill(-proc.pid, "SIGKILL"); } catch (e) { /* already gone */ }
+  }
+  console.log("reaped " + byTag + " browser process(es) by tag, and both groups");
+}

@@ -9,11 +9,18 @@
 // Each launch gets its own profile directory. Chrome refuses to hand out a debugging
 // port when the default profile is already in use, and two harnesses in one gate run
 // would otherwise share it.
+//
+// Teardown is scripts/browser_session.mjs, the reference the other clones use: the
+// browser carries a unique --socsuite-reaper=<tag> switch, and the close kills whatever
+// still carries that tag, children first. A marker survives what a process group does
+// not - a child that calls setsid, or one reparented to PID 1 when its parent is killed -
+// and the whole-argument match in /proc cannot kill the shell that merely mentions it.
 
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { spawn, execFileSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
+import { marker, browserProcess, reap } from "../scripts/browser_session.mjs";
 
 export const CHROME = ["/usr/bin/google-chrome", "/usr/bin/google-chrome-stable",
   "/usr/bin/chromium"].find((p) => fs.existsSync(p));
@@ -28,12 +35,13 @@ export function chromeVersion() {
 }
 
 const live = new Set();
-const tally = { groups: 0, processes: 0, forced: 0, left: 0 };
+const tally = { groups: 0, processes: 0, forced: 0, left: 0, by_tag: 0 };
 
 // The gate prints only a harness's last line when it passes, so the teardown's own log
 // never reached a reader. The tally goes into the pass line instead.
 export function reapedSummary() {
   return "reaped " + tally.groups + " process group(s), " + tally.processes + " process(es)"
+    + (tally.by_tag ? ", " + tally.by_tag + " more by their reaper tag" : "")
     + (tally.forced ? ", " + tally.forced + " of them after SIGTERM was not enough" : "")
     + (tally.left ? ", " + tally.left + " STILL RUNNING" : ", none left running");
 }
@@ -52,17 +60,14 @@ for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"]) {
 
 export function launchChrome(debugPort, extraArgs = []) {
   // INSTINCT_CHROME_PROFILE is the probe hook: point it at a path that cannot be
-  // created and Chrome dies on launch, which is how the failure message below was
-  // read rather than imagined.
+  // created and Chrome dies on launch, which is how the failure message was read
+  // rather than imagined.
   const profileDir = process.env.INSTINCT_CHROME_PROFILE
     || fs.mkdtempSync(path.join(os.tmpdir(), "instinct-chrome-"));
   const stderrPath = path.join(os.tmpdir(), "instinct-chrome-" + debugPort + ".log");
   const fd = fs.openSync(stderrPath, "w");
-  // detached: Chrome becomes the leader of its own process group, so the whole tree -
-  // zygote, gpu, renderers - can be killed with one signal to -pid. A SIGTERM to the
-  // direct child leaves the rest running, which is how a gate that times out can leave
-  // a browser tree behind and make the next guard look slow or broken.
-  const proc = spawn(CHROME, [
+  const tag = marker();
+  const proc = browserProcess(CHROME, [
     "--headless=new",
     "--remote-debugging-port=" + debugPort,
     "--user-data-dir=" + profileDir,
@@ -70,9 +75,14 @@ export function launchChrome(debugPort, extraArgs = []) {
     "--no-default-browser-check",
     ...extraArgs,
     "about:blank",
-  ], { stdio: ["ignore", "ignore", fd], detached: true });
+  ], tag, {
+    stdio: ["ignore", "ignore", fd],
+    // detached as well: the marker covers a reparented orphan, the group covers a child
+    // that has not left it, and neither alone covers both.
+    detached: true,
+  });
   fs.closeSync(fd);
-  const launched = { proc, profileDir, stderrPath };
+  const launched = { proc, profileDir, stderrPath, tag };
   live.add(launched);
   return launched;
 }
@@ -124,8 +134,10 @@ export async function stopProcessGroup(proc, label = "process", { graceMs = 1500
 }
 
 export async function cleanupChrome(launched) {
-  const { proc, profileDir } = launched;
+  const { proc, profileDir, tag } = launched;
   live.delete(launched);
+  const byTag = reap(tag);
+  tally.by_tag += byTag;
   await stopProcessGroup(proc, "chrome");
   if (!process.env.INSTINCT_CHROME_PROFILE && profileDir) {
     try { fs.rmSync(profileDir, { recursive: true, force: true }); } catch (e) { /* best effort */ }

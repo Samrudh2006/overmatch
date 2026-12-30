@@ -25,7 +25,8 @@ origin/main, because a number checked against a newer commit than the one drawn 
 the way the pin exists to prevent.
 
     python3 scripts/readme_numbers_report.py --repo .
-    python3 scripts/readme_numbers_report.py --repo ../loghawk --ref origin/main
+    python3 scripts/readme_numbers_report.py --repo ../loghawk --ref origin/main   # a sibling,
+                                                                                  # read at its pin
 """
 
 from __future__ import annotations
@@ -156,7 +157,12 @@ def source_numbers(repo: str, name: str, path: str, pointer: str, cache: dict) -
     if key in cache:
         return cache[key]
     target = repo
-    ref = "origin/main"
+    # This repository is read at HEAD. On a push to the base branch origin/main is the
+    # commit before this one, so a row fixed here would be checked against the copy that
+    # still has the old number and the commit that fixes it could never pass. A sibling
+    # repository is different: it is read at the pin below, and only falls back to its
+    # origin/main when no pin is recorded.
+    ref = "HEAD"
     # A lane that writes "phishscope/weights.json" inside phishscope means weights.json: the
     # path repeats the repository it is already in. Strip it rather than resolve a doubled path.
     own = os.path.basename(repo.rstrip("/"))
@@ -235,7 +241,7 @@ def rows_of(text: str):
         yield ("row", header, cells)
 
 
-def check(repo: str, ref: str = "origin/main") -> tuple[list[str], int, int]:
+def check(repo: str, ref: str = "HEAD") -> tuple[list[str], int, int]:
     text = git(repo, "show", "%s:README.md" % ref)
     problems: list[str] = []
     cache: dict = {}
@@ -378,7 +384,9 @@ def check(repo: str, ref: str = "origin/main") -> tuple[list[str], int, int]:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--repo", default=".")
-    ap.add_argument("--ref", default="origin/main", help="git ref to read (default origin/main)")
+    ap.add_argument("--ref", default="HEAD",
+                    help="git ref to read this repository at (default HEAD: origin/main is "
+                         "the commit before the one being checked on a push)")
     ap.add_argument("--index", action="store_true",
                     help="read the index snapshot, which is what a commit would carry")
     args = ap.parse_args(argv)

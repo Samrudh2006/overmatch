@@ -49,6 +49,11 @@ ROOT = check_all.ROOT
 CONFIG = os.path.join(ROOT, "scripts", "check_all.json")
 EXECUTABLE = ("tests", "scripts")
 INVOCATION = re.compile(r"python3?\s+(scripts/([A-Za-z0-9_]+)\.py)([^\n\"']*)")
+# Node harnesses count too. Before this, a workflow line `node tests/entry_run.mjs`
+# was invisible to this guard, which is how that harness sat in the repository with
+# nothing running it while the guard reported full parity.
+NODE_INVOCATION = re.compile(r"\bnode\s+(tests/([A-Za-z0-9_-]+)\.mjs)")
+NODE_MENTION = re.compile(r"(tests/([A-Za-z0-9_-]+)\.mjs)")
 MENTION = re.compile(r"([A-Za-z0-9_]+)\.py\"?\s*,?\s*([^\n]*)")
 EXEC_HINT = re.compile(r"subprocess|sys\.executable|Popen|check_output|\"python|'python")
 # A file that breaks an artefact on purpose proves a check can fail; it does not
@@ -66,12 +71,16 @@ def ci_checks() -> dict:
                     name, rest = match.group(2), match.group(3)
                     if "--check" in rest or name.startswith("check_"):
                         found.setdefault(name, set()).add(os.path.basename(path))
+                for match in NODE_INVOCATION.finditer(line):
+                    found.setdefault(match.group(1), set()).add(os.path.basename(path))
     return {name: sorted(where) for name, where in found.items()}
 
 
 def local_checks() -> set:
-    """Guards the runner executes itself."""
-    return {os.path.basename(path)[:-3] for path, _ in check_all.guards()}
+    """Guards the runner executes itself, and the node harnesses it runs."""
+    names = {os.path.basename(path)[:-3] for path, _ in check_all.guards()}
+    names |= set(runner_harnesses())
+    return names
 
 
 def mentions() -> dict:
@@ -87,12 +96,26 @@ def mentions() -> dict:
                     continue
                 path = os.path.join(dirpath, name)
                 rel = os.path.relpath(path, ROOT)
+                if rel == os.path.join("scripts", "check_ci_parity.py"):
+                    continue      # its own patterns read as invocations of everything
                 try:
                     with open(path, encoding="utf-8", errors="replace") as handle:
                         lines = handle.read().splitlines()
                 except OSError:
                     continue
                 for number, line in enumerate(lines, 1):
+                    # A docstring that says "the same file drives tests/parity.mjs" is a
+                    # mention, not an execution: require the line to run node.
+                    for match in NODE_INVOCATION.finditer(line):
+                        harness = match.group(1)
+                        if rel == harness:
+                            continue      # a harness is not evidence for itself
+                        seen.setdefault(harness, []).append({
+                            "where": "%s:%d" % (rel, number),
+                            "flags": ["node"],
+                            "executes": True,
+                            "suspect": bool(SUSPECT.search(rel)),
+                        })
                     for match in MENTION.finditer(line):
                         script, rest = match.group(1), match.group(2)
                         if rel == os.path.join("scripts", script + ".py"):
@@ -117,10 +140,31 @@ def exceptions() -> dict:
         return {}
 
 
+def runner_harnesses() -> dict:
+    """Node harnesses scripts/check_all.py runs, and where it names each one."""
+    found: dict = {}
+    runner = os.path.join(ROOT, "scripts", "check_all.py")
+    try:
+        with open(runner, encoding="utf-8", errors="replace") as handle:
+            for number, line in enumerate(handle, 1):
+                for match in NODE_MENTION.finditer(line):
+                    found.setdefault(match.group(1), "scripts/check_all.py:%d" % number)
+    except OSError:
+        pass
+    return found
+
+
 def classify(ci: dict, local: set, declared: dict, seen: dict) -> dict:
     covered_by_guard, covered_by_test, unproven = [], [], []
     for name in sorted(ci):
         if name in local or name in declared:
+            continue
+        if name.endswith(".mjs"):
+            uses = [u for u in seen.get(name, []) if not u["suspect"]]
+            if any(u["where"].startswith("scripts/") for u in uses):
+                covered_by_guard.append(name)
+            elif uses:
+                covered_by_test.append(name)
             continue
         uses = [u for u in seen.get(name, []) if u["executes"] and not u["suspect"]]
         plain = [u for u in uses if "--check" in u["flags"]]
@@ -151,6 +195,9 @@ def main(argv=None) -> int:
     seen = mentions()
     states = classify(ci, local, declared, seen)
 
+    harnesses = runner_harnesses()
+    not_in_ci = sorted(name for name in harnesses if name not in ci)
+
     stale = sorted(name for name in declared
                    if name in local or name in states["covered_by_guard"]
                    or name in states["covered_by_test"])
@@ -166,6 +213,8 @@ def main(argv=None) -> int:
         "unaccounted": states["unaccounted"],
         "stale_declarations": stale,
         "declarations_without_a_reason": thin,
+        "harnesses_the_runner_runs": sorted(harnesses),
+        "harnesses_not_in_ci": not_in_ci,
     }
     if args.json:
         print(json.dumps(report, indent=1))
@@ -175,7 +224,13 @@ def main(argv=None) -> int:
               % (report["ci_checks"], report["run_by_the_runner"],
                  len(report["covered_by_a_guard"]), len(report["covered_by_a_test"]),
                  len(report["declared"]), len(report["unproven"])))
+        for name in report["covered_by_a_guard"] + report["covered_by_a_test"]:
+            if not name.endswith(".mjs"):
+                continue
+            print("ok-by-node %s  run from %s" % (name, seen[name][0]["where"]))
         for name in report["covered_by_a_test"]:
+            if name.endswith(".mjs"):
+                continue
             print("ok-by-test %s  run with --check from %s" % (name, seen[name][0]["where"]))
         for name in states["unproven"]:
             where = seen[name][0]
@@ -188,10 +243,14 @@ def main(argv=None) -> int:
         for name in stale:
             print("STALE %s  is declared as unable to run locally, but something local runs it now"
                   % name, file=sys.stderr)
+        for name in not_in_ci:
+            print("NOT-IN-CI %s  the runner runs it (%s) and no workflow does, so a pull "
+                  "request can break it and stay green" % (name, harnesses[name]), file=sys.stderr)
         for name in thin:
             print("THIN %s  is declared without a reason; a declaration that does not say what "
                   "is missing is the same as none" % name, file=sys.stderr)
-    return 1 if (states["unaccounted"] or states["unproven"] or stale or thin) else 0
+    return 1 if (states["unaccounted"] or states["unproven"] or stale or thin
+                 or not_in_ci) else 0
 
 
 if __name__ == "__main__":

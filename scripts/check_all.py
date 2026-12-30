@@ -113,23 +113,29 @@ def _tree_state() -> str:
         return ""
 
 
-def _browser_proof():
-    """Run the entry-point harness in a real browser, or say why it cannot run.
+def _node_harnesses():
+    """The node harnesses the runner executes, and why it cannot if it cannot.
 
-    tests/entry_run.mjs sat in the repository for a week with nothing invoking it,
-    because a comment claimed CI had no browser. GitHub's ubuntu runners do. A proof
-    that nothing runs is not a guard, so it runs here, and a machine without node or
-    Chrome prints the reason instead of a pass.
+    tests/parity.mjs is the browser build pinned to the same expected answers as the
+    Python one; tests/entry_run.mjs drives a real browser to prove "use now" lands on a
+    run. Both used to live outside this runner: entry_run.mjs because a comment claimed
+    CI had no browser, and parity.mjs because CI ran it and nothing local did. A check
+    that only one side runs is a check that goes stale on the other.
     """
     node = shutil.which("node")
-    chrome = next((path for path in ("/usr/bin/google-chrome", "/usr/bin/google-chrome-stable",
-                                     "/usr/bin/chromium") if os.path.exists(path)), None)
-    if not node or not chrome:
-        return None, ("no node" if not node else "no chrome")
-    harness = os.path.join(ROOT, "tests", "entry_run.mjs")
-    if not os.path.exists(harness):
-        return None, "tests/entry_run.mjs is missing"
-    return subprocess.run([node, harness], cwd=ROOT, capture_output=True, text=True), None
+    if not node:
+        return None, "no node"
+    harnesses = [(os.path.join(ROOT, "tests", "parity.mjs"), False),
+                 (os.path.join(ROOT, "tests", "entry_run.mjs"), True)]
+    missing = [path for path, _ in harnesses if not os.path.exists(path)]
+    if missing:
+        return None, "missing " + ", ".join(os.path.relpath(p, ROOT) for p in missing)
+    if any(needs_chrome for _, needs_chrome in harnesses):
+        chrome = next((path for path in ("/usr/bin/google-chrome", "/usr/bin/google-chrome-stable",
+                                         "/usr/bin/chromium") if os.path.exists(path)), None)
+        if not chrome:
+            return None, "no chrome"
+    return (node, harnesses), None
 
 
 def run_all(verbose: bool = True) -> int:
@@ -175,19 +181,23 @@ def run_all(verbose: bool = True) -> int:
         elif skips == count:
             failures += 1
             print("FAIL every test was skipped; a green suite of skips is not a pass", file=sys.stderr)
-    browser, why_not = _browser_proof()
-    if browser is None:
-        print("skip the entry point in a browser  %s, so it is unproven here" % why_not)
+    node_harnesses, why_not = _node_harnesses()
+    if node_harnesses is None:
+        print("skip the node harnesses  %s, so they are unproven here" % why_not)
     else:
-        guards_ran += 1
-        if browser.returncode != 0:
-            failures += 1
-            print("FAIL the entry point in a browser", file=sys.stderr)
-            for line in (browser.stdout + browser.stderr).strip().splitlines()[-10:]:
-                print("     " + line, file=sys.stderr)
-        elif verbose:
-            lines = [line for line in (browser.stdout or "").strip().splitlines() if line.strip()]
-            print("ok   the entry point in a browser%s" % (("  " + lines[-1]) if lines else ""))
+        node, harnesses = node_harnesses
+        for path, _needs_chrome in harnesses:
+            name = os.path.relpath(path, ROOT)
+            run = subprocess.run([node, path], cwd=ROOT, capture_output=True, text=True)
+            guards_ran += 1
+            if run.returncode != 0:
+                failures += 1
+                print("FAIL %s" % name, file=sys.stderr)
+                for line in (run.stdout + run.stderr).strip().splitlines()[-10:]:
+                    print("     " + line, file=sys.stderr)
+            elif verbose:
+                lines = [line for line in (run.stdout or "").strip().splitlines() if line.strip()]
+                print("ok   %s%s" % (name, ("  " + lines[-1]) if lines else ""))
     after = _tree_state()
     if after != before:
         changed = sorted({line[3:] for line in after.splitlines()} -

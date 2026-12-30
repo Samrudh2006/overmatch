@@ -95,7 +95,14 @@ def main() -> int:
            "commit", "-F", "/tmp/commit-message.txt"]
     if args.amend:
         cmd.append("--amend")
-    env = {k: v for k, v in os.environ.items() if k != "GIT_CONFIG_PARAMETERS"}
+    # Both halves of the identity, in the environment as well as on the command line:
+    # this box's /etc/gitconfig sets a different name, and an inherited GIT_AUTHOR_NAME
+    # would beat both. Set here, there is no place left to type it.
+    env = {k: v for k, v in os.environ.items()
+           if k not in ("GIT_CONFIG_PARAMETERS", "GIT_AUTHOR_NAME", "GIT_AUTHOR_EMAIL",
+                        "GIT_COMMITTER_NAME", "GIT_COMMITTER_EMAIL")}
+    env["GIT_AUTHOR_NAME"] = env["GIT_COMMITTER_NAME"] = NAME
+    env["GIT_AUTHOR_EMAIL"] = env["GIT_COMMITTER_EMAIL"] = EMAIL
     result = subprocess.run(cmd, cwd=ROOT, env=env, text=True)
     if result.returncode != 0:
         return result.returncode

@@ -15,19 +15,24 @@
 //
 //   node tests/entry_run.mjs
 //
-// Skips (exit 0, SKIP printed) without Chrome, like tests/console_boot.mjs in
-// the sibling projects. CI has no browser; the static half of this proof is
-// scripts/check_entry_points.py, which runs there.
+// Skips (exit 0, SKIP printed) without Chrome. The static half of this proof is
+// scripts/check_entry_points.py.
+//
+// This used to say "CI has no browser", and that sentence kept the file out of every
+// gate: GitHub's ubuntu runners ship Google Chrome, and the sibling project's identical
+// harness passes there on three legs. Nothing referenced this file at all - not
+// check_all.py, not the workflow - and the workflow's node 20 would have made it skip
+// anyway, because it needs node 22's global WebSocket. Both are fixed: check_all.py
+// runs it, the workflow runs it on node 22, and both print the chrome version.
 
 import fs from "node:fs";
 import net from "node:net";
 import path from "node:path";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { CHROME, chromeVersion, launchChrome, waitForPageTarget, cleanupChrome } from "./chrome.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const CHROME = ["/usr/bin/google-chrome", "/usr/bin/google-chrome-stable", "/usr/bin/chromium"].find((p) => fs.existsSync(p));
-
 if (!CHROME) {
   console.log("SKIP: no Chrome on this machine, so the entry point is unproven here");
   process.exit(0);
@@ -58,27 +63,16 @@ const http = spawn("python3", ["-m", "http.server", String(httpPort), "--bind", 
 });
 
 const debugPort = await freePort();
-const chrome = spawn(CHROME, [
-  "--headless=new",
-  "--remote-debugging-port=" + debugPort,
+const launched = launchChrome(debugPort, [
   "--no-sandbox",
   "--disable-gpu",
   "--disable-dev-shm-usage",
   "--window-size=1280,900",
-  "about:blank",
-], { stdio: "ignore" });
+]);
+console.log("chrome: " + chromeVersion());
 
 async function open() {
-  let wsUrl = null;
-  for (let i = 0; i < 80; i++) {
-    try {
-      const targets = await (await fetch("http://127.0.0.1:" + debugPort + "/json/list")).json();
-      const page = targets.find((t) => t.type === "page");
-      if (page) { wsUrl = page.webSocketDebuggerUrl; break; }
-    } catch (e) { /* not up yet */ }
-    await sleep(250);
-  }
-  if (!wsUrl) throw new Error("Chrome did not expose a page to drive");
+  const wsUrl = await waitForPageTarget(debugPort, launched, { sleep });
   const ws = new WebSocket(wsUrl);
   let nextId = 1;
   const pending = new Map();
@@ -182,9 +176,9 @@ try {
   console.log("FAIL  " + error.message);
   failures += 1;
 } finally {
-  chrome.kill();
+  cleanupChrome(launched);
   http.kill();
 }
 
-console.log(failures ? "\n" + failures + " entry-point checks failed" : "\nentry-point checks passed");
+console.log(failures ? "\n" + failures + " entry-point checks failed" : "\nentry-point checks passed on " + chromeVersion());
 process.exit(failures ? 1 : 0);

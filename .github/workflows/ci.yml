@@ -15,7 +15,7 @@ jobs:
           python-version: "3.12"
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
       # The identity test sets its own environment, but a clone with no identity at
       # all is a trap for any later step that commits; set it here too.
       - name: the clone has an identity
@@ -29,8 +29,16 @@ jobs:
       # tests/test_cited_sources.py entirely (15 of 16 collected).
       - name: the test suite
         run: python3 -m unittest discover -s tests -p 'test_*.py' -v
+      - name: the browser these legs have, so a pass names it
+        run: |
+          google-chrome --version || google-chrome-stable --version || chromium --version
       - name: browser build matches the cli
         run: node tests/parity.mjs
+      # The browser proof of "use now lands on a run". It needs node 22 for the global
+      # WebSocket and a Chrome on the machine; GitHub's ubuntu runners have both, which
+      # is why the comment that said otherwise was wrong and this file was never run.
+      - name: use now lands on a run, in a browser
+        run: node tests/entry_run.mjs
       - name: lint the fixtures as a gate
         run: python3 overmatch.py tests/fixtures/good.yar --fail-on high
 

@@ -113,6 +113,25 @@ def _tree_state() -> str:
         return ""
 
 
+def _browser_proof():
+    """Run the entry-point harness in a real browser, or say why it cannot run.
+
+    tests/entry_run.mjs sat in the repository for a week with nothing invoking it,
+    because a comment claimed CI had no browser. GitHub's ubuntu runners do. A proof
+    that nothing runs is not a guard, so it runs here, and a machine without node or
+    Chrome prints the reason instead of a pass.
+    """
+    node = shutil.which("node")
+    chrome = next((path for path in ("/usr/bin/google-chrome", "/usr/bin/google-chrome-stable",
+                                     "/usr/bin/chromium") if os.path.exists(path)), None)
+    if not node or not chrome:
+        return None, ("no node" if not node else "no chrome")
+    harness = os.path.join(ROOT, "tests", "entry_run.mjs")
+    if not os.path.exists(harness):
+        return None, "tests/entry_run.mjs is missing"
+    return subprocess.run([node, harness], cwd=ROOT, capture_output=True, text=True), None
+
+
 def run_all(verbose: bool = True) -> int:
     failures = 0
     guards_ran = 0
@@ -156,6 +175,19 @@ def run_all(verbose: bool = True) -> int:
         elif skips == count:
             failures += 1
             print("FAIL every test was skipped; a green suite of skips is not a pass", file=sys.stderr)
+    browser, why_not = _browser_proof()
+    if browser is None:
+        print("skip the entry point in a browser  %s, so it is unproven here" % why_not)
+    else:
+        guards_ran += 1
+        if browser.returncode != 0:
+            failures += 1
+            print("FAIL the entry point in a browser", file=sys.stderr)
+            for line in (browser.stdout + browser.stderr).strip().splitlines()[-10:]:
+                print("     " + line, file=sys.stderr)
+        elif verbose:
+            lines = [line for line in (browser.stdout or "").strip().splitlines() if line.strip()]
+            print("ok   the entry point in a browser%s" % (("  " + lines[-1]) if lines else ""))
     after = _tree_state()
     if after != before:
         changed = sorted({line[3:] for line in after.splitlines()} -

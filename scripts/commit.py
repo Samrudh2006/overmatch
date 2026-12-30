@@ -76,6 +76,10 @@ def main() -> int:
               % (os.path.basename(gate), gate_run.returncode), file=sys.stderr)
         return 1
 
+    # The exit code above came from the process object, not from a shell pipeline, so
+    # this line is the gate's own status even when the commit command was piped.
+    print("gate: %s exit %d" % (os.path.basename(gate), gate_run.returncode))
+
     guard = run([sys.executable, os.path.join(ROOT, "scripts", "check_staged.py"),
                  "--intends-all"])
     guard_line = guard.stdout.strip().splitlines()[-1] if guard.stdout.strip() else ""
@@ -91,8 +95,8 @@ def main() -> int:
     with open(args.message_file, encoding="utf-8") as fh:
         message = fh.read().rstrip("\n")
     message += ("\n\nGuards, read from the run that produced this commit:\n"
-                "  %s   %s\n  scripts/check_staged.py   %s\n"
-                % (os.path.basename(gate), gate_line, guard_line))
+                "  %s   exit %d   %s\n  scripts/check_staged.py   %s\n"
+                % (os.path.basename(gate), gate_run.returncode, gate_line, guard_line))
 
     with open("/tmp/commit-message.txt", "w", encoding="utf-8") as fh:
         fh.write(message)

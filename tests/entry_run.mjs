@@ -30,7 +30,7 @@ import net from "node:net";
 import path from "node:path";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { CHROME, chromeVersion, ciChromeNote, launchChrome, waitForPageTarget, cleanupChrome } from "./chrome.mjs";
+import { CHROME, chromeVersion, ciChromeNote, launchChrome, waitForPageTarget, cleanupChrome, stopProcessGroup, reapedSummary } from "./chrome.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 if (!CHROME) {
@@ -59,7 +59,7 @@ function check(condition, message) {
 
 const httpPort = await freePort();
 const http = spawn("python3", ["-m", "http.server", String(httpPort), "--bind", "127.0.0.1"], {
-  cwd: ROOT, stdio: "ignore",
+  cwd: ROOT, stdio: "ignore", detached: true,
 });
 
 const debugPort = await freePort();
@@ -176,9 +176,9 @@ try {
   console.log("FAIL  " + error.message);
   failures += 1;
 } finally {
-  cleanupChrome(launched);
-  http.kill();
+  await cleanupChrome(launched);
+  await stopProcessGroup(http, "http server");
 }
 
-console.log(failures ? "\n" + failures + " entry-point checks failed" : "\nentry-point checks passed on " + chromeVersion() + " (" + ciChromeNote() + ")");
+console.log(failures ? "\n" + failures + " entry-point checks failed" : "\nentry-point checks passed on " + chromeVersion() + " (" + ciChromeNote() + "); " + reapedSummary() + ")");
 process.exit(failures ? 1 : 0);

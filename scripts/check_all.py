@@ -113,6 +113,41 @@ def _tree_state() -> str:
         return ""
 
 
+CHROME_PROFILE_PREFIX = "instinct-chrome-"
+
+
+def sweep_chrome_groups(verbose=True):
+    """Kill browser process groups a hard-killed harness left behind.
+
+    A harness reaps its own browser group on every path it can see, including an
+    exception. SIGKILL to the harness runs no code at all, so the browser survives as an
+    orphaned group; this finds those by the profile directory in their command line and
+    kills the group.
+    """
+    try:
+        listing = subprocess.run(["ps", "-eo", "pgid=,args="], capture_output=True,
+                                 text=True).stdout
+    except OSError:
+        return 0
+    groups = set()
+    for line in listing.splitlines():
+        if CHROME_PROFILE_PREFIX not in line:
+            continue
+        parts = line.split(None, 1)
+        if parts:
+            groups.add(parts[0])
+    killed = 0
+    for group in groups:
+        try:
+            os.killpg(int(group), 9)
+            killed += 1
+        except (OSError, ValueError):
+            continue
+    if killed and verbose:
+        print("swept %d browser group(s) left behind by an earlier run" % killed)
+    return killed
+
+
 def _node_harnesses():
     """The node harnesses the runner executes, and why it cannot if it cannot.
 
@@ -198,6 +233,7 @@ def run_all(verbose: bool = True) -> int:
             elif verbose:
                 lines = [line for line in (run.stdout or "").strip().splitlines() if line.strip()]
                 print("ok   %s%s" % (name, ("  " + lines[-1]) if lines else ""))
+            sweep_chrome_groups()
     after = _tree_state()
     if after != before:
         changed = sorted({line[3:] for line in after.splitlines()} -

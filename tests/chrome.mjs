@@ -27,14 +27,41 @@ export function chromeVersion() {
   }
 }
 
+const live = new Set();
+const tally = { groups: 0, processes: 0, forced: 0, left: 0 };
+
+// The gate prints only a harness's last line when it passes, so the teardown's own log
+// never reached a reader. The tally goes into the pass line instead.
+export function reapedSummary() {
+  return "reaped " + tally.groups + " process group(s), " + tally.processes + " process(es)"
+    + (tally.forced ? ", " + tally.forced + " of them after SIGTERM was not enough" : "")
+    + (tally.left ? ", " + tally.left + " STILL RUNNING" : ", none left running");
+}
+
+function reapAll() {
+  for (const launched of live) {
+    try { process.kill(-launched.proc.pid, "SIGKILL"); } catch (e) { /* already gone */ }
+  }
+  live.clear();
+}
+
+process.on("exit", reapAll);
+for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"]) {
+  process.on(signal, () => { reapAll(); process.exit(1); });
+}
+
 export function launchChrome(debugPort, extraArgs = []) {
-  // KAPALA_CHROME_PROFILE is the probe hook: point it at a path that cannot be
+  // INSTINCT_CHROME_PROFILE is the probe hook: point it at a path that cannot be
   // created and Chrome dies on launch, which is how the failure message below was
   // read rather than imagined.
-  const profileDir = process.env.KAPALA_CHROME_PROFILE
-    || fs.mkdtempSync(path.join(os.tmpdir(), "kapala-chrome-"));
-  const stderrPath = path.join(os.tmpdir(), "kapala-chrome-" + debugPort + ".log");
+  const profileDir = process.env.INSTINCT_CHROME_PROFILE
+    || fs.mkdtempSync(path.join(os.tmpdir(), "instinct-chrome-"));
+  const stderrPath = path.join(os.tmpdir(), "instinct-chrome-" + debugPort + ".log");
   const fd = fs.openSync(stderrPath, "w");
+  // detached: Chrome becomes the leader of its own process group, so the whole tree -
+  // zygote, gpu, renderers - can be killed with one signal to -pid. A SIGTERM to the
+  // direct child leaves the rest running, which is how a gate that times out can leave
+  // a browser tree behind and make the next guard look slow or broken.
   const proc = spawn(CHROME, [
     "--headless=new",
     "--remote-debugging-port=" + debugPort,
@@ -43,14 +70,64 @@ export function launchChrome(debugPort, extraArgs = []) {
     "--no-default-browser-check",
     ...extraArgs,
     "about:blank",
-  ], { stdio: ["ignore", "ignore", fd] });
+  ], { stdio: ["ignore", "ignore", fd], detached: true });
   fs.closeSync(fd);
-  return { proc, profileDir, stderrPath };
+  const launched = { proc, profileDir, stderrPath };
+  live.add(launched);
+  return launched;
 }
 
-export function cleanupChrome({ proc, profileDir }) {
-  try { proc.kill(); } catch (e) { /* already gone */ }
-  if (!process.env.KAPALA_CHROME_PROFILE && profileDir) {
+function groupMembers(pid) {
+  // ps lists zombies as members of the group, and a killed child of a killed child is
+  // re-parented to pid 1, which on this box does not reap. Counting those as "still
+  // running" would make every teardown look like it failed, so they are counted apart.
+  try {
+    const rows = execFileSync("ps", ["-eo", "pgid=,stat="], { encoding: "utf8" })
+      .split("\n")
+      .map((line) => line.trim().split(/\s+/))
+      .filter((cols) => cols[0] === String(pid));
+    return {
+      live: rows.filter((cols) => !/^Z/.test(cols[1] || "")).length,
+      zombies: rows.filter((cols) => /^Z/.test(cols[1] || "")).length,
+    };
+  } catch (e) {
+    return { live: -1, zombies: -1 };
+  }
+}
+
+// Kill the whole process group, not the one child. SIGTERM first so Chrome can close its
+// profile, then SIGKILL whatever is left. Says what it reaped, so a run that clears a
+// tree says so instead of looking fast for no reason.
+export async function stopProcessGroup(proc, label = "process", { graceMs = 1500 } = {}) {
+  if (!proc || !proc.pid) return 0;
+  const before = groupMembers(proc.pid);
+  const signal = (sig) => {
+    try { process.kill(-proc.pid, sig); } catch (e) { try { proc.kill(sig); } catch (e2) { /* gone */ } }
+  };
+  signal("SIGTERM");
+  const deadline = Date.now() + graceMs;
+  let left = groupMembers(proc.pid).live;
+  while (left > 0 && Date.now() < deadline) {
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    left = groupMembers(proc.pid).live;
+  }
+  if (left > 0) signal("SIGKILL");
+  const after = groupMembers(proc.pid);
+  tally.groups += 1;
+  tally.processes += Math.max(before.live, 0);
+  if (left > 0) tally.forced += 1;
+  tally.left += Math.max(after.live, 0);
+  console.log("reaped " + label + " group " + proc.pid + ": " + before.live + " live process(es) in it"
+    + (left > 0 ? ", " + left + " still up after SIGTERM, killed" : ", all exited on SIGTERM")
+    + (after.zombies ? "; " + after.zombies + " zombie(s) left for init to reap" : ""));
+  return before.live;
+}
+
+export async function cleanupChrome(launched) {
+  const { proc, profileDir } = launched;
+  live.delete(launched);
+  await stopProcessGroup(proc, "chrome");
+  if (!process.env.INSTINCT_CHROME_PROFILE && profileDir) {
     try { fs.rmSync(profileDir, { recursive: true, force: true }); } catch (e) { /* best effort */ }
   }
 }

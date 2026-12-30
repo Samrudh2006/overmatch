@@ -5,69 +5,38 @@ on:
     branches: [main]
   pull_request:
 
+# One job, one command: the runner that runs locally, with the profile CI uses. Before
+# this, the workflow listed seven checks by hand while the runner defined thirty, so the
+# two could not be compared and neither number meant what it looked like. The profile
+# leaves out only guards that cannot run in the build, each named with its reason and the
+# route it runs by instead (scripts/check_all.json, ci_exclusions).
 jobs:
-  test:
+  check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # The identity guard reads the whole history. A shallow checkout would leave it
+          # reading a handful of commits, which is a check that passes because it cannot
+          # see what it is checking.
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - uses: actions/setup-node@v4
         with:
+          # node 22 for the global WebSocket the browser harnesses drive Chrome through
           node-version: "22"
-      # The identity test sets its own environment, but a clone with no identity at
-      # all is a trap for any later step that commits; set it here too.
+      # The identity test sets its own environment, but a clone with no identity at all is
+      # a trap for any later step that commits; set it here too.
       - name: the clone has an identity
         run: |
           git config user.name "Venkata Satya Samrudh Dwivedula"
           git config user.email "samrudhdwivedula12@gmail.com"
       - name: install the package
         run: python -m pip install --disable-pip-version-check ".[match]"
-      # One runner, the same one scripts/check_all.py uses, so CI and a local
-      # check cannot collect different sets: running two files directly missed
-      # tests/test_cited_sources.py entirely (15 of 16 collected).
-      - name: the test suite
-        run: python3 -m unittest discover -s tests -p 'test_*.py' -v
-      - name: the browser these legs have, so a pass names it
+      - name: the browser this leg has, so a pass names it
         run: |
           google-chrome --version || google-chrome-stable --version || chromium --version
-      - name: browser build matches the cli
-        run: node tests/parity.mjs
-      # The browser proof of "use now lands on a run". It needs node 22 for the global
-      # WebSocket and a Chrome on the machine; GitHub's ubuntu runners have both, which
-      # is why the comment that said otherwise was wrong and this file was never run.
-      - name: use now lands on a run, in a browser
-        run: node tests/entry_run.mjs
-      - name: lint the fixtures as a gate
-        run: python3 overmatch.py tests/fixtures/good.yar --fail-on high
-
-  guards:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          # The identity guard reads the whole history. A shallow checkout would
-          # leave it reading a handful of commits, which is a check that passes
-          # because it cannot see what it is checking.
-          fetch-depth: 0
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: the clone commits as him, so the identity guard has something to read
-        run: |
-          git config user.name "Venkata Satya Samrudh Dwivedula"
-          git config user.email "samrudhdwivedula12@gmail.com"
-      - name: identity and citation guards
-        run: |
-          python scripts/check_commit_identity.py
-          python scripts/check_cited_sources.py
-          python scripts/check_assets.py
-      - name: the landing page's use-now control lands on a run
-        run: |
-          python scripts/check_entry_points.py
-          python scripts/check_landing_sample.py
-      - name: every README number names the node it comes from
-        run: python scripts/check_readme_row_numbers.py --repo . --ref HEAD
-      - name: the numbers on the page match the committed results
-        run: python scripts/check_page.py
+      - name: every guard, the same runner as local
+        run: python3 scripts/check_all.py --profile ci

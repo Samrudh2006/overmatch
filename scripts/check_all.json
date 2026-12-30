@@ -3,5 +3,7 @@
  "note": "self_test_floor: broken figures the self-test proves; guard_floor: guards that must run. Raising either is welcome, lowering either is a red build.",
  "self_test_floor": 1,
  "ci_parity_exceptions": {},
- "ci_parity_note": "No declarations today: every check CI runs is already run by the runner, and this block exists so the next check added cannot be invisible. An entry here means a check CI runs that this runner cannot, and it has to carry the reason."
+ "ci_parity_note": "No declarations today: every check CI runs is already run by the runner, and this block exists so the next check added cannot be invisible. An entry here means a check CI runs that this runner cannot, and it has to carry the reason.",
+ "ci_exclusions": {},
+ "ci_exclusions_note": "Each entry names a guard, why it cannot run in the build, and what runs it instead. An entry naming a guard that does not exist fails the run, and so does one without a reason or a route. Empty is the goal: today CI runs every guard the runner defines."
 }

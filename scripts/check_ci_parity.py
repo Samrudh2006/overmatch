@@ -190,13 +190,20 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
 
     ci = ci_checks()
+    # A workflow that invokes the runner covers everything the runner runs: that is the
+    # point of one command in CI. The runner is not a guard, so it is removed from the
+    # comparison rather than reported as one CI runs and nothing runs locally.
+    runs_the_runner = "check_all" in ci
+    ci.pop("check_all", None)
     local = local_checks()
     declared = exceptions()
     seen = mentions()
     states = classify(ci, local, declared, seen)
 
     harnesses = runner_harnesses()
-    not_in_ci = sorted(name for name in harnesses if name not in ci)
+    # A runner invocation covers its own harnesses as well; only a workflow that runs the
+    # guards one by one has to name them.
+    not_in_ci = [] if runs_the_runner else sorted(name for name in harnesses if name not in ci)
 
     stale = sorted(name for name in declared
                    if name in local or name in states["covered_by_guard"]
@@ -224,6 +231,9 @@ def main(argv=None) -> int:
               % (report["ci_checks"], report["run_by_the_runner"],
                  len(report["covered_by_a_guard"]), len(report["covered_by_a_test"]),
                  len(report["declared"]), len(report["unproven"])))
+        if runs_the_runner:
+            print("CI invokes scripts/check_all.py itself, which runs all %d of the %d guards "
+                  "this runner defines" % (len(local), len(local)))
         for name in report["covered_by_a_guard"] + report["covered_by_a_test"]:
             if not name.endswith(".mjs"):
                 continue

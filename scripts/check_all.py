@@ -173,11 +173,59 @@ def _node_harnesses():
     return (node, harnesses), None
 
 
-def run_all(verbose: bool = True) -> int:
+def _ci_exclusions() -> dict:
+    """The guards this repository's CI profile leaves out, each with its reason and route.
+
+    CI ran seven checks in two jobs while the runner defined thirty. The gap is not a
+    missing step; it is that nobody could say which guards CI covered, because the
+    workflow listed them by hand. The profile makes the answer one number: the runner runs
+    everything except what is named here, and every name has to say why it cannot run in
+    the build and what runs it instead.
+    """
+    try:
+        with open(CONFIG, encoding="utf-8") as handle:
+            return json.load(handle).get("ci_exclusions") or {}
+    except (OSError, ValueError):
+        return {}
+
+
+def _check_exclusions(excluded: dict) -> list:
+    """Every exclusion must name a guard that exists, a reason, and a route."""
+    known = {os.path.basename(path)[:-3] for path, _ in guards()}
+    problems = []
+    for name, why in sorted(excluded.items()):
+        if name not in known:
+            problems.append("the ci profile excludes %r, which is not a guard here" % name)
+            continue
+        if not isinstance(why, dict):
+            problems.append("%s: an exclusion has to be an object with why and runs_by" % name)
+            continue
+        if len(str(why.get("why", "")).strip()) < 20:
+            problems.append("%s: the exclusion does not say why it cannot run in the build" % name)
+        if len(str(why.get("runs_by", "")).strip()) < 10:
+            problems.append("%s: the exclusion does not name what runs it instead" % name)
+    return problems
+
+
+def run_all(verbose: bool = True, profile: str | None = None) -> int:
     failures = 0
     guards_ran = 0
+    excluded = {}
+    if profile == "ci":
+        excluded = _ci_exclusions()
+        problems = _check_exclusions(excluded)
+        for problem in problems:
+            print("FAIL ci profile: " + problem, file=sys.stderr)
+        failures += len(problems)
     before = _tree_state()
     for path, extra in guards():
+        name = os.path.basename(path)[:-3]
+        if name in excluded:
+            why = excluded[name] if isinstance(excluded[name], dict) else {}
+            print("skip %s  excluded from the ci profile: %s; runs by %s"
+                  % (os.path.relpath(path, ROOT), why.get("why", "no reason given"),
+                     why.get("runs_by", "nothing named")))
+            continue
         result = _run(path, *extra)
         name = os.path.relpath(path, ROOT)
         guards_ran += 1
@@ -241,7 +289,11 @@ def run_all(verbose: bool = True) -> int:
         print("\nnote: running the guards rewrote %d file(s): %s"
               % (len(changed), ", ".join(changed[:5])), file=sys.stderr)
     floor = _guard_floor()
-    print("\n%d guards ran (floor %d)" % (guards_ran, floor))
+    if profile == "ci":
+        print("\n%d guards ran, %d excluded by the ci profile (floor %d)"
+              % (guards_ran, len(excluded), floor))
+    else:
+        print("\n%d guards ran (floor %d)" % (guards_ran, floor))
     if guards_ran < floor:
         failures += 1
         print("FAIL %d guards ran and the floor is %d: a guard was removed from the "
@@ -369,10 +421,12 @@ def main(argv=None) -> int:
     parser.add_argument("--self-test", action="store_true",
                         help="prove every page guard fails when a number is broken")
     parser.add_argument("--quiet", action="store_true")
+    parser.add_argument("--profile", choices=["ci"], default=None,
+                        help="run the profile CI uses: every guard except the declared ones")
     args = parser.parse_args(argv)
     if args.self_test:
         return self_test()
-    return run_all(verbose=not args.quiet)
+    return run_all(verbose=not args.quiet, profile=args.profile)
 
 
 if __name__ == "__main__":

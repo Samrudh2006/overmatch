@@ -306,6 +306,21 @@ python3 scripts/check_all.py > /tmp/check.log 2>&1; echo $?   # or: set -o pipef
 being dropped from the repository, which is the quieter failure - the run goes green with
 one fewer check in it.
 
+### Running a guard against a deliberate fault
+
+Every guard here has been watched failing before it was trusted, and the procedure
+matters as much as the proof:
+
+    git add -A                     # stage the change you are about to prove
+    cp <file> /tmp/keep            # keep the file the probe will touch
+    # ... make the fault, run the guard, read the exit code ...
+    git reset --soft HEAD~1        # --soft, never --hard
+    diff /tmp/keep <file>          # confirm the reset did not eat the edit
+
+`git reset --hard HEAD~1` also discards uncommitted work, which during a probe is
+usually the very edit being proved: it once deleted the identity readback it was
+there to test, and the check had to be written again from scratch.
+
 ## Licence
 
 MIT, see [LICENSE](LICENSE).

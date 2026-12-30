@@ -352,6 +352,20 @@ Three identities answer three different questions, and none of them answers anot
 A report quoting the local sha reads as verified when nothing was verified, which is
 worse than a report with no sha in it.
 
+#### What enforces what
+
+The hook is not the enforcement point. This sandbox runs every git command with
+`core.hooksPath=/dev/null`, so `.githooks/pre-commit` does not run unless a command
+re-enables it. Every rule it carries is enforced on a path that does run:
+
+- the commit identity, by `scripts/commit.py`, which sets both halves in the environment and
+  reads them back before committing;
+- the staged-commit rule, by `scripts/commit.py` before every commit
+  (`check_staged.py --intends-all`), and in CI by `scripts/check_worktree_matches_index.py`,
+  which hashes every tracked file and compares it with the blob the index holds - the form of
+  the rule that can run without a commit to inspect;
+- every other guard, by the gate (`scripts/check_all.py`, and `scripts/check_all.py --profile ci` in CI), which runs on every push.
+
 
 ## Licence
 

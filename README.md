@@ -321,10 +321,18 @@ matters as much as the proof:
 usually the very edit being proved: it once deleted the identity readback it was
 there to test, and the check had to be written again from scratch.
 
-Do not use `git stash` in this sandbox. Two of three object-corruption reports
-tonight came from a `stash pop` interrupted by the environment pausing, and a stash
-only saves a copy you could have made anyway: `cp file /tmp/keep` before touching the
-index costs nothing and cannot corrupt an object.
+#### Git in this sandbox
+
+Object corruption here has one shape: a write in flight when the environment pauses
+the sandbox mid-command. Stash and rebase are two ways to have a write in flight, so
+do not `git stash`; `cp file /tmp/keep` before touching the index costs nothing and
+cannot corrupt an object. After a corruption, re-fetch origin so the object is
+rewritten, then require `git fsck --connectivity-only` to exit 0 with no missing or
+corrupt object in its output - dangling commits and blobs are normal after an amend or
+a reset, and a prune to tidy them is irreversible. Before believing the next command
+failed on its own merits, look for leftover state: a clean tree, "your branch and
+origin/main have diverged", and no "rebase in progress" line means a stale
+`.git/rebase-merge` directory, not a conflict.
 
 
 ## Licence

@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import json
 import os
 import re
 import subprocess
@@ -49,6 +50,17 @@ def bump_comma_number(text: str):
     """The headline figure in the measured strip: the first cell's <b> number."""
     return _bump_digits(text, r"<div><b>(\d{1,3}(?:,\d{3})+)<small>", 1, 1, True)
 
+
+
+def _flip_hex(text: str, pattern: str):
+    """Change one hex character of a hash: a hash is not a number, so it is not bumped."""
+    match = re.search(pattern, text)
+    if not match:
+        raise MutationNotFound(pattern)
+    start, end = match.span(2)
+    old = text[start:end]
+    new = "0" if old != "0" else "1"
+    return text[:start] + new + text[end:], "%s -> %s" % (old, new)
 
 def bump(pattern: str, group: int = 1):
     return lambda text: _bump_digits(text, pattern, group)
@@ -119,6 +131,15 @@ CASES = [
      lambda text: (text.replace(">10,121<", ">10,122<", 1), "10,121 -> 10,122")
      if ">10,121<" in text else (_ for _ in ()).throw(MutationNotFound("10,121")),
      [PY, "scripts/check_header_svg.py"]),
+    ("index.html: the use-now control's entry parameter", "index.html",
+     lambda text: (text.replace('href="./console.html?run=1"', 'href="./console.html"', 1),
+                   "the first use-now link loses ?run=1")
+     if 'href="./console.html?run=1"' in text else (_ for _ in ()).throw(MutationNotFound("run=1")),
+     [PY, "scripts/check_entry_points.py"]),
+    ("build.json: the page hash", "build.json",
+     lambda text: _flip_hex(text, r'("page_hash": ")([0-9a-f])'), [PY, "scripts/check_build.py"]),
+    ("results/cli-run.txt: a printed number", "results/cli-run.txt",
+     bump(r'(\b\d{2})(/100)'), [PY, "scripts/check_cli_transcript.py"]),
     ("docs/img/screenshots.json: the figures an image shows", "docs/img/screenshots.json",
      bump(r'("page_fingerprint": "[^"]*?)(\d)', 2), [PY, "scripts/check_screenshots.py"]),
 ]
@@ -201,7 +222,31 @@ def main(argv=None) -> int:
             len(UNGUARDED), ", ".join(name for name, _why in UNGUARDED))
     print("every guard rejects a broken artefact: %d of %d checked%s"
           % (checked, len(CASES), tail))
-    return 0
+    # Coverage, printed every run and ratcheted. The cases above are a list somebody typed;
+    # a guard added tomorrow sits outside it and this run stays green while a growing share
+    # of the suite has never been proved able to fail. The floor makes the gap a number in
+    # the pass line rather than an absence nobody reads.
+    covered = set()
+    for _label, _rel, _mutate, command in CASES:
+        for part in command:
+            if isinstance(part, str) and part.startswith("scripts/") and part.endswith(".py"):
+                covered.add(os.path.basename(part)[:-3])
+    import check_all
+    guards = {os.path.basename(path)[:-3] for path, _ in check_all.guards()}
+    have = len(guards & covered)
+    floor = _failure_floor()
+    print("failure cases: %d of %d guards have one (floor %d)%s"
+          % (have, len(guards), floor, "" if have >= floor else
+             " - a case was removed, and a guard with no failure case is a guard nobody has proved can fail"))
+    return 0 if have >= floor else 1
+
+
+def _failure_floor() -> int:
+    try:
+        with open(os.path.join(ROOT, "scripts", "check_all.json"), encoding="utf-8") as handle:
+            return int(json.load(handle).get("failure_case_floor", 0))
+    except (OSError, ValueError):
+        return 0
 
 
 if __name__ == "__main__":

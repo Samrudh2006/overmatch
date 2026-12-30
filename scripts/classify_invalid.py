@@ -21,6 +21,7 @@ import json
 import os
 import re
 import sys
+import atomic_io
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CORPORA = (
@@ -95,9 +96,7 @@ def main(argv=None) -> int:
     }
 
     if args.write:
-        with open(args.write, "w", encoding="utf-8") as fh:
-            json.dump(out, fh, indent=1, sort_keys=True)
-            fh.write("\n")
+        atomic_io.write_text(args.write, json.dumps(out, indent=1, sort_keys=True) + "\n")
     if args.json:
         print(json.dumps(out))
         return 0

@@ -28,6 +28,7 @@ import json
 import os
 import re
 import sys
+import atomic_io
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAGE = "index.html"
@@ -99,9 +100,7 @@ def main() -> int:
         print("build.json: %d file(s) hashed, page_hash %s matches the page at HEAD"
               % (len(want["files"]), want["page_hash"][:12]))
         return 0
-    with open(BUILD, "w", encoding="utf-8") as fh:
-        json.dump(want, fh, indent=2, sort_keys=True)
-        fh.write("\n")
+    atomic_io.write_text(BUILD, json.dumps(want, indent=2, sort_keys=True) + "\n")
     print("build.json written: %d file(s), page_hash %s"
           % (len(want["files"]), want["page_hash"][:12]))
     return 0

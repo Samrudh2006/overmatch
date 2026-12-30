@@ -21,6 +21,7 @@ from __future__ import annotations
 import json
 import os
 import sys
+import atomic_io
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "results", "figures.json")
@@ -156,9 +157,7 @@ def check() -> int:
 def main() -> int:
     if "--check" in sys.argv[1:]:
         return check()
-    with open(OUT, "w", encoding="utf-8") as handle:
-        json.dump(build(), handle, indent=1)
-        handle.write("\n")
+    atomic_io.write_text(OUT, json.dumps(build(), indent=1) + "\n")
     print("wrote results/figures.json")
     return 0
 

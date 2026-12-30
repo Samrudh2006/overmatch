@@ -21,6 +21,7 @@ import hashlib
 import os
 import re
 import sys
+import atomic_io
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ASSETS = ("style.css", "app.js", "lint.mjs", "favicon.svg", "fonts/fonts.css",
@@ -62,8 +63,7 @@ def main() -> int:
         if after != before:
             stale.append(page)
             if not check:
-                with open(path, "w", encoding="utf-8") as fh:
-                    fh.write(after)
+                atomic_io.write_text(path, after)
     if check:
         if stale:
             print("stale asset stamps in: %s (run python3 scripts/stamp_assets.py)" % ", ".join(stale),

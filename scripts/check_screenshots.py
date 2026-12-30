@@ -31,6 +31,7 @@ MANIFEST = os.path.join(ROOT, "docs", "img", "screenshots.json")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import make_banner  # noqa: E402  the numbers the banner is filled from
+import atomic_io
 
 
 def page_fingerprint(page: str) -> str:
@@ -93,9 +94,7 @@ def main(argv=None) -> int:
         manifest.setdefault("banner", {})
         manifest["banner"].update({"source": "banner.html", "source_sha256": banner_hash,
                                    "figures": banner_figures})
-        with open(MANIFEST, "w", encoding="utf-8") as fh:
-            json.dump(manifest, fh, indent=1, sort_keys=True)
-            fh.write("\n")
+        atomic_io.write_text(MANIFEST, json.dumps(manifest, indent=1, sort_keys=True) + "\n")
         print("recorded the figures the images show now")
         return 0
 

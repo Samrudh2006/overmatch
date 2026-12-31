@@ -172,6 +172,14 @@ CASES = [
      ("check_readme_row_numbers", "results/measurement.json", "totals.files_invalid")),
     # The checkout-bytes guard reads the tree, not a ref: appending a CRLF to a tracked
     # text file is the shape it exists for, and it must be rejected rather than normalised.
+    # A suite that loses a test does not go red: this guard is what turns the count into
+    # something a diff can show, so its own case moves the record without the suite.
+    ("tests/suite-count.json: the recorded test count", "tests/suite-count.json",
+     lambda text: (re.sub(r'("count":\s*)(\d+)', lambda m: m.group(1) + str(int(m.group(2)) - 1),
+                          text, count=1), "the recorded count moved by one")
+     if '"count"' in text else (_ for _ in ()).throw(MutationNotFound("the count")),
+     [PY, "scripts/check_suite_count.py"], False,
+     ("SUITE", "test(s) discovered")),
     ("README.md: a CRLF in a tracked text file", "README.md",
      lambda text: (text + "probe\r\n", "a CRLF appended"),
      [PY, "scripts/check_checkout_bytes.py"], False,

@@ -1,0 +1,4 @@
+{
+  "count": 68,
+  "reason": "recorded when the count guard was added: 64 tests that run, 4 skipped for a missing yara-python here"
+}

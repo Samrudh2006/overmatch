@@ -67,10 +67,10 @@ def identity_problems(name: str, email: str, role: str, ref: str = "") -> List[s
     where = (" (%s)" % ref) if ref else ""
     if role == "committer" and (name.strip(), email.strip().lower()) == MERGE_COMMITTER:
         return problems
+    subject = "every identity here" if role == "tagger" else "every commit on this repository"
     if email.strip().lower() != EMAIL:
         problems.append(
-            "%s email%s is %r, and every commit on this repository must be %s"
-            % (role, where, email, EMAIL)
+            "%s email%s is %r, and %s must be %s" % (role, where, email, subject, EMAIL)
         )
     if FORBIDDEN_NAME.search(name or ""):
         problems.append(
@@ -79,8 +79,8 @@ def identity_problems(name: str, email: str, role: str, ref: str = "") -> List[s
         )
     if (name or "").strip() not in (NAME,) + ALSO_HIS_NAMES and not FORBIDDEN_NAME.search(name or ""):
         problems.append(
-            "%s name%s is %r, and every commit on this repository must be %r or %s"
-            % (role, where, name, NAME, " or ".join(repr(n) for n in ALSO_HIS_NAMES))
+            "%s name%s is %r, and %s must be %r or %s"
+            % (role, where, name, subject, NAME, " or ".join(repr(n) for n in ALSO_HIS_NAMES))
         )
     return problems
 
@@ -116,6 +116,71 @@ def check_history(limit: int = None) -> List[str]:
         problems += identity_problems(an, ae, "author", ref)
         problems += identity_problems(cn, ce, "committer", ref)
     return problems
+
+
+def coauthor_problems() -> List[str]:
+    """A Co-Authored-By trailer names a second author, and no commit here has one.
+
+    It does not add a contributor on the forge, but anyone reading `git log` sees it, and
+    the rule is that the commit is his alone. sakshi carried twenty-two of them.
+    """
+    out = subprocess.run(["git", "-C", ROOT, "log", "--format=%H%x00%B%x00END"],
+                         capture_output=True, text=True)
+    if out.returncode != 0:
+        return []
+    problems = []
+    for chunk in out.stdout.split("\x00END\x00"):
+        if not chunk.strip():
+            continue
+        sha, _, body = chunk.partition("\x00")
+        for line in body.splitlines():
+            if line.strip().lower().startswith("co-authored-by:"):
+                problems.append("commit %s carries a co-author trailer (%s); every commit here is "
+                                "his alone" % (sha[:10], line.strip()[:60]))
+                break
+    return problems
+
+
+def tag_problems() -> List[str]:
+    """An annotated tag has its own tagger, and the commit check does not cover it.
+
+    sakshi's v0.1.0 was created by an agent identity while the commit it pointed at was
+    clean, so a tag is checked here rather than assumed to inherit its commit's identity.
+    """
+    out = subprocess.run(["git", "-C", ROOT, "for-each-ref", "refs/tags",
+                          "--format=%(refname:short)%00%(taggername)%00%(taggeremail)"],
+                         capture_output=True, text=True)
+    if out.returncode != 0:
+        return []
+    problems = []
+    for line in out.stdout.splitlines():
+        if not line.strip():
+            continue
+        name, _, rest = line.partition("\x00")
+        tagger_name, _, tagger_email = rest.partition("\x00")
+        if not tagger_email.strip():
+            continue  # a lightweight tag has no tagger of its own
+        problems += identity_problems(tagger_name, tagger_email.strip("<> "), "tagger", "tag " + name)
+    return problems
+
+
+def taggers() -> str:
+    out = subprocess.run(["git", "-C", ROOT, "for-each-ref", "refs/tags",
+                          "--format=%(refname:short) by %(taggername) <%(taggeremail)>"],
+                         capture_output=True, text=True)
+    lines = [line for line in out.stdout.splitlines() if line.strip()]
+    return ", ".join(lines)
+
+
+def merge_committers() -> int:
+    out = subprocess.run(["git", "-C", ROOT, "log", "--format=%cn%x00%ce"],
+                         capture_output=True, text=True)
+    count = 0
+    for line in out.stdout.splitlines():
+        name, _, email = line.partition("\x00")
+        if (name.strip(), email.strip().lower()) == MERGE_COMMITTER:
+            count += 1
+    return count
 
 
 def staged_identity() -> List[str]:
@@ -197,6 +262,9 @@ def main(argv=None) -> int:
 
     problems = staged_identity() if args.staged_identity else check_history(args.limit)
     problems += hook_problems()
+    if not args.staged_identity:
+        problems += coauthor_problems()
+        problems += tag_problems()
     if problems:
         for problem in problems:
             print("FAIL: %s" % problem, file=sys.stderr)
@@ -209,7 +277,13 @@ def main(argv=None) -> int:
     else:
         commits = history(args.limit)
         where = ("all %d commits" % len(commits)) if not args.limit else ("the last %d commits" % len(commits))
-        print("every one of %s is %s <%s> as author and committer" % (where, NAME, EMAIL))
+        webflow = merge_committers()
+        extra = (" (%d of them are pull-request merges whose committer is GitHub's web-flow, "
+                 "which is allowed as a committer and never as an author)" % webflow) if webflow else ""
+        tags = taggers()
+        print("every one of %s is %s <%s> as author, and as committer except GitHub's web-flow%s; "
+              "no co-author trailer; %s" % (where, NAME, EMAIL, extra,
+                                            ("tag identity: " + tags) if tags else "no tag to check"))
     return 0
 
 

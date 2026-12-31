@@ -167,12 +167,33 @@ def hook_problems() -> List[str]:
     return problems
 
 
+def shallow_clone(root: str = ROOT) -> bool:
+    """True when this clone cannot see its own history.
+
+    A shallow clone answers with the commits it has and reads green while seeing one: a true
+    number and a false claim. Measured across the fleet on 2026-12-31, four repositories did
+    exactly that in a --depth 1 checkout. Refusing is the third answer, and it is exit 3 so a
+    harness can tell "cannot decide" from "the code is wrong".
+    """
+    out = subprocess.run(["git", "-C", root, "rev-parse", "--is-shallow-repository"],
+                         capture_output=True, text=True)
+    return out.stdout.strip() == "true"
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="fail when a commit is not his")
     parser.add_argument("--limit", type=int, default=None,
                         help="only the last N commits; default is the whole history")
     parser.add_argument("--staged-identity", action="store_true")
     args = parser.parse_args(argv)
+    if not getattr(args, "staged_identity", False) and shallow_clone():
+        # The scope is named, not formatted from a flag: a refusal with a number in it can print
+        # a wrong one, and this branch is only reached by a reader in a fresh shallow clone.
+        print("REFUSED: this clone is shallow, so the commits in this clone are not the history "
+              "this check reads. A shallow clone answers with the commits it has and reads green "
+              "while seeing one. Fetch the full history - actions/checkout with fetch-depth: 0, "
+              "or git fetch --unshallow - and run again.", file=sys.stderr)
+        return 3
 
     problems = staged_identity() if args.staged_identity else check_history(args.limit)
     problems += hook_problems()

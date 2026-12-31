@@ -8,7 +8,7 @@ while every guard stays green.
 
 So this fetches the served pages and compares the figures cell by cell with the
 committed ones. It only claims a comparison when it can name the commit Pages built
-from, and it says "unverified" rather than failing when it cannot:
+from, and it exits 3 - cannot decide - when it cannot:
 
   * the deployment is not this checkout - normal for a minute or two after a push,
     and a guard that goes red every time you change the page is a guard people learn
@@ -18,10 +18,12 @@ from, and it says "unverified" rather than failing when it cannot:
     python3 scripts/check_live.py
     python3 scripts/check_live.py --deployed-commit 0000000   # exercise "unverified"
 
-It is deliberately not a case in scripts/check_guards_can_fail.py: that script breaks
-a file and requires a non-zero exit, and this guard answers "unverified" with exit 0
-while a deploy is in flight. A meta-guard would read that as a guard that cannot fail,
-which would be the wrong lesson from the right behaviour.
+Exit codes follow the fleet standard: 0 verified, 1 the served page is wrong and the
+difference is named, 3 cannot decide - the deployment is not this checkout, or the fetch
+failed. It used to answer 0 for those, which made "I could not look" indistinguishable from
+"I looked and it is right" to every caller. It is still not a case in
+scripts/check_guards_can_fail.py: that harness requires a named fault, and this guard's
+third answer is an absence, not a fault.
 """
 
 from __future__ import annotations
@@ -129,21 +131,23 @@ def main(argv=None) -> int:
     deployed, error = (args.deployed_commit, None) if args.deployed_commit else deployed_commit()
     if error:
         print("unverified: could not ask which commit Pages deployed (%s)" % error)
-        return 0
+        return 3
     if not deployed:
         print("unverified: GitHub Pages reports no deployment")
-        return 0
+        return 3
     if deployed != mine:
         print("unverified: GitHub Pages last deployed %s and this checkout is %s" % (deployed, mine))
-        return 0
+        return 3
 
     failures = 0
+    unverified = 0
     for page in ("index.html", "console.html"):
         with open(os.path.join(ROOT, page), encoding="utf-8") as fh:
             local = fh.read()
         served, error = fetch(BASE + page + "?check=%s" % mine)
         if error:
             print("unverified: could not fetch %s (%s)" % (page, error))
+            unverified += 1
             continue
         problems = compare(local, served)
         if problems:
@@ -156,6 +160,12 @@ def main(argv=None) -> int:
     if failures:
         print("live: %d page(s) differ from this checkout" % failures, file=sys.stderr)
         return 1
+    if unverified:
+        # some pages could not be fetched: the ones that could matched, and that is not the
+        # same as having compared every page
+        print("unverified: %d page(s) could not be fetched, so the comparison is partial"
+              % unverified)
+        return 3
     print("the served pages match commit %s" % mine)
     return 0
 

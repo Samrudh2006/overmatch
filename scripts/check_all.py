@@ -209,6 +209,7 @@ def _check_exclusions(excluded: dict) -> list:
 
 def run_all(verbose: bool = True, profile: str | None = None) -> int:
     failures = 0
+    cannot_decide = 0
     guards_ran = 0
     excluded = {}
     if profile == "ci":
@@ -233,6 +234,14 @@ def run_all(verbose: bool = True, profile: str | None = None) -> int:
             # a guard that needs a fixture or a run directory cannot be called
             # blind; say so instead of pretending it passed or failed
             print("skip %s  needs arguments of its own" % name)
+            continue
+        if result.returncode == 3:
+            # cannot decide: the question could not be asked or answered. Not a pass, and not
+            # the same fault as a wrong answer - the reader has to be able to tell them apart.
+            cannot_decide += 1
+            print("CANNOT DECIDE %s" % name, file=sys.stderr)
+            for line in (result.stdout + result.stderr).strip().splitlines()[-4:]:
+                print("     " + line, file=sys.stderr)
             continue
         if result.returncode != 0:
             failures += 1
@@ -298,9 +307,22 @@ def run_all(verbose: bool = True, profile: str | None = None) -> int:
         failures += 1
         print("FAIL %d guards ran and the floor is %d: a guard was removed from the "
               "repository, not only from a list" % (guards_ran, floor), file=sys.stderr)
+    # An aggregate inherits the codes of what it aggregates. Flattening "cannot decide" into
+    # "failed" makes a full local gate red for the minute after every push, and a gate that is
+    # red for a known reason on every push teaches people to ignore red. So:
+    #   1 - something is wrong, and it is named; a known fault outranks an unknown
+    #   3 - nothing failed, but something could not be decided
+    #   0 - every check decided and agreed
     if failures:
         print("\n%d guard(s) failed" % failures, file=sys.stderr)
+        if cannot_decide:
+            print("%d guard(s) could not decide as well" % cannot_decide, file=sys.stderr)
         return 1
+    if cannot_decide:
+        print("\n%d guard(s) could not decide: their subject was absent, not wrong. This is "
+              "not a pass - it is a question that was not answered." % cannot_decide,
+              file=sys.stderr)
+        return 3
     print("all guards pass")
     return 0
 

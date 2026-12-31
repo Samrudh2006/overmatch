@@ -47,8 +47,11 @@ def values() -> dict:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="fill or check the banner template")
-    ap.add_argument("--fill", metavar="PATH", help="write the filled page here")
-    ap.add_argument("--check", action="store_true", help="fail if the source hard-codes a count")
+    # argparse owns exit code 2, so the "neither flag" case is refused by it rather than
+    # returning 2 from here: a caller that tests rc == 2 must mean "I invoked it wrong".
+    mode = ap.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--fill", metavar="PATH", help="write the filled page here")
+    mode.add_argument("--check", action="store_true", help="fail if the source hard-codes a count")
     args = ap.parse_args(argv)
 
     with open(SOURCE, encoding="utf-8") as fh:
@@ -81,8 +84,9 @@ def main(argv=None) -> int:
                                                           for k, v in sorted(numbers.items()))))
         return 0
 
+    # unreachable: argparse refuses an invocation with neither flag
     print("nothing to do: pass --fill PATH or --check", file=sys.stderr)
-    return 2
+    return 1
 
 
 if __name__ == "__main__":

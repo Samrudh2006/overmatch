@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
   pull_request:
+  # The one guard that reads the deployed site cannot run on a push: the deploy has not
+  # happened yet, so it exits 3 (cannot decide). It runs here instead, after the day's
+  # deploys have settled, which is the route its ci-profile exclusion names.
+  schedule:
+    - cron: "17 2 * * *"
 
 # One job, one command: the runner that runs locally, with the profile CI uses. Before
 # this, the workflow listed seven checks by hand while the runner defined thirty, so the
@@ -40,3 +45,15 @@ jobs:
           google-chrome --version || google-chrome-stable --version || chromium --version
       - name: every guard, the same runner as local
         run: python3 scripts/check_all.py --profile ci
+
+  live:
+    # Only on the schedule: on a push this would race its own deploy.
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: the served pages against this checkout
+        run: python3 scripts/check_live.py

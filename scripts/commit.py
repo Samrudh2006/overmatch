@@ -60,7 +60,14 @@ def main() -> int:
     if not os.path.exists(gate):
         print("commit: no gate script found, refusing to commit without one", file=sys.stderr)
         return 1
-    gate_run = run([sys.executable, gate])
+    # the profile CI uses: a guard that cannot decide here (the deployed page, before its
+    # deploy exists) is excluded there with its reason and its route, and a commit gate that
+    # ran something CI does not would refuse commits CI would accept
+    gate_args = [sys.executable, gate]
+    if os.path.basename(gate) == "check_all.py":
+        gate_args.append("--profile")
+        gate_args.append("ci")
+    gate_run = run(gate_args)
     # atomic-io-exempt: a log in /tmp for the reader of a failed commit, never a page
     with open("/tmp/commit-gate.log", "w", encoding="utf-8") as fh:
         fh.write(gate_run.stdout + gate_run.stderr)
@@ -69,6 +76,13 @@ def main() -> int:
         if line.strip():
             gate_line = line.strip()
             break
+    if gate_run.returncode == 3:
+        tail = "\n".join((gate_run.stdout + gate_run.stderr).strip().splitlines()[-15:])
+        print(tail, file=sys.stderr)
+        print("commit: the gate could not decide about something, so nothing was staged or "
+              "committed. That is not the same as a failure: run the gate yourself and read "
+              "the CANNOT DECIDE lines.", file=sys.stderr)
+        return 1
     if gate_run.returncode != 0:
         tail = "\n".join((gate_run.stdout + gate_run.stderr).strip().splitlines()[-15:])
         print(tail, file=sys.stderr)

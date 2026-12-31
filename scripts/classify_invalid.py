@@ -66,8 +66,10 @@ def main(argv=None) -> int:
     try:
         import yara  # type: ignore
     except ImportError:
-        print("classify_invalid: yara-python is not installed here", file=sys.stderr)
-        return 2
+        # cannot decide, not a usage error: the invocation was right and the library is absent
+        print("classify_invalid: yara-python is not installed here, so nothing can be "
+              "classified", file=sys.stderr)
+        return 3
 
     files = rule_files()
     counts = collections.Counter()

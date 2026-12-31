@@ -151,7 +151,12 @@ def main() -> int:
             code = net.status(src)
             if code in UNVERIFIABLE:
                 net.skipped += 1
-            elif code is not None and code >= 400:
+            elif code is None:
+                # no answer is not a good answer: this used to fall through both branches and
+                # count as verified, which is the same dishonest exit code the fleet standard
+                # is about, one level down
+                net.skipped += 1
+            elif code >= 400:
                 problems.append((line_no, "image answers %d" % code, src[:70]))
         else:
             local += 1
@@ -166,7 +171,9 @@ def main() -> int:
         code = net.status(url)
         if code in UNVERIFIABLE:
             net.skipped += 1
-        elif code is not None and code >= 400:
+        elif code is None:
+            net.skipped += 1
+        elif code >= 400:
             problems.append((0, "live link answers %d" % code, url[:70]))
 
     for line_no, what, detail in sorted(problems):
@@ -180,7 +187,14 @@ def main() -> int:
     if not images and not live:
         print("the README references no images and no live link: the check would pass on nothing")
         return 1
-    return 1 if problems else 0
+    if problems:
+        return 1
+    if net.skipped:
+        # some links could not be asked about: the ones that answered were fine, and that is
+        # not the same as having checked them all
+        print("cannot decide: %d remote check(s) went unanswered" % net.skipped)
+        return 3
+    return 0
 
 
 if __name__ == "__main__":

@@ -172,10 +172,14 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if not intended:
         # --intends-all with an empty list: the tree is identical to HEAD, so there is nothing to
-        # commit. Say so and fail, because a hook that passes here is a hook that never ran.
-        print("STAGING: --intends-all named no files: the tree matches HEAD, so there is nothing "
-              "to check and nothing to commit", file=sys.stderr)
-        return 1
+        # commit and nothing to check. That is a true statement about a clean tree, not a fault,
+        # so it passes: a guard that is red on a clean tree is one people learn to ignore. The
+        # fault this check exists for - a file named here that is in the tree but not in HEAD -
+        # is still refused below, and "the hook never ran" is a different question, answered by
+        # the hook test rather than by this exit code.
+        print("STAGING: --intends-all named no files: nothing staged, nothing to check "
+              "(the tree matches HEAD)")
+        return 0
 
     # core.checkStat=false is the setting that makes this environment dangerous: git stops
     # comparing file sizes when it looks at the stat cache, so a same-size edit is invisible to

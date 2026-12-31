@@ -52,7 +52,16 @@ def _supports(path: str, flag: str) -> bool:
 
 def guards() -> list:
     """Every check script, plus every renderer that can verify without writing."""
-    found = [(p, []) for p in _python_files("check_*.py") if not p.endswith("check_all.py")]
+    # Two of the shared guards are not tree checks: check_staged.py examines what a
+    # commit intends (it runs from .githooks/pre-commit), and check_readme_numbers.py
+    # is a report whose resolver is still being refined. Running either bare would
+    # examine nothing and pass, which is the failure this runner exists to avoid.
+    skip = {"check_all.py", "check_staged.py", "check_readme_numbers.py"}
+    found = [(p, []) for p in _python_files("check_*.py") if os.path.basename(p) not in skip]
+    # The README row report reads a ref, not the working tree: HEAD is what a commit is
+    # about to become, and origin/main lags it until the push lands.
+    found = [(p, ["--ref", "HEAD"] if os.path.basename(p) == "check_readme_row_numbers.py" else a)
+             for p, a in found]
     # Generators that can verify their own output belong in the run, not only in the
     # meta-guard: a file that is checked only by the guard that proves guards fail is
     # checked once removed from the list.
@@ -60,9 +69,13 @@ def guards() -> list:
         path = os.path.join(ROOT, "scripts", name)
         if os.path.exists(path) and _supports(path, "--check"):
             found.append((path, ["--check"]))
-    for path in _python_files("render_*.py"):
-        if _supports(path, "--check"):
-            found.append((path, ["--check"]))
+    # Builders answer --check too, and a builder added tomorrow has to be in this
+    # list the day it is added: the parity guard compares CI against this run, so a
+    # builder missing here is a check that CI runs and nobody runs locally.
+    for pattern in ("render_*.py", "build_*.py"):
+        for path in _python_files(pattern):
+            if _supports(path, "--check"):
+                found.append((path, ["--check"]))
     return found
 
 
@@ -100,11 +113,119 @@ def _tree_state() -> str:
         return ""
 
 
-def run_all(verbose: bool = True) -> int:
+CHROME_PROFILE_PREFIX = "instinct-chrome-"
+
+
+def sweep_chrome_groups(verbose=True):
+    """Kill browser process groups a hard-killed harness left behind.
+
+    A harness reaps its own browser group on every path it can see, including an
+    exception. SIGKILL to the harness runs no code at all, so the browser survives as an
+    orphaned group; this finds those by the profile directory in their command line and
+    kills the group.
+    """
+    try:
+        listing = subprocess.run(["ps", "-eo", "pgid=,args="], capture_output=True,
+                                 text=True).stdout
+    except OSError:
+        return 0
+    groups = set()
+    for line in listing.splitlines():
+        if CHROME_PROFILE_PREFIX not in line:
+            continue
+        parts = line.split(None, 1)
+        if parts:
+            groups.add(parts[0])
+    killed = 0
+    for group in groups:
+        try:
+            os.killpg(int(group), 9)
+            killed += 1
+        except (OSError, ValueError):
+            continue
+    if killed and verbose:
+        print("swept %d browser group(s) left behind by an earlier run" % killed)
+    return killed
+
+
+def _node_harnesses():
+    """The node harnesses the runner executes, and why it cannot if it cannot.
+
+    tests/parity.mjs is the browser build pinned to the same expected answers as the
+    Python one; tests/entry_run.mjs drives a real browser to prove "use now" lands on a
+    run. Both used to live outside this runner: entry_run.mjs because a comment claimed
+    CI had no browser, and parity.mjs because CI ran it and nothing local did. A check
+    that only one side runs is a check that goes stale on the other.
+    """
+    node = shutil.which("node")
+    if not node:
+        return None, "no node"
+    harnesses = [(os.path.join(ROOT, "tests", "parity.mjs"), False),
+                 (os.path.join(ROOT, "tests", "entry_run.mjs"), True)]
+    missing = [path for path, _ in harnesses if not os.path.exists(path)]
+    if missing:
+        return None, "missing " + ", ".join(os.path.relpath(p, ROOT) for p in missing)
+    if any(needs_chrome for _, needs_chrome in harnesses):
+        chrome = next((path for path in ("/usr/bin/google-chrome", "/usr/bin/google-chrome-stable",
+                                         "/usr/bin/chromium") if os.path.exists(path)), None)
+        if not chrome:
+            return None, "no chrome"
+    return (node, harnesses), None
+
+
+def _ci_exclusions() -> dict:
+    """The guards this repository's CI profile leaves out, each with its reason and route.
+
+    CI ran seven checks in two jobs while the runner defined thirty. The gap is not a
+    missing step; it is that nobody could say which guards CI covered, because the
+    workflow listed them by hand. The profile makes the answer one number: the runner runs
+    everything except what is named here, and every name has to say why it cannot run in
+    the build and what runs it instead.
+    """
+    try:
+        with open(CONFIG, encoding="utf-8") as handle:
+            return json.load(handle).get("ci_exclusions") or {}
+    except (OSError, ValueError):
+        return {}
+
+
+def _check_exclusions(excluded: dict) -> list:
+    """Every exclusion must name a guard that exists, a reason, and a route."""
+    known = {os.path.basename(path)[:-3] for path, _ in guards()}
+    problems = []
+    for name, why in sorted(excluded.items()):
+        if name not in known:
+            problems.append("the ci profile excludes %r, which is not a guard here" % name)
+            continue
+        if not isinstance(why, dict):
+            problems.append("%s: an exclusion has to be an object with why and runs_by" % name)
+            continue
+        if len(str(why.get("why", "")).strip()) < 20:
+            problems.append("%s: the exclusion does not say why it cannot run in the build" % name)
+        if len(str(why.get("runs_by", "")).strip()) < 10:
+            problems.append("%s: the exclusion does not name what runs it instead" % name)
+    return problems
+
+
+def run_all(verbose: bool = True, profile: str | None = None) -> int:
     failures = 0
     guards_ran = 0
+    excluded = {}
+    if profile == "ci":
+        excluded = _ci_exclusions()
+        problems = _check_exclusions(excluded)
+        for problem in problems:
+            print("FAIL ci profile: " + problem, file=sys.stderr)
+        failures += len(problems)
     before = _tree_state()
     for path, extra in guards():
+        name = os.path.basename(path)[:-3]
+        if name in excluded:
+            why = excluded[name] if isinstance(excluded[name], dict) else {}
+            print("skip %s  excluded from the ci profile: %s; runs by %s"
+                  % (os.path.relpath(path, ROOT), why.get("why", "no reason given"),
+                     why.get("runs_by", "nothing named")))
+            continue
         result = _run(path, *extra)
         name = os.path.relpath(path, ROOT)
         guards_ran += 1
@@ -143,6 +264,24 @@ def run_all(verbose: bool = True) -> int:
         elif skips == count:
             failures += 1
             print("FAIL every test was skipped; a green suite of skips is not a pass", file=sys.stderr)
+    node_harnesses, why_not = _node_harnesses()
+    if node_harnesses is None:
+        print("skip the node harnesses  %s, so they are unproven here" % why_not)
+    else:
+        node, harnesses = node_harnesses
+        for path, _needs_chrome in harnesses:
+            name = os.path.relpath(path, ROOT)
+            run = subprocess.run([node, path], cwd=ROOT, capture_output=True, text=True)
+            guards_ran += 1
+            if run.returncode != 0:
+                failures += 1
+                print("FAIL %s" % name, file=sys.stderr)
+                for line in (run.stdout + run.stderr).strip().splitlines()[-10:]:
+                    print("     " + line, file=sys.stderr)
+            elif verbose:
+                lines = [line for line in (run.stdout or "").strip().splitlines() if line.strip()]
+                print("ok   %s%s" % (name, ("  " + lines[-1]) if lines else ""))
+            sweep_chrome_groups()
     after = _tree_state()
     if after != before:
         changed = sorted({line[3:] for line in after.splitlines()} -
@@ -150,7 +289,11 @@ def run_all(verbose: bool = True) -> int:
         print("\nnote: running the guards rewrote %d file(s): %s"
               % (len(changed), ", ".join(changed[:5])), file=sys.stderr)
     floor = _guard_floor()
-    print("\n%d guards ran (floor %d)" % (guards_ran, floor))
+    if profile == "ci":
+        print("\n%d guards ran, %d excluded by the ci profile (floor %d)"
+              % (guards_ran, len(excluded), floor))
+    else:
+        print("\n%d guards ran (floor %d)" % (guards_ran, floor))
     if guards_ran < floor:
         failures += 1
         print("FAIL %d guards ran and the floor is %d: a guard was removed from the "
@@ -210,6 +353,7 @@ def self_test() -> int:
         caught = 0
         for figure in figures:
             broken_path = os.path.join(tempfile.mkdtemp(), "index.html")
+            # atomic-io-exempt: a broken copy in a temp dir, the subject of a probe
             with open(broken_path, "w", encoding="utf-8") as fh:
                 fh.write(_break(original, figure))
             rejected = any(_run(p, "--page", broken_path).returncode != 0 for p in page_guards)
@@ -225,11 +369,13 @@ def self_test() -> int:
     caught = 0
     try:
         for figure in figures:
+            # atomic-io-exempt: the real page is restored in a finally; this is the probe
             with open(page, "w", encoding="utf-8") as fh:
                 fh.write(_break(original, figure))
             if any(_run(p, *extra).returncode != 0 for p, extra in guards()):
                 caught += 1
     finally:
+        # atomic-io-exempt: the restore of the probe above, in a finally, by construction
         with open(page, "w", encoding="utf-8") as fh:
             fh.write(original)
     if caught:
@@ -252,6 +398,7 @@ def self_test() -> int:
         # fail; if it does not, the file is not what the guard reads.
         broken = re.sub(r"\d", "9", data)
         try:
+            # atomic-io-exempt: a scratch copy of a page for a probe, not a tracked file
             with open(path, "w", encoding="utf-8") as fh:
                 fh.write(broken)
             if any(_run(p, *extra).returncode != 0 for p, extra in guards()):
@@ -278,10 +425,12 @@ def main(argv=None) -> int:
     parser.add_argument("--self-test", action="store_true",
                         help="prove every page guard fails when a number is broken")
     parser.add_argument("--quiet", action="store_true")
+    parser.add_argument("--profile", choices=["ci"], default=None,
+                        help="run the profile CI uses: every guard except the declared ones")
     args = parser.parse_args(argv)
     if args.self_test:
         return self_test()
-    return run_all(verbose=not args.quiet)
+    return run_all(verbose=not args.quiet, profile=args.profile)
 
 
 if __name__ == "__main__":

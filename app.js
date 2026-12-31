@@ -767,6 +767,26 @@
         return "<tr><td class='id'>" + id + "</td><td>" + esc(f.title) + "</td><td class='num'>" + f.severity +
           "</td><td class='num'>" + f.rules_with.toLocaleString() + "</td></tr>";
       }).join("");
+      /* The chart is a second reading of the same numbers as the table below it:
+         how many rules carry each property, and how many of those fired on an
+         ordinary file. A bar is drawn at its final width; the transition only
+         softens its arrival, so nothing here is invisible when a script or a
+         transition does not run. */
+      var bars = document.getElementById("bars");
+      if (bars) {
+        var most = 0;
+        Object.keys(data.by_finding_benign).forEach(function (id) {
+          most = Math.max(most, data.by_finding_benign[id].matched_with);
+        });
+        bars.innerHTML = Object.keys(data.by_finding_benign).map(function (id) {
+          var f = data.by_finding_benign[id];
+          var width = most ? Math.round((f.matched_with / most) * 100) : 0;
+          return '<div class="mbar"><span>' + id + " " + esc(f.title) + "</span>" +
+            '<span class="track"><i class="fill" style="--w:' + width + '%"></i></span>' +
+            '<span class="n">' + f.matched_with + " of " + f.rules_with + "</span></div>";
+        }).join("");
+      }
+
       document.getElementById("finding-table").innerHTML =
         "<tr><th>ID</th><th>Property</th><th class='num'>Severity</th><th class='num'>Rules</th></tr>" + rows;
 

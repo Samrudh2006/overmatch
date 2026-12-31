@@ -27,6 +27,7 @@ import time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 import overmatch  # noqa: E402
+import atomic_io
 
 try:
     import yara  # type: ignore
@@ -206,9 +207,7 @@ def main(argv=None):
         ],
         "rules": rules,
     }
-    with open(args.out, "w", encoding="utf-8") as fh:
-        json.dump(out, fh, indent=1)
-        fh.write("\n")
+    atomic_io.write_text(args.out, json.dumps(out, indent=1) + "\n")
     sys.stderr.write(
         "attribute: wrote %s - %d rules attributed, %d of them through a string the "
         "linter already flagged\n" % (args.out, len(rules), flagged_rules))

@@ -1,24 +1,31 @@
 {
- "banner": {
-  "figures": "benign_rules=87 fixtures=12 high_or_severe=836 rules=18,825",
-  "file": "banner.png",
-  "source": "banner.html",
-  "source_sha256": "3576b2b9955be0dc227c502c4a0170da1cb5a321da2b4d01bcd0ec8249879f65"
- },
- "images": {
-  "docs/img/om-hero-1440.png": {
-   "shows": "the landing page at 1440, measured strip included"
+  "banner": {
+    "figures": "benign_rules=87 fixtures=12 high_or_severe=836 rules=18,825",
+    "file": "banner.png",
+    "source": "banner.html",
+    "source_sha256": "3576b2b9955be0dc227c502c4a0170da1cb5a321da2b4d01bcd0ec8249879f65"
   },
-  "docs/img/om-measured-1440.png": {
-   "shows": "the measured-not-claimed section at 1440"
+  "images": {
+    "docs/img/om-console-1000.png": {
+      "shows": "the console at 1000, captured at the width the page displays it so its text is at native size: the weak example linted on arrival, 87/100 severe, six findings"
+    },
+    "docs/img/om-console-390.png": {
+      "shows": "the console at 390, the same run captured for phones so the text stays at its native size",
+      "source": "console.html?run=1&example=strong"
+    },
+    "docs/img/om-hero-1440.png": {
+      "shows": "the landing page at 1440, measured strip included"
+    },
+    "docs/img/om-measured-1440.png": {
+      "shows": "the measured-not-claimed section at 1440"
+    },
+    "docs/img/om-mech-1440.png": {
+      "shows": "the six mechanisms section at 1440"
+    }
   },
-  "docs/img/om-mech-1440.png": {
-   "shows": "the six mechanisms section at 1440"
-  }
- },
- "note": "What each screenshot of the page was captured from. check_screenshots.py compares page_fingerprint with the page as it is now, and banner.source_sha256 with banner.html, so an image cannot quietly go stale. static: images that are drawn, not captured.",
- "page_fingerprint": "18,825 / linted from 1,322 rule files, 1,251 compiled | 10,121 / 53.8% of 18,825 rules | 87 / fired on 699 benign files | runs both over 12 fixtures and 27 rules: |  | 179 distinct literals fired on an ordinary file with no finding naming them, across 211 rule-literals.",
- "static": [
-  "docs/img/overmatch-header.svg"
- ]
+  "note": "What each screenshot of the page was captured from. check_screenshots.py compares page_fingerprint with the page as it is now, and banner.source_sha256 with banner.html, so an image cannot quietly go stale. static: images that are drawn, not captured.",
+  "page_fingerprint": "18,825 / linted from 1,322 rule files, 1,251 compiled | 10,121 / 53.8% of 18,825 rules | 87 / fired on 699 benign files | runs both over 12 fixtures and 27 rules: |  | 179 distinct literals fired on an ordinary file with no finding naming them, across 211 rule-literals.",
+  "static": [
+    "docs/img/overmatch-header.svg"
+  ]
 }

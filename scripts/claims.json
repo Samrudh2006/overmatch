@@ -1,0 +1,34 @@
+{
+  "repo": "overmatch",
+  "_comment": "Each claim is a sentence a commit message made about this page. The guard asks the served HTML whether it is true: the drawing inside the section the message named, the block that was added, the phone source that was supposed to ship.",
+  "claims": [
+    {
+      "name": "the corpus funnel is inside the six mechanisms band",
+      "page": "index.html",
+      "section": "mechanisms",
+      "contains": ["<svg class=\"funnelchart\"", "chart:corpus-funnel:start"]
+    },
+    {
+      "name": "the install band shows the captured cli transcript",
+      "page": "index.html",
+      "section": "install",
+      "contains": ["<pre id=\"cli-run\">", "results/cli-run.txt"]
+    },
+    {
+      "name": "phones get the 390 console capture",
+      "page": "index.html",
+      "contains": ["srcset=\"docs/img/om-console-390.png?v=", "media=\"(max-width: 700px)\""]
+    },
+    {
+      "name": "the desktop console capture is the 1000-wide one",
+      "page": "index.html",
+      "contains": ["src=\"docs/img/om-console-1000.png?v="],
+      "absent": ["om-console-1440.png"]
+    },
+    {
+      "name": "the page names the tool it is compared with",
+      "page": "index.html",
+      "contains": ["yara -w"]
+    }
+  ]
+}

@@ -17,6 +17,7 @@ import argparse
 import json
 import os
 import sys
+import atomic_io
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TEMPLATE = os.path.join(ROOT, "docs", "img", "overmatch-header.template.svg")
@@ -53,8 +54,7 @@ def main(argv=None) -> int:
 
     wanted = render()
     if args.fill:
-        with open(OUTPUT, "w", encoding="utf-8") as fh:
-            fh.write(wanted)
+        atomic_io.write_text(OUTPUT, wanted)
         print("wrote %s from the measurement" % os.path.relpath(OUTPUT, ROOT))
         return 0
     with open(OUTPUT, encoding="utf-8") as fh:

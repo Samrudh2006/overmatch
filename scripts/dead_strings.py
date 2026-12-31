@@ -19,6 +19,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 import overmatch  # noqa: E402
+import atomic_io
 
 CORPORA = (
     os.path.join(ROOT, "corpus", "yara-rules"),
@@ -65,9 +66,7 @@ def main(argv=None) -> int:
     out = {"rules": rules, "rules_with_a_dead_string": with_dead, "dead_strings": dead,
            "examples": examples}
     if args.write:
-        with open(args.write, "w", encoding="utf-8") as fh:
-            json.dump(out, fh, indent=1, sort_keys=True)
-            fh.write("\n")
+        atomic_io.write_text(args.write, json.dumps(out, indent=1, sort_keys=True) + "\n")
     print("%d rules, %d carry a string the condition never references, %d strings"
           % (rules, with_dead, dead))
     for example in examples:

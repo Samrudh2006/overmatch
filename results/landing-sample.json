@@ -1,0 +1,20 @@
+{
+  "generated": "2026-12-28",
+  "tool_version": "1.0.0",
+  "source": "the weak example the landing page and the console open with (app.js SAMPLE, console.html WEAK - identical, and this run fails if they drift)",
+  "sha256": "58bc23146ba590be1341fc7101857e30372c68c5de7597da130eb23ee7f196d0",
+  "characters": 228,
+  "rules": 1,
+  "score": 87,
+  "band": "severe",
+  "findings": 6,
+  "finding_ids": [
+    "OM101",
+    "OM104",
+    "OM107",
+    "OM103",
+    "OM109",
+    "OM110"
+  ],
+  "how": "node scripts/measure_landing_sample.mjs - lints the bundled example with lint.mjs, the same module both pages load"
+}

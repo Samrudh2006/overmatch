@@ -1,0 +1,11 @@
+{
+ "_comment": "The figures each SVG draws, by the name results/figures.json publishes. A claim may be a figure name, or an object naming the label the figure is drawn with and a scale. scripts/check_svg_claims.py reads this at HEAD: a claimed number that has moved fails STALE, one drawn under another label fails WRONG LABEL, a label the picture does not draw fails UNLABELLED, and a number drawn with no claim fails UNCLAIMED.",
+ "docs/img/overmatch-header.svg": [
+  {"figure": "Rules linted", "label": "RULES LINTED"},
+  {"figure": "Rule files linted", "label": "FROM 1,322 FILES"},
+  {"figure": "Rules flagged", "label": "FLAGGED"},
+  {"figure": "Flagged share of the corpus", "label": "53.8% OF THE CORPUS"},
+  {"figure": "Rules matching an ordinary file", "label": "FIRED ON 699 BENIGN FILES"},
+  {"figure": "Ordinary files scanned", "label": "FIRED ON 699 BENIGN FILES"}
+ ]
+}

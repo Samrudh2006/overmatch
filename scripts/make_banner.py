@@ -21,6 +21,7 @@ import json
 import os
 import re
 import sys
+import atomic_io
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SOURCE = os.path.join(ROOT, "banner.html")
@@ -75,8 +76,7 @@ def main(argv=None) -> int:
         filled = template
         for name, value in numbers.items():
             filled = filled.replace(name, value)
-        with open(args.fill, "w", encoding="utf-8") as fh:
-            fh.write(filled)
+        atomic_io.write_text(args.fill, filled)
         print("wrote %s with %s" % (args.fill, ", ".join("%s=%s" % (k.strip("{}"), v)
                                                           for k, v in sorted(numbers.items()))))
         return 0

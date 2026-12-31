@@ -27,6 +27,7 @@ import json
 import math
 import os
 import sys
+import atomic_io
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MEASUREMENT = os.path.join(ROOT, "results", "measurement.json")
@@ -148,9 +149,7 @@ def main(argv=None) -> int:
             "rows": rows,
             "codes_that_do_not_predict": weak,
         }
-        with open(OUT, "w", encoding="utf-8") as fh:
-            json.dump(payload, fh, indent=1, sort_keys=False)
-            fh.write("\n")
+        atomic_io.write_text(OUT, json.dumps(payload, indent=1, sort_keys=False) + "\n")
         print("wrote results/predictive-lift.json")
     return 0
 

@@ -19,6 +19,7 @@
     if (out) out.textContent = String(i + 1);
     for (var s = 0; s < segs.length; s++) segs[s].className = s <= i ? 'on' : '';
   }
+  var progress = document.getElementById('hud-progress');
   function tick() {
     var line = window.innerHeight * 0.45, best = 0;
     for (var i = 0; i < rows.length; i++) {
@@ -26,6 +27,18 @@
       if (r.top <= line) best = i;          /* the last row that has reached the line */
     }
     set(best);
+    /* the hairline fills across the mechanisms section: a function of the scroll offset,
+       written on the same frame as the marker so the two cannot disagree */
+    if (progress) {
+      /* progress across the section itself, not across whatever is left of the viewport:
+         the first version reached 100% while a third of the mechanisms were still below the
+         fold, which is a bar that lies about where you are */
+      var box = list.getBoundingClientRect();
+      var top = box.top + window.scrollY;
+      var passed = window.scrollY + line - top;
+      var pct = Math.round(Math.min(Math.max(passed / Math.max(box.height, 1), 0), 1) * 100);
+      progress.style.width = pct + '%';
+    }
   }
   /* the HUD sticks under the header, and the header is two rows tall on a phone,
      so its height is measured rather than assumed */

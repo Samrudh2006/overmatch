@@ -201,7 +201,21 @@ From `results/measurement.json`, produced by `measure.py` (method and reproducti
 - The most common property is a missing file-size or file-type guard: **12,811 rules**.
 - **1,251 of 1,322** rule files compile with libyara. The other 71 are reported as invalid
   rather than as clean.
-- Every rule that compiles was run against **699 ordinary files** - 200 system binaries, 200 Python sources, 99 Windows PE files from seven public wheels, and 200 files from six pinned public source releases with per-file provenance. The set is pinned to the manifest by path and sha256, so a re-run measures the same files rather than re-sampling whatever tree is on disk. **87** fired on files that are not malware. That is the whole positive class, which is why it is reported as a count and not as a rate.
+
+| Figure | Value | Read from |
+| --- | --- | --- |
+| Rules linted | 18,825 | `results/measurement.json` -> `totals.rules` |
+| Rules flagged | 10,121 | `results/measurement.json` -> `summary.flagged` |
+| Flagged share of the corpus | 53.8% | `results/measurement.json` -> `summary.flagged_pct` |
+| Rule files that compile | 1,251 | `results/measurement.json` -> `totals.files_compiled` |
+| Rule files that fail to compile | 71 | `results/measurement.json` -> `totals.files_invalid` |
+| Ordinary files scanned | 699 | `results/measurement.json` -> `benign.files` |
+| Rules that fired on an ordinary file | 87 | `results/measurement.json` -> `benign.rules_matching_any` |
+Every row names the file and the node its figure comes from, so the number can be checked
+without asking anyone; `python3 scripts/check_readme_row_numbers.py --repo . --ref HEAD`
+reads this table and reports a row whose number its own source does not carry.
+
+Every rule that compiles was run against **699 ordinary files** - 200 system binaries, 200 Python sources, 99 Windows PE files from seven public wheels, and 200 files from six pinned public source releases with per-file provenance. The set is pinned to the manifest by path and sha256, so a re-run measures the same files rather than re-sampling whatever tree is on disk. **87** fired on files that are not malware. That is the whole positive class, which is why it is reported as a count and not as a rate.
 - The generic-literal check holds on this set: **24 of 38** literals it flags (63.2%)
   appear verbatim in those ordinary files, against **9 of 150** control literals (6.0%).
 - **`yara -w` was not run, and the page says so.** YARA's own compiler warnings are the nearest
@@ -291,6 +305,67 @@ python3 scripts/check_all.py > /tmp/check.log 2>&1; echo $?   # or: set -o pipef
 9)`). Enumerating guards by glob stops one being dropped from a list; the floor stops one
 being dropped from the repository, which is the quieter failure - the run goes green with
 one fewer check in it.
+
+### Running a guard against a deliberate fault
+
+Every guard here has been watched failing before it was trusted, and the procedure
+matters as much as the proof:
+
+    git add -A                     # stage the change you are about to prove
+    cp <file> /tmp/keep            # keep the file the probe will touch
+    # ... make the fault, run the guard, read the exit code ...
+    git reset --soft HEAD~1        # --soft, never --hard
+    diff /tmp/keep <file>          # confirm the reset did not eat the edit
+
+`git reset --hard HEAD~1` also discards uncommitted work, which during a probe is
+usually the very edit being proved: it once deleted the identity readback it was
+there to test, and the check had to be written again from scratch.
+
+#### Git in this sandbox
+
+Object corruption here has one shape: a write in flight when the environment pauses
+the sandbox mid-command. Stash and rebase are two ways to have a write in flight, so
+do not `git stash`; `cp file /tmp/keep` before touching the index costs nothing and
+cannot corrupt an object. After a corruption, re-fetch origin so the object is
+rewritten, then require `git fsck --connectivity-only` to exit 0 with no missing or
+corrupt object in its output - dangling commits and blobs are normal after an amend or
+a reset, and a prune to tidy them is irreversible. Before believing the next command
+failed on its own merits, look for leftover state: a clean tree, "your branch and
+origin/main have diverged", and no "rebase in progress" line means a stale
+`.git/rebase-merge` directory, not a conflict.
+
+
+#### Which sha to quote
+
+Three identities answer three different questions, and none of them answers another:
+
+- **what was committed** - the sha `scripts/commit.py` prints once the guards have
+  passed. It is local. A rebase or an amend rewrites it, and the rewritten one never
+  leaves the machine.
+- **what was pushed** - the sha the `git push` output prints
+  (`4e97add..a974b0e  main -> main`). Quote this one in a report: it names a commit that
+  exists on the remote.
+- **what a visitor loads** - `build.json` on the live site, whose `page_hash` is compared
+  with the repository's `build.json` at HEAD. Not a commit at all: it is the deployed
+  artefact.
+
+A report quoting the local sha reads as verified when nothing was verified, which is
+worse than a report with no sha in it.
+
+#### What enforces what
+
+The hook is not the enforcement point. This sandbox runs every git command with
+`core.hooksPath=/dev/null`, so `.githooks/pre-commit` does not run unless a command
+re-enables it. Every rule it carries is enforced on a path that does run:
+
+- the commit identity, by `scripts/commit.py`, which sets both halves in the environment and
+  reads them back before committing;
+- the staged-commit rule, by `scripts/commit.py` before every commit
+  (`check_staged.py --intends-all`), and in CI by `scripts/check_worktree_matches_index.py`,
+  which hashes every tracked file and compares it with the blob the index holds - the form of
+  the rule that can run without a commit to inspect;
+- every other guard, by the gate (`scripts/check_all.py`, and `scripts/check_all.py --profile ci` in CI), which runs on every push.
+
 
 ## Licence
 

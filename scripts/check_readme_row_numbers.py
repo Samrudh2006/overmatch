@@ -44,6 +44,8 @@ SOURCE = re.compile(r"`?(?:([A-Za-z0-9_.-]+):)?`?`?([\w./-]+\.(?:json|csv|md|txt
 CELL = re.compile(r"^\|(.*)\|\s*$")
 POINTER = re.compile(r"([A-Za-z_][\w-]*)((?:\[\d+\])*)")
 SOURCE_HEADER = re.compile(r"read from|source", re.I)
+# The only numbers a row may state without them counting: 0 and 1 appear in prose everywhere.
+NOISE = {"0", "1"}
 
 
 def git(repo: str, *args: str) -> str:
@@ -259,6 +261,7 @@ def check(repo: str, ref: str = "HEAD") -> tuple[list[str], int, int]:
     not_figures = {k.lower(): v for k, v in (claims.get("not_detection_figures") or {}).items()}
     parsed = []
     notes: list[str] = []
+    skipped = 0
     section = ""
     for kind, header, cells in rows_of(text):
         if kind == "section":
@@ -271,8 +274,12 @@ def check(repo: str, ref: str = "HEAD") -> tuple[list[str], int, int]:
             continue
         label = cells[0].replace("*", "").strip()
         body = [c for i, c in enumerate(cells) if i != column and i != 0]
-        # A one-digit number ("1 of 300", "0 false positives") appears in every file on the
-        # page; it cannot be evidence that a row is stale or in the wrong column.
+        # 0 and 1 are the only tokens dropped, just below: "1 of 300", "0 false positives"
+        # appear in every file on the page and say nothing about where a number belongs.
+        # Nothing else is dropped. A filter of "more than one character" made every one-digit
+        # figure in the table unguarded - a row changed 9 -> 8 was accepted while the same row
+        # changed 9 -> 77 was caught - so the drop is now 0 and 1 by value and the count of
+        # dropped tokens is printed, an exemption stated as a number rather than a silence.
         if label.lower() in not_figures:
             notes.append("NOTE %r: %s - not compared against a result file" %
                          (label, not_figures[label.lower()]))
@@ -280,8 +287,9 @@ def check(repo: str, ref: str = "HEAD") -> tuple[list[str], int, int]:
         # "per 1,000 events" is a scale, not a measurement: 1,000 appears in every row that
         # states a rate, so it says nothing about where a number belongs.
         body = [re.sub(r"per\s+1,?000", "per thousand", cell) for cell in body]
-        stated = {norm(n) for cell in body for n in NUMBER.findall(cell)
-                  if len(norm(n)) > 1}
+        stated = {norm(n) for cell in body for n in NUMBER.findall(cell)}
+        skipped += len(stated & NOISE)
+        stated -= NOISE
         found = SOURCE.findall(cells[column])
         matches = []
         for name, path, pointer in found:
@@ -378,7 +386,7 @@ def check(repo: str, ref: str = "HEAD") -> tuple[list[str], int, int]:
     # A unit mismatch is information, not a defect: the row states the right number in the unit
     # a reader wants and the file stores it in another. It is printed as a note and does not fail.
     problems = notes + [("NOTE " + p if p.startswith("UNIT ") else p) for p in problems]
-    return problems, len(parsed), checked
+    return problems, len(parsed), checked, skipped
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -394,7 +402,7 @@ def main(argv: list[str] | None = None) -> int:
     name = os.path.basename(repo.rstrip("/"))
     try:
         ref = index_snapshot(repo) if args.index else args.ref
-        problems, rows, checked = check(repo, ref)
+        problems, rows, checked, skipped = check(repo, ref)
     except SystemExit as exc:
         print("skip  %s: %s" % (name, exc))
         return 0
@@ -409,8 +417,9 @@ def main(argv: list[str] | None = None) -> int:
     kinds = {}
     for problem in failures:
         kinds[problem.split(" ")[0].rstrip(":")] = kinds.get(problem.split(" ")[0].rstrip(":"), 0) + 1
-    print("%-14s %d row(s) with a named source, %d number(s) checked, %d problem(s), %d note(s)%s"
-          % (name, rows, checked, len(failures), len(notes),
+    print("%-14s %d row(s) with a named source, %d number(s) checked, %d problem(s), %d note(s), "
+          "%d token(s) skipped as 0/1 noise%s"
+          % (name, rows, checked, len(failures), len(notes), skipped,
              "".join(" %s=%d" % (k, v) for k, v in sorted(kinds.items()))))
     if checked == 0:
         print("  - EXAMINED NOTHING %s: no row with a named source and a number, so this run is "

@@ -146,6 +146,16 @@ CASES = [
      lambda text: _flip_hex(text, r'("page_hash": ")([0-9a-f])'), [PY, "scripts/check_build.py"]),
     ("results/cli-run.txt: a printed number", "results/cli-run.txt",
      bump(r'(\b\d{2})(/100)'), [PY, "scripts/check_cli_transcript.py"]),
+    # The guard reads README.md at a git ref, so this mutation has to be committed to be seen.
+    # 71 -> 7 is the shape that slipped through: a one-digit figure was dropped before the
+    # comparison, so a row stating 7 where the file says 71 was accepted ("6 number(s)
+    # checked") while the same row stating 77 was caught ("7 number(s) checked").
+    ("README.md: a one-digit figure in a sourced row", "README.md",
+     lambda text: (re.sub(r"(\| Rule files that fail to compile \| )[\d,]+( \|)", r"\g<1>7\g<2>",
+                          text, count=1), "71 -> 7")
+     if "| Rule files that fail to compile |" in text
+     else (_ for _ in ()).throw(MutationNotFound("the row")),
+     [PY, "scripts/check_readme_row_numbers.py", "--repo", ".", "--ref", "HEAD"], True),
     ("docs/img/screenshots.json: the figures an image shows", "docs/img/screenshots.json",
      bump(r'("page_fingerprint": "[^"]*?)(\d)', 2), [PY, "scripts/check_screenshots.py"]),
 ]
@@ -189,8 +199,10 @@ def main(argv=None) -> int:
     args = ap.parse_args(argv)
 
     if args.list:
-        for label, path, _mutate, check in CASES:
-            print("%-55s %-30s %s" % (label, path, " ".join(check[1:])))
+        for case in CASES:
+            label, path, _mutate, check = case[:4]
+            print("%-55s %-30s %s%s" % (label, path, " ".join(check[1:]),
+                                        "  (mutation committed)" if len(case) > 4 and case[4] else ""))
         return 0
 
     dirty = _git_status(ROOT)
@@ -218,9 +230,28 @@ def _run(scratch: str) -> int:
     checked = 0
     failures = 0
     undecided = 0
-    for label, rel, mutate, check in CASES:
+    extras: list[str] = []
+    try:
+        return _cases(scratch, extras, checked, failures, undecided)
+    finally:
+        for extra in extras:
+            shutil.rmtree(extra, ignore_errors=True)
+
+
+def _cases(scratch: str, extras: list[str], checked: int, failures: int, undecided: int) -> int:
+    for case in CASES:
+        label, rel, mutate, check = case[:4]
+        # A check that reads a git ref cannot see a mutation sitting in the working tree, so
+        # its case commits the broken file in a tree of its own: the commit is what the check
+        # reads, and a tree nobody else shares keeps that commit out of the other cases.
+        commit = bool(case[4]) if len(case) > 4 else False
+        tree = scratch
+        if commit:
+            tree = tempfile.mkdtemp(prefix="guards-can-fail-commit-")
+            extras.append(tree)
+            shutil.copytree(ROOT, tree, dirs_exist_ok=True, symlinks=True)
         real = os.path.join(ROOT, rel)
-        copy = os.path.join(scratch, rel)
+        copy = os.path.join(tree, rel)
         if not os.path.exists(real):
             print("skip %s  (%s is not here)" % (label, rel))
             continue
@@ -239,9 +270,19 @@ def _run(scratch: str) -> int:
         # atomic-io-exempt: a scratch copy of the tree; the checkout under measurement is never opened for writing
         with open(copy, "w", encoding="utf-8") as fh:
             fh.write(broken)
-        command = _scratch_command(scratch, check)
+        if commit:
+            added = subprocess.run(["git", "add", "-A"], cwd=tree, capture_output=True, text=True)
+            made = subprocess.run(["git", "-c", "user.name=probe", "-c",
+                                   "user.email=probe@example.invalid", "commit", "-qm",
+                                   "probe: " + label], cwd=tree, capture_output=True, text=True)
+            if added.returncode != 0 or made.returncode != 0:
+                failures += 1
+                print("FAIL %s  could not commit the mutation in the scratch tree: %s"
+                      % (label, (added.stderr + made.stderr).strip()[:120]), file=sys.stderr)
+                continue
+        command = _scratch_command(tree, check)
         try:
-            result = subprocess.run(command, cwd=scratch, capture_output=True, text=True)
+            result = subprocess.run(command, cwd=tree, capture_output=True, text=True)
         except OSError as exc:
             failures += 1
             print("FAIL %s  could not run %s: %s" % (label, " ".join(check[1:]), exc),

@@ -277,9 +277,11 @@ def check(repo: str, ref: str = "HEAD") -> tuple[list[str], int, int]:
         # 0 and 1 are the only tokens dropped, just below: "1 of 300", "0 false positives"
         # appear in every file on the page and say nothing about where a number belongs.
         # Nothing else is dropped. A filter of "more than one character" made every one-digit
-        # figure in the table unguarded - a row changed 9 -> 8 was accepted while the same row
-        # changed 9 -> 77 was caught - so the drop is now 0 and 1 by value and the count of
-        # dropped tokens is printed, an exemption stated as a number rather than a silence.
+        # figure in the table unguarded. Measured here on a committed mutation of this file's
+        # own row: 71 -> 7 was accepted by the old filter ("6 number(s) checked", exit 0) and
+        # 71 -> 77 was caught ("7 number(s) checked", STALE, exit 1). The drop is now 0 and 1
+        # by value and the count of dropped tokens is printed, so the exemption is a number in
+        # the pass line rather than a silence.
         if label.lower() in not_figures:
             notes.append("NOTE %r: %s - not compared against a result file" %
                          (label, not_figures[label.lower()]))

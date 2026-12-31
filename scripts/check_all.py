@@ -37,9 +37,27 @@ def _python_files(pattern: str) -> list:
     return sorted(found)
 
 
-def _run(path: str, *extra: str) -> subprocess.CompletedProcess:
-    return subprocess.run([sys.executable, path] + list(extra), cwd=ROOT,
+def _run(path: str, *extra: str, cwd: str | None = None) -> subprocess.CompletedProcess:
+    return subprocess.run([sys.executable, path] + list(extra), cwd=cwd or ROOT,
                           capture_output=True, text=True)
+
+
+def _scratch_tree(prefix: str) -> str:
+    """A copy of the tree for a probe to write in, so the checkout is never written.
+
+    A probe that breaks the real page and restores it in a finally survives an exception
+    and not a kill: SIGKILL between the two leaves a broken number in the tree, and the
+    next run reads it. Measured here at 40ms, index.html left modified. A copy has no
+    restore to get wrong and no window to lose.
+    """
+    tree = tempfile.mkdtemp(prefix=prefix)
+    shutil.copytree(ROOT, tree, dirs_exist_ok=True, symlinks=True)
+    return tree
+
+
+def _in_tree(tree: str, path: str) -> str:
+    """The same file inside a scratch copy of the tree."""
+    return os.path.join(tree, os.path.relpath(path, ROOT))
 
 
 def _supports(path: str, flag: str) -> bool:
@@ -353,9 +371,10 @@ def _break(page: str, figure: str) -> str:
 def self_test() -> int:
     """Prove the guards can fail: break a number, and require at least one to reject it.
 
-    Two routes. A guard that takes --page is pointed at a broken copy. A repository
-    whose guard reads the page at its own path is tested by breaking the real page
-    for the length of one run and putting it back in a finally block.
+    Two routes. A guard that takes --page is pointed at a broken copy. Otherwise the page
+    is broken inside a scratch copy of the whole tree and every guard is run against that
+    copy, because a probe that writes this checkout has to survive a kill to be safe, and
+    a copy is the only version of that with nothing to survive.
     """
     page = os.path.join(ROOT, "docs", "index.html")
     if not os.path.exists(page):
@@ -387,22 +406,25 @@ def self_test() -> int:
               % ("ok  " if caught >= floor else "FAIL", caught, len(figures), floor))
         return 0 if caught >= floor else 1
 
-    # No --page route: break the real page once, run every guard, restore it.
-    caught = 0
+    # No --page route: break the page in a copy of the tree and run every guard against
+    # that copy. Nothing in this checkout is opened for writing.
+    tree = _scratch_tree("self-test-page-")
     try:
+        page_copy = _in_tree(tree, page)
+        caught = 0
         for figure in figures:
-            # atomic-io-exempt: the real page is restored in a finally; this is the probe
-            with open(page, "w", encoding="utf-8") as fh:
+            # atomic-io-exempt: a page inside a scratch copy of the tree, never this checkout
+            with open(page_copy, "w", encoding="utf-8") as fh:
                 fh.write(_break(original, figure))
-            if any(_run(p, *extra).returncode != 0 for p, extra in guards()):
+            if any(_run(_in_tree(tree, p), *extra, cwd=tree).returncode != 0
+                   for p, extra in guards()):
                 caught += 1
     finally:
-        # atomic-io-exempt: the restore of the probe above, in a finally, by construction
-        with open(page, "w", encoding="utf-8") as fh:
-            fh.write(original)
+        shutil.rmtree(tree, ignore_errors=True)
     if caught:
         floor = _floor()
-        print("%s %d of %d broken numbers rejected (page restored, floor %d)"
+        print("%s %d of %d broken numbers rejected (in a scratch copy of the tree, "
+              "this checkout not written, floor %d)"
               % ("ok  " if caught >= floor else "FAIL", caught, len(figures), floor))
         return 0 if caught >= floor else 1
 
@@ -419,17 +441,18 @@ def self_test() -> int:
         # Scramble every digit at once. A guard that ties the page to this file must
         # fail; if it does not, the file is not what the guard reads.
         broken = re.sub(r"\d", "9", data)
+        tree = _scratch_tree("self-test-file-")
         try:
-            # atomic-io-exempt: a scratch copy of a page for a probe, not a tracked file
-            with open(path, "w", encoding="utf-8") as fh:
+            # atomic-io-exempt: the file inside a scratch copy of the tree, never this checkout
+            with open(_in_tree(tree, path), "w", encoding="utf-8") as fh:
                 fh.write(broken)
-            if any(_run(p, *extra).returncode != 0 for p, extra in guards()):
-                print("ok   a guard rejected a scrambled figure file %s (restored)"
-                      % os.path.relpath(path, ROOT))
+            if any(_run(_in_tree(tree, p), *extra, cwd=tree).returncode != 0
+                   for p, extra in guards()):
+                print("ok   a guard rejected a scrambled figure file %s (in a scratch copy of "
+                      "the tree)" % os.path.relpath(path, ROOT))
                 return 0
         finally:
-            with open(path, "w", encoding="utf-8") as fh:
-                fh.write(data)
+            shutil.rmtree(tree, ignore_errors=True)
     print("FAIL nothing failed when a number was broken: no guard can fail here",
           file=sys.stderr)
     return 1

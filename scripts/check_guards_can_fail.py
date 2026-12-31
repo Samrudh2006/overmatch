@@ -170,6 +170,12 @@ CASES = [
      [PY, "scripts/check_readme_row_numbers.py", "--repo", ".", "--ref", "HEAD"], True,
      ("STALE", "states 70", "does not carry it"),
      ("check_readme_row_numbers", "results/measurement.json", "totals.files_invalid")),
+    # The checkout-bytes guard reads the tree, not a ref: appending a CRLF to a tracked
+    # text file is the shape it exists for, and it must be rejected rather than normalised.
+    ("README.md: a CRLF in a tracked text file", "README.md",
+     lambda text: (text + "probe\r\n", "a CRLF appended"),
+     [PY, "scripts/check_checkout_bytes.py"], False,
+     ("carry a CRLF", "README.md")),
     ("docs/img/screenshots.json: the figures an image shows", "docs/img/screenshots.json",
      bump(r'("page_fingerprint": "[^"]*?)(\d)', 2), [PY, "scripts/check_screenshots.py"]),
 ]

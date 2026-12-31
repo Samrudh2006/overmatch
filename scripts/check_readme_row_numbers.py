@@ -273,7 +273,12 @@ def check(repo: str, ref: str = "HEAD") -> tuple[list[str], int, int]:
         if column >= len(cells):
             continue
         label = cells[0].replace("*", "").strip()
-        body = [c for i, c in enumerate(cells) if i != column and i != 0]
+        # The first cell is included. A README row often states its claim there
+        # ("| **13** SARIF results, 10 rules | ... |"), and a parser that skips it compares
+        # the detail cells and never the claim the row is about - measured here as 7
+        # number(s) checked either way, because no sourced row in this README carries a
+        # figure in its first cell today, which is exactly why the skip was invisible.
+        body = [c for i, c in enumerate(cells) if i != column]
         # 0 and 1 are the only tokens dropped, just below: "1 of 300", "0 false positives"
         # appear in every file on the page and say nothing about where a number belongs.
         # Nothing else is dropped. A filter of "more than one character" made every one-digit

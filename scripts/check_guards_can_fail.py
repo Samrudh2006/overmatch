@@ -156,7 +156,7 @@ CASES = [
      if "| Rule files that fail to compile |" in text
      else (_ for _ in ()).throw(MutationNotFound("the row")),
      [PY, "scripts/check_readme_row_numbers.py", "--repo", ".", "--ref", "HEAD"], True,
-     ("STALE", "states 7")),
+     ("STALE", "states 7", "does not carry it")),
     # The row resolves to one scalar (totals.files_invalid, 71 at this commit), so 9999 is a
     # value the source cannot hold and cannot become: it proves the row resolved and was
     # compared, which a mutation to a neighbouring number would not.
@@ -166,7 +166,7 @@ CASES = [
      if "| Rule files that fail to compile |" in text
      else (_ for _ in ()).throw(MutationNotFound("the row")),
      [PY, "scripts/check_readme_row_numbers.py", "--repo", ".", "--ref", "HEAD"], True,
-     ("STALE", "states 9999")),
+     ("STALE", "states 9999", "does not carry it")),
     ("docs/img/screenshots.json: the figures an image shows", "docs/img/screenshots.json",
      bump(r'("page_fingerprint": "[^"]*?)(\d)', 2), [PY, "scripts/check_screenshots.py"]),
 ]

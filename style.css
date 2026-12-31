@@ -2,12 +2,18 @@
   --ink:#f1f2f4; --ink2:#e8e9ec; --panel:#fbfbfc; --line:#d5d7dc; --line2:#b9bcc4;
   --fg:#14161a; --soft:rgba(20,22,26,.84); --muted:rgba(20,22,26,.70); --hot:#9c3315; --hot2:#9c3315;
   --ok:#245c42; --warn:#7d5210; --bad:#9c2f16;
+  --hot3:#7d2810;
   --sans:'Archivo',system-ui,-apple-system,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
   /* Type scale. Five steps, declared once and used everywhere, so a size is a decision
      rather than a number typed at the point of use. The values are the ones the page already
      rendered: nothing moves at any width. */
   --fs-12:12px; --fs-14:14px; --fs-16:16px; --fs-21:21px; --fs-26:26px; --fs-52:52px;
-  --fs-hero:var(--fs-hero); --fs-beat:var(--fs-beat);
+  /* The hero and the beat are the two steps that scale with the viewport, so they are
+     written as clamps rather than as fixed steps. They used to be `var(--fs-hero)` on
+     both sides - a custom property that refers to itself, which is invalid at computed
+     value time, so the declaration was dropped and h1 rendered at the body size: 14px,
+     weight 400, while the largest text on the page was the 52px scoreline. */
+  --fs-hero:clamp(30px,4.4vw,52px); --fs-beat:clamp(20px,2.3vw,26px);
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -44,7 +50,9 @@ button.primary:hover{background:var(--hot2);color:#fbfbfc}
 .hint{margin-left:auto;font:var(--fs-12)/1 var(--mono);color:var(--muted);letter-spacing:.04em}
 .summary{padding:16px 14px 12px;border-bottom:1px solid var(--line)}
 .score-row{display:flex;align-items:center;gap:12px}
-.score{font:800 var(--fs-52)/1 var(--sans);letter-spacing:-.04em}
+.score{font:800 clamp(26px,4vw,52px)/1 var(--sans);letter-spacing:-.04em}
+/* The live score is the biggest number in the console, not the biggest text on a phone:
+   at a fixed 52px it outgrew the page's own headline at 390. */
 .score small{font:600 var(--fs-14)/1 var(--mono);color:var(--muted);letter-spacing:0}
 .band{margin-left:auto;font:700 var(--fs-12)/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;
   padding:7px 10px;border:1px solid var(--line2);border-radius:2px;color:var(--soft)}
@@ -126,7 +134,10 @@ footer{display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin-top:44px;p
 .scoreline{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:2px solid var(--fg);border-bottom:1px solid var(--line2);margin:26px 0 30px}
 .scoreline div{padding:16px 20px 16px 0;border-right:1px solid var(--line)}
 .scoreline div:last-child{border-right:none}
-.scoreline b{display:block;font:800 var(--fs-52)/1 var(--sans);letter-spacing:-.04em}
+.scoreline b{display:block;font:800 clamp(26px,3.6vw,52px)/1 var(--sans);letter-spacing:-.04em}
+/* The strip's numbers scale down with the viewport so the page's own headline stays the
+   largest text at 390 as well as at 1440. At a fixed 52px they were the headline on a
+   phone, which reads as a dashboard rather than as a page with a title. */
 .scoreline b small{font:500 var(--fs-16)/1 var(--sans);color:var(--muted);letter-spacing:0}
 .scoreline span{display:block;margin-top:6px;font:var(--fs-12)/1.5 var(--mono);letter-spacing:.04em;color:var(--muted)}
 .scoreline i{display:block;margin-top:2px;font:var(--fs-12)/1.5 var(--mono);color:var(--fg);font-style:normal}
@@ -158,13 +169,20 @@ section.bench .rk{position:absolute}
 html.mo-done .mo,html.mo-done .mo-w{opacity:1 !important;transform:none !important}
 html[data-theme="dark"]{--ink:#0f1113;--ink2:#15181b;--panel:#1a1e21;--line:#2b3034;--line2:#424a4f;
   --fg:#eef1f3;--soft:rgba(238,241,243,.84);--muted:rgba(238,241,243,.66);
-  --hot:#e2703f;--hot2:#e2703f;--ok:#7fc9a8;--warn:#d9a257;--bad:#e2703f}
+  --hot:#e2703f;--hot2:#e2703f;--hot3:#f0905f;--ok:#7fc9a8;--warn:#d9a257;--bad:#e2703f}
 html[data-theme="dark"] body::before{background:radial-gradient(900px 400px at 12% -8%,rgba(226,112,63,.10),transparent 65%)}
 /* The primary button carries its own ink per theme: white on the dark red in
    light, near-black on the orange in dark. It used to set the colour inline on the
    element, which no stylesheet rule can override - that is why the dark theme
    shipped white-on-orange at 3.07:1. */
 .btn-primary,.primary{color:#fbfbfc}
+/* A control that does not answer a pointer is a control a reader has to trust blindly.
+   The background is set inline on the element, so the hover has to outrank an inline
+   declaration; the transform and the shadow do not, and the transition is on the class. */
+.btn-primary{transition:background-color .18s ease-out,transform .18s ease-out,box-shadow .18s ease-out}
+.btn-primary:hover,.btn-primary:focus-visible{background:var(--hot3)!important;transform:translateY(-1px);
+  box-shadow:0 3px 10px rgba(20,22,26,.16)}
+.top-links a:hover,.top-links a:focus-visible{color:var(--hot);text-decoration:underline;text-underline-offset:3px}
 html[data-theme="dark"] .btn-primary,html[data-theme="dark"] .primary{color:#12100e}
 
 /* Severity badges carry meaning through colour, so each theme gets its own pair

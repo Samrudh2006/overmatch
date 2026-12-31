@@ -7,9 +7,13 @@ it, and nothing so far tested that the noticing works. This does: for each artef
 change one figure on disk, run the check that owns it, require a non-zero exit, then put
 the file back and verify by hash that the restore is exact.
 
-Breaking the file on disk rather than a copy is deliberate. A check that rebuilds the
-artefact in memory and validates that - instead of reading the committed file - passes
-on a broken copy and is the hole this guard exists to find.
+The mutation lands on disk in a scratch copy of the whole tree, never in this checkout. A
+check that rebuilds the artefact in memory and validates that - instead of reading the
+committed file - passes on a broken copy and is the hole this guard exists to find, so the
+broken artefact has to be a real file the check really reads. A copy of the tree gives both:
+the check runs against a file on disk whose figure has changed, and the tree under
+measurement is never opened for writing, so there is no restore to get wrong and no window
+where a kill leaves a broken number behind for the next run to read.
 
 Usage:
     python3 scripts/check_guards_can_fail.py
@@ -23,8 +27,10 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PY = sys.executable
@@ -154,6 +160,29 @@ def _sha(path: str) -> str:
         return hashlib.sha256(fh.read()).hexdigest()
 
 
+def _git_status(root: str):
+    """Changes in the checkout, or None when git cannot answer."""
+    try:
+        result = subprocess.run(["git", "status", "--porcelain"], cwd=root,
+                                capture_output=True, text=True)
+    except OSError:
+        return None
+    if result.returncode != 0:
+        return None
+    return [line for line in result.stdout.splitlines() if line.strip()]
+
+
+def _scratch_command(scratch: str, command):
+    """The owning check's command, with its script paths pointed at the scratch tree."""
+    out = [command[0]]
+    for part in command[1:]:
+        if not part.startswith("-") and os.path.exists(os.path.join(scratch, part)):
+            out.append(os.path.join(scratch, part))
+        else:
+            out.append(part)
+    return out
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="prove each guard rejects a broken artefact")
     ap.add_argument("--list", action="store_true", help="print the cases and exit")
@@ -164,15 +193,38 @@ def main(argv=None) -> int:
             print("%-55s %-30s %s" % (label, path, " ".join(check[1:])))
         return 0
 
+    dirty = _git_status(ROOT)
+    if dirty is None:
+        print("CANNOT DECIDE: git status could not be read here, so this harness cannot tell "
+              "a clean tree from one somebody is editing", file=sys.stderr)
+        return 3
+    if dirty:
+        print("REFUSED: this checkout already differs from HEAD (%d path(s)). The mutations "
+              "run against a copy of it, and a copy carrying somebody else's edit answers a "
+              "question nobody asked. Commit, stash or discard first:\n%s"
+              % (len(dirty), "\n".join(dirty[:5])), file=sys.stderr)
+        return 3
+
+    scratch = tempfile.mkdtemp(prefix="guards-can-fail-")
+    try:
+        return _run(scratch)
+    finally:
+        shutil.rmtree(scratch, ignore_errors=True)
+
+
+def _run(scratch: str) -> int:
+    shutil.copytree(ROOT, scratch, dirs_exist_ok=True, symlinks=True)
+
     checked = 0
     failures = 0
+    undecided = 0
     for label, rel, mutate, check in CASES:
-        path = os.path.join(ROOT, rel)
-        if not os.path.exists(path):
+        real = os.path.join(ROOT, rel)
+        copy = os.path.join(scratch, rel)
+        if not os.path.exists(real):
             print("skip %s  (%s is not here)" % (label, rel))
             continue
-        before = _sha(path)
-        with open(path, encoding="utf-8") as fh:
+        with open(real, encoding="utf-8") as fh:
             original = fh.read()
         try:
             broken, note = mutate(original)
@@ -184,44 +236,65 @@ def main(argv=None) -> int:
             failures += 1
             print("FAIL %s  the mutation changed nothing" % label, file=sys.stderr)
             continue
+        # atomic-io-exempt: a scratch copy of the tree; the checkout under measurement is never opened for writing
+        with open(copy, "w", encoding="utf-8") as fh:
+            fh.write(broken)
+        command = _scratch_command(scratch, check)
         try:
-            # atomic-io-exempt: a scratch copy for a probe, restored immediately
-            with open(path, "w", encoding="utf-8") as fh:
-                fh.write(broken)
-            try:
-                result = subprocess.run(check, cwd=ROOT, capture_output=True, text=True)
-            except OSError as exc:
-                failures += 1
-                print("FAIL %s  could not run %s: %s" % (label, " ".join(check[1:]), exc),
-                      file=sys.stderr)
-                continue
-        finally:
-            with open(path, "w", encoding="utf-8") as fh:
-                fh.write(original)
-        if _sha(path) != before:
-            print("FAIL %s  the file was not restored exactly; stopping" % label, file=sys.stderr)
-            return 1
-        checked += 1
+            result = subprocess.run(command, cwd=scratch, capture_output=True, text=True)
+        except OSError as exc:
+            failures += 1
+            print("FAIL %s  could not run %s: %s" % (label, " ".join(check[1:]), exc),
+                  file=sys.stderr)
+            continue
+        # atomic-io-exempt: the same scratch copy, put back so the next case starts from the committed text
+        with open(copy, "w", encoding="utf-8") as fh:
+            fh.write(original)
         if result.returncode == 0:
             failures += 1
             print("FAIL %s  %s PASSED on a broken artefact (%s)"
                   % (label, " ".join(check[1:]), note), file=sys.stderr)
-        else:
+        elif result.returncode == 1:
+            checked += 1
             first = (result.stdout + result.stderr).strip().splitlines()
             print("ok   %s  %s rejected it  (%s%s)"
                   % (label, " ".join(check[1:]), note, (": " + first[0][:70]) if first else ""))
+        elif result.returncode == 3:
+            undecided += 1
+            first = (result.stdout + result.stderr).strip().splitlines()
+            print("CANNOT DECIDE %s  %s exited 3 on a broken artefact, so it has not shown it "
+                  "rejects one (%s)" % (label, " ".join(check[1:]),
+                                        first[0][:90] if first else note), file=sys.stderr)
+        else:
+            failures += 1
+            print("FAIL %s  %s exited %d on a broken artefact, which is neither a verdict nor "
+                  "a refusal (%s)" % (label, " ".join(check[1:]), result.returncode, note),
+                  file=sys.stderr)
+
+    wrote = _git_status(ROOT)
+    if wrote is None:
+        print("CANNOT DECIDE: git status could not be read after the run", file=sys.stderr)
+        return 3
+    if wrote:
+        print("FAIL this harness wrote to the checkout it measures; a mutation belongs in the "
+              "scratch copy only:\n%s" % "\n".join(wrote[:5]), file=sys.stderr)
+        return 1
 
     if failures:
         print("\n%d guard(s) do not reject a broken artefact" % failures, file=sys.stderr)
         return 1
+    if undecided:
+        print("\n%d case(s) could not decide on a broken artefact - not a pass, a question "
+              "that was not answered" % undecided, file=sys.stderr)
+        return 3
     # One line, because check_all prints the last line of every guard as its summary
     # and the coverage belongs in that sentence rather than under it.
     tail = ""
     if UNGUARDED:
         tail = "; %d artefact(s) with no owning check: %s" % (
             len(UNGUARDED), ", ".join(name for name, _why in UNGUARDED))
-    print("every guard rejects a broken artefact: %d of %d checked%s"
-          % (checked, len(CASES), tail))
+    print("every guard rejects a broken artefact: %d of %d checked, and the checkout was not "
+          "written (git status empty before and after)%s" % (checked, len(CASES), tail))
     # Coverage, printed every run and ratcheted. The cases above are a list somebody typed;
     # a guard added tomorrow sits outside it and this run stays green while a growing share
     # of the suite has never been proved able to fail. The floor makes the gap a number in

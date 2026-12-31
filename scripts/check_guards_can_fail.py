@@ -241,15 +241,17 @@ def _run(scratch: str) -> int:
     checked = 0
     failures = 0
     undecided = 0
+    absent_elsewhere = 0
     extras: list[str] = []
     try:
-        return _cases(scratch, extras, checked, failures, undecided)
+        return _cases(scratch, extras, checked, failures, undecided, absent_elsewhere)
     finally:
         for extra in extras:
             shutil.rmtree(extra, ignore_errors=True)
 
 
-def _cases(scratch: str, extras: list[str], checked: int, failures: int, undecided: int) -> int:
+def _cases(scratch: str, extras: list[str], checked: int, failures: int, undecided: int,
+           absent_elsewhere: int = 0) -> int:
     for case in CASES:
         label, rel, mutate, check = case[:4]
         # A check that reads a git ref cannot see a mutation sitting in the working tree, so
@@ -279,6 +281,19 @@ def _cases(scratch: str, extras: list[str], checked: int, failures: int, undecid
             failures += 1
             print("FAIL %s  the mutation changed nothing" % label, file=sys.stderr)
             continue
+        # A sentinel is safe only once you have looked: a results file can carry almost any
+        # number, so "no source could hold 9999" is a guess until the tree is searched for it.
+        # Printed before the case runs, because the answer decides what the case is worth.
+        token = note.split("->")[-1].strip().strip('"')
+        absent = None
+        if re.fullmatch(r"[\d.,]+", token or ""):
+            found = subprocess.run(["git", "grep", "-l", "--fixed-strings", token],
+                                   cwd=tree, capture_output=True, text=True)
+            absent = found.returncode != 0
+            print("     the tree carries %s before the mutation? %s"
+                  % (token, "no" if absent else "yes: " + found.stdout.strip().splitlines()[0]))
+            if absent:
+                absent_elsewhere += 1
         # atomic-io-exempt: a scratch copy of the tree; the checkout under measurement is never opened for writing
         with open(copy, "w", encoding="utf-8") as fh:
             fh.write(broken)
@@ -359,8 +374,9 @@ def _cases(scratch: str, extras: list[str], checked: int, failures: int, undecid
     if UNGUARDED:
         tail = "; %d artefact(s) with no owning check: %s" % (
             len(UNGUARDED), ", ".join(name for name, _why in UNGUARDED))
-    print("every guard rejects a broken artefact: %d of %d checked, and the checkout was not "
-          "written (git status empty before and after)%s" % (checked, len(CASES), tail))
+    print("every guard rejects a broken artefact: %d of %d checked, %d mutate to a value the "
+          "tree does not carry, and the checkout was not written (git status empty before and "
+          "after)%s" % (checked, len(CASES), absent_elsewhere, tail))
     # Coverage, printed every run and ratcheted. The cases above are a list somebody typed;
     # a guard added tomorrow sits outside it and this run stays green while a growing share
     # of the suite has never been proved able to fail. The floor makes the gap a number in

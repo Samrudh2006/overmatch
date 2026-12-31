@@ -1,0 +1,52 @@
+name: overmatch gate
+
+on:
+  pull_request:
+    paths:
+      - "**/*.yar"
+      - "**/*.yara"
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: which rule files this pull request changes
+        id: changed
+        run: |
+          base="origin/${{ github.base_ref }}"
+          git fetch --no-tags origin "${{ github.base_ref }}"
+          git diff --name-only --diff-filter=d "$base...HEAD" -- '*.yar' '*.yara' > "$RUNNER_TEMP/changed.txt"
+          printf '%d rule file(s) changed\n' "$(wc -l < "$RUNNER_TEMP/changed.txt")"
+          sed 's/^/  /' "$RUNNER_TEMP/changed.txt"
+          if [ ! -s "$RUNNER_TEMP/changed.txt" ]; then
+            echo "none=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: lint them
+        if: steps.changed.outputs.none != 'true'
+        run: |
+          mapfile -t files < "$RUNNER_TEMP/changed.txt"
+          python3 overmatch.py "${files[@]}"
+      - name: write SARIF and fail on a high score
+        if: steps.changed.outputs.none != 'true'
+        run: |
+          mapfile -t files < "$RUNNER_TEMP/changed.txt"
+          python3 overmatch.py "${files[@]}" --sarif --fail-on high > overmatch.sarif
+      - name: upload the findings
+        if: steps.changed.outputs.none != 'true' && !cancelled()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: overmatch.sarif
+          category: overmatch
+      - name: nothing to lint
+        if: steps.changed.outputs.none == 'true'
+        run: echo "no .yar or .yara file changed in this pull request"

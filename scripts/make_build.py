@@ -90,11 +90,18 @@ def main() -> int:
             return 1
         with open(BUILD, encoding="utf-8") as fh:
             have = json.load(fh)
-        if have.get("page_hash") != want["page_hash"]:
-            changed = [p for p in want["files"]
-                       if have.get("files", {}).get(p) != want["files"][p]]
-            print("BUILD: build.json describes %d file(s) that no longer match the page: %s"
-                  % (len(changed), ", ".join(changed[:6]) or "the file list itself"),
+        # Compare every entry, not only the digest over them. page_hash is stored in the file,
+        # so a tampered or stale per-file hash leaves the stored digest intact and the check
+        # passed: measured on 2026-12-31 by planting a wrong hash for 404.html, which the guard
+        # called a match. The digest answers "did the page change", and the entries are what a
+        # reader compares their own bytes against, so both are checked here.
+        changed = [p for p in want["files"]
+                   if have.get("files", {}).get(p) != want["files"][p]]
+        extra = [p for p in (have.get("files") or {}) if p not in want["files"]]
+        if changed or extra or have.get("page_hash") != want["page_hash"]:
+            print("BUILD: build.json describes %d file(s) that no longer match the page%s: %s"
+                  % (len(changed), " and %d it does not describe" % len(extra) if extra else "",
+                     ", ".join((changed + extra)[:6]) or "the file list itself"),
                   file=sys.stderr)
             return 1
         print("build.json: %d file(s) hashed, page_hash %s matches the page at HEAD"

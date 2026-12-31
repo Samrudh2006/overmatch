@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import importlib
 import json
 import os
 import re
@@ -156,17 +157,19 @@ CASES = [
      if "| Rule files that fail to compile |" in text
      else (_ for _ in ()).throw(MutationNotFound("the row")),
      [PY, "scripts/check_readme_row_numbers.py", "--repo", ".", "--ref", "HEAD"], True,
-     ("STALE", "states 7", "does not carry it")),
-    # The row resolves to one scalar (totals.files_invalid, 71 at this commit), so 9999 is a
-    # value the source cannot hold and cannot become: it proves the row resolved and was
-    # compared, which a mutation to a neighbouring number would not.
-    ("README.md: a sourced row compared against a value it cannot hold", "README.md",
-     lambda text: (re.sub(r"(\| Rule files that fail to compile \| )[\d,]+( \|)", r"\g<1>9999\g<2>",
-                          text, count=1), "71 -> 9999")
+     ("STALE", "states 7", "does not carry it"),
+     ("check_readme_row_numbers", "results/measurement.json", "totals.files_invalid")),
+    # The row resolves to one computed scalar, so moving it by one cannot collide with the
+    # source by construction and cannot go stale as the data grows - no sentinel to prove
+    # absent, and no absence to stop being true. 71 is totals.files_invalid at this commit.
+    ("README.md: a sourced row moved by one against its own scalar", "README.md",
+     lambda text: (re.sub(r"(\| Rule files that fail to compile \| )[\d,]+( \|)", r"\g<1>70\g<2>",
+                          text, count=1), "71 -> 70")
      if "| Rule files that fail to compile |" in text
      else (_ for _ in ()).throw(MutationNotFound("the row")),
      [PY, "scripts/check_readme_row_numbers.py", "--repo", ".", "--ref", "HEAD"], True,
-     ("STALE", "states 9999", "does not carry it")),
+     ("STALE", "states 70", "does not carry it"),
+     ("check_readme_row_numbers", "results/measurement.json", "totals.files_invalid")),
     ("docs/img/screenshots.json: the figures an image shows", "docs/img/screenshots.json",
      bump(r'("page_fingerprint": "[^"]*?)(\d)', 2), [PY, "scripts/check_screenshots.py"]),
 ]
@@ -281,19 +284,36 @@ def _cases(scratch: str, extras: list[str], checked: int, failures: int, undecid
             failures += 1
             print("FAIL %s  the mutation changed nothing" % label, file=sys.stderr)
             continue
-        # A sentinel is safe only once you have looked: a results file can carry almost any
-        # number, so "no source could hold 9999" is a guess until the tree is searched for it.
-        # Printed before the case runs, because the answer decides what the case is worth.
+        # A sentinel is safe only once you have looked, and looking at the tree is the wrong
+        # place: the same number can be a CSS length somewhere else and still be absent from
+        # what this guard compares against. So the case names the guard that resolves the
+        # source and the pointer inside it, the harness imports that guard's own resolver -
+        # a second implementation could disagree with the first - and prints the resolved set
+        # before planting. A case with no resolver falls back to a whole-tree search, labelled
+        # as the weaker answer it is.
         token = note.split("->")[-1].strip().strip('"')
+        resolver = case[6] if len(case) > 6 else None
         absent = None
-        if re.fullmatch(r"[\d.,]+", token or ""):
+        if resolver:
+            module_name, source_path, pointer = resolver
+            sys.path.insert(0, os.path.join(tree, "scripts"))
+            try:
+                module = importlib.import_module(module_name)
+                numbers = module.source_numbers(tree, "", source_path, pointer, {})
+            finally:
+                sys.path.pop(0)
+            absent = numbers is not None and token not in numbers
+            print("     sentinel %s carried by this row's source %s? %s"
+                  % (token, "{" + ", ".join(sorted(numbers)) + "}" if numbers else "unresolved",
+                     "no" if absent else "yes"))
+        elif re.fullmatch(r"[\d.,]+", token or ""):
             found = subprocess.run(["git", "grep", "-l", "--fixed-strings", token],
                                    cwd=tree, capture_output=True, text=True)
             absent = found.returncode != 0
-            print("     the tree carries %s before the mutation? %s"
+            print("     the tree carries %s before the mutation? %s (weaker: a whole-tree search)"
                   % (token, "no" if absent else "yes: " + found.stdout.strip().splitlines()[0]))
-            if absent:
-                absent_elsewhere += 1
+        if absent:
+            absent_elsewhere += 1
         # atomic-io-exempt: a scratch copy of the tree; the checkout under measurement is never opened for writing
         with open(copy, "w", encoding="utf-8") as fh:
             fh.write(broken)

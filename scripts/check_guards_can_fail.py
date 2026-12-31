@@ -341,8 +341,8 @@ def _cases(scratch: str, extras: list[str], checked: int, failures: int, undecid
     # of the suite has never been proved able to fail. The floor makes the gap a number in
     # the pass line rather than an absence nobody reads.
     covered = set()
-    for _label, _rel, _mutate, command in CASES:
-        for part in command:
+    for case in CASES:
+        for part in case[3]:
             if isinstance(part, str) and part.startswith("scripts/") and part.endswith(".py"):
                 covered.add(os.path.basename(part)[:-3])
     import check_all

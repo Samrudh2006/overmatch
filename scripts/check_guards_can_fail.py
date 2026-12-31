@@ -155,7 +155,18 @@ CASES = [
                           text, count=1), "71 -> 7")
      if "| Rule files that fail to compile |" in text
      else (_ for _ in ()).throw(MutationNotFound("the row")),
-     [PY, "scripts/check_readme_row_numbers.py", "--repo", ".", "--ref", "HEAD"], True),
+     [PY, "scripts/check_readme_row_numbers.py", "--repo", ".", "--ref", "HEAD"], True,
+     ("STALE", "states 7")),
+    # The row resolves to one scalar (totals.files_invalid, 71 at this commit), so 9999 is a
+    # value the source cannot hold and cannot become: it proves the row resolved and was
+    # compared, which a mutation to a neighbouring number would not.
+    ("README.md: a sourced row compared against a value it cannot hold", "README.md",
+     lambda text: (re.sub(r"(\| Rule files that fail to compile \| )[\d,]+( \|)", r"\g<1>9999\g<2>",
+                          text, count=1), "71 -> 9999")
+     if "| Rule files that fail to compile |" in text
+     else (_ for _ in ()).throw(MutationNotFound("the row")),
+     [PY, "scripts/check_readme_row_numbers.py", "--repo", ".", "--ref", "HEAD"], True,
+     ("STALE", "states 9999")),
     ("docs/img/screenshots.json: the figures an image shows", "docs/img/screenshots.json",
      bump(r'("page_fingerprint": "[^"]*?)(\d)', 2), [PY, "scripts/check_screenshots.py"]),
 ]
@@ -245,6 +256,7 @@ def _cases(scratch: str, extras: list[str], checked: int, failures: int, undecid
         # its case commits the broken file in a tree of its own: the commit is what the check
         # reads, and a tree nobody else shares keeps that commit out of the other cases.
         commit = bool(case[4]) if len(case) > 4 else False
+        expect = case[5] if len(case) > 5 else ()
         tree = scratch
         if commit:
             tree = tempfile.mkdtemp(prefix="guards-can-fail-commit-")
@@ -296,10 +308,23 @@ def _cases(scratch: str, extras: list[str], checked: int, failures: int, undecid
             print("FAIL %s  %s PASSED on a broken artefact (%s)"
                   % (label, " ".join(check[1:]), note), file=sys.stderr)
         elif result.returncode == 1:
-            checked += 1
-            first = (result.stdout + result.stderr).strip().splitlines()
-            print("ok   %s  %s rejected it  (%s%s)"
-                  % (label, " ".join(check[1:]), note, (": " + first[0][:70]) if first else ""))
+            # "The guard said nothing" has three causes: it cannot see the fault, the value it
+            # was shown is valid, or the source did not resolve. A rejection only proves the
+            # first when the output names the value it rejected and says the source was read,
+            # so a case may require that. Without it a case can pass for the wrong reason.
+            output = result.stdout + result.stderr
+            missing = [want for want in expect if want not in output]
+            if missing:
+                failures += 1
+                print("FAIL %s  %s rejected the artefact, but its output does not mention %s, "
+                      "so it may have failed for another reason (%s)"
+                      % (label, " ".join(check[1:]), ", ".join(repr(m) for m in missing), note),
+                      file=sys.stderr)
+            else:
+                checked += 1
+                first = output.strip().splitlines()
+                print("ok   %s  %s rejected it  (%s%s)"
+                      % (label, " ".join(check[1:]), note, (": " + first[0][:70]) if first else ""))
         elif result.returncode == 3:
             undecided += 1
             first = (result.stdout + result.stderr).strip().splitlines()

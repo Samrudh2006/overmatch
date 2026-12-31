@@ -68,13 +68,23 @@ def _supports(path: str, flag: str) -> bool:
         return False
 
 
+# A check script on disk that runs in no path looks like coverage because the file exists.
+# Each name here says where it does run instead; check_guard_register.py fails on a guard in
+# neither this map nor the run, and on a name here that is not a guard at all.
+SKIP = {
+    "check_all.py": "the runner itself; a runner cannot run itself",
+    "check_staged.py": "runs from .githooks/pre-commit and commit.py, where the staged intent "
+                       "exists; check_worktree_matches_index.py covers the half that runs without one",
+}
+
+
 def guards() -> list:
     """Every check script, plus every renderer that can verify without writing."""
     # Two of the shared guards are not tree checks: check_staged.py examines what a
     # commit intends (it runs from .githooks/pre-commit), and check_readme_numbers.py
     # is a report whose resolver is still being refined. Running either bare would
     # examine nothing and pass, which is the failure this runner exists to avoid.
-    skip = {"check_all.py", "check_staged.py", "check_readme_numbers.py"}
+    skip = set(SKIP)
     found = [(p, []) for p in _python_files("check_*.py") if os.path.basename(p) not in skip]
     # The README row report reads a ref, not the working tree: HEAD is what a commit is
     # about to become, and origin/main lags it until the push lands.

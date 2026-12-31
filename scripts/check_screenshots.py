@@ -21,6 +21,8 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+
+import file_bytes
 import json
 import os
 import re
@@ -45,11 +47,9 @@ def page_fingerprint(page: str) -> str:
 
 
 def sha256_file(path: str) -> str:
-    digest = hashlib.sha256()
-    with open(path, "rb") as fh:
-        for chunk in iter(lambda: fh.read(1 << 20), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
+    # Content, not the checkout's line endings: see scripts/file_bytes.py. banner.html is
+    # text, and a CRLF checkout reported it as changed since the render.
+    return file_bytes.sha256(path)
 
 
 def load_manifest() -> dict:

@@ -18,6 +18,8 @@ this twice is the same as running it once.
 from __future__ import annotations
 
 import hashlib
+
+import file_bytes
 import os
 import re
 import sys
@@ -34,9 +36,9 @@ IMPORT = re.compile(r'(?P<pre>from\s+"\./)(?P<path>[^"?#]+)(?:\?v=[0-9a-f]+)?(?P
 
 
 def digest(rel: str) -> str:
-    path = os.path.join(ROOT, rel)
-    with open(path, "rb") as fh:
-        return hashlib.sha256(fh.read()).hexdigest()[:10]
+    # Content, not the checkout's line endings: see scripts/file_bytes.py. A CRLF checkout
+    # made every stamp look stale.
+    return file_bytes.sha256(os.path.join(ROOT, rel))[:10]
 
 
 def stamp_text(text: str) -> str:

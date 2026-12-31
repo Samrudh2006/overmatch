@@ -23,6 +23,8 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+
+import file_bytes
 import html
 import json
 import os
@@ -36,11 +38,9 @@ BUILD = os.path.join(ROOT, "build.json")
 
 
 def sha256(path: str) -> str:
-    h = hashlib.sha256()
-    with open(path, "rb") as fh:
-        for chunk in iter(lambda: fh.read(65536), b""):
-            h.update(chunk)
-    return h.hexdigest()
+    # Content, not the checkout's line endings: a Windows checkout holds CRLF where the
+    # blob holds LF, and hashing the bytes made every text file look changed there.
+    return file_bytes.sha256(path)
 
 
 def local_assets() -> list[str]:

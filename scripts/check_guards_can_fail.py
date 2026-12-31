@@ -394,9 +394,10 @@ def _cases(scratch: str, extras: list[str], checked: int, failures: int, undecid
     if UNGUARDED:
         tail = "; %d artefact(s) with no owning check: %s" % (
             len(UNGUARDED), ", ".join(name for name, _why in UNGUARDED))
-    print("every guard rejects a broken artefact: %d of %d checked, %d of those mutate to a "
-          "value the whole tree does not carry (the rest were not established absent by that "
-          "search), and the checkout was not written (git status empty before and after)%s"
+    print("every guard rejects a broken artefact: %d of %d checked, %d of those show the "
+          "mutated value absent from the source the guard reads (or from the whole tree where "
+          "no resolver is named; the rest were not established absent), and the checkout was "
+          "not written (git status empty before and after)%s"
           % (checked, len(CASES), absent_elsewhere, tail))
     # Coverage, printed every run and ratcheted. The cases above are a list somebody typed;
     # a guard added tomorrow sits outside it and this run stays green while a growing share

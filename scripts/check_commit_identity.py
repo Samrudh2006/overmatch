@@ -166,7 +166,7 @@ def tag_problems() -> List[str]:
 
 def taggers() -> str:
     out = subprocess.run(["git", "-C", ROOT, "for-each-ref", "refs/tags",
-                          "--format=%(refname:short) by %(taggername) <%(taggeremail)>"],
+                          "--format=%(refname:short) by %(taggername) %(taggeremail)"],
                          capture_output=True, text=True)
     lines = [line for line in out.stdout.splitlines() if line.strip()]
     return ", ".join(lines)

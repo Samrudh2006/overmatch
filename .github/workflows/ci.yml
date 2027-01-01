@@ -45,6 +45,10 @@ jobs:
           google-chrome --version || google-chrome-stable --version || chromium --version
       - name: every guard, the same runner as local
         run: python3 scripts/check_all.py --profile ci
+      # The guards prove the files match the record; this proves the page meets it. A page
+      # that renders "build undefined generated undefined" passes every file check there is.
+      - name: the page shows the build its record names
+        run: node tools/build_reader_check.js
 
   live:
     # Only on the schedule: on a push this would race its own deploy.

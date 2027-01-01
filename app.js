@@ -836,5 +836,31 @@
     };
   }
 
+  // Which build is this? Read from the record the deploy serves, never baked into the page:
+  // a page that carries its own stamp can claim a build it is not, and one that reads it
+  // says what the served record says. The reader check (tools/build_reader_check.js) runs
+  // this file against a stub DOM and fails if any field renders undefined, NaN or an object.
+  function renderBuildLine() {
+    var el = document.getElementById("build-line");
+    if (!el || typeof fetch !== "function") return;
+    fetch("build.json?t=" + Date.now()).then(function (r) {
+      if (!r.ok) throw new Error("build.json " + r.status);
+      return r.json();
+    }).then(function (b) {
+      var sha = String((b && (b.commit || b.sha)) || "");
+      var when = String((b && b.generated) || "");
+      var files = b && b.files ? Object.keys(b.files).length : 0;
+      if (!sha || !when || !files) {
+        el.textContent = "build record is incomplete: no commit, time or file count to show";
+        return;
+      }
+      el.textContent = "build " + sha.slice(0, 7) + " generated " + when + ", " + files + " files hashed";
+    }).catch(function () {
+      el.textContent = "build record unavailable";
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", renderBuildLine);
+  else renderBuildLine();
+
   window.overmatch = { lintText: lintText, summarise: summarise, FINDINGS: FINDINGS, VERSION: VERSION };
 })();

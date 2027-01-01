@@ -1,0 +1,267 @@
+{
+ "compile": {
+  "files_compiled": 1251,
+  "files_invalid": 71,
+  "invalid_files": [
+   "../sigbase/yara/configured_vulns_ext_vars.yar",
+   "../sigbase/yara/expl_citrix_netscaler_adc_exploitation_cve_2023_3519.yar",
+   "../sigbase/yara/expl_connectwise_screenconnect_vuln_feb24.yar",
+   "../sigbase/yara/gen_fake_amsi_dll.yar",
+   "../sigbase/yara/gen_mal_3cx_compromise_mar23.yar",
+   "../sigbase/yara/gen_susp_obfuscation.yar",
+   "../sigbase/yara/gen_vcruntime140_dll_sideloading.yar",
+   "../sigbase/yara/gen_webshells_ext_vars.yar",
+   "../sigbase/yara/general_cloaking.yar",
+   "../sigbase/yara/generic_anomalies.yar",
+   "../sigbase/yara/thor_inverse_matches.yar",
+   "../sigbase/yara/yara-rules_vuln_drivers_strict_renamed.yar",
+   "../sigbase/yara/yara_mixed_ext_vars.yar",
+   "../yara-rules/deprecated/Android/Android_ASSDdeveloper.yar",
+   "../yara-rules/deprecated/Android/Android_AVITOMMS.yar",
+   "../yara-rules/deprecated/Android/Android_AliPay_smsStealer.yar",
+   "../yara-rules/deprecated/Android/Android_Amtrckr_20160519.yar",
+   "../yara-rules/deprecated/Android/Android_Backdoor.yar",
+   "../yara-rules/deprecated/Android/Android_Backdoor_script.yar",
+   "../yara-rules/deprecated/Android/Android_BadMirror.yar",
+   "../yara-rules/deprecated/Android/Android_Banker_Acecard.yar",
+   "../yara-rules/deprecated/Android/Android_BatteryBot_ClickFraud.yar",
+   "../yara-rules/deprecated/Android/Android_Clicker_G.yar",
+   "../yara-rules/deprecated/Android/Android_Copy9.yar",
+   "../yara-rules/deprecated/Android/Android_DeathRing.yar",
+   "../yara-rules/deprecated/Android/Android_Dectus_rswm.yar",
+   "../yara-rules/deprecated/Android/Android_Dendroid_RAT.yar",
+   "../yara-rules/deprecated/Android/Android_Dogspectus.yar",
+   "../yara-rules/deprecated/Android/Android_FakeApps.yar",
+   "../yara-rules/deprecated/Android/Android_FakeBank_Fanta.yar",
+   "../yara-rules/deprecated/Android/Android_Godless.yar",
+   "../yara-rules/deprecated/Android/Android_Libyan_Scorpions.yar",
+   "../yara-rules/deprecated/Android/Android_MalwareCertificates.yar",
+   "../yara-rules/deprecated/Android/Android_Malware_Ramsonware.yar",
+   "../yara-rules/deprecated/Android/Android_Malware_Tinhvan.yar",
+   "../yara-rules/deprecated/Android/Android_Malware_Towelroot.yar",
+   "../yara-rules/deprecated/Android/Android_MazarBot_z.yar",
+   "../yara-rules/deprecated/Android/Android_Metasploit_Payload.yar",
+   "../yara-rules/deprecated/Android/Android_OmniRat.yar",
+   "../yara-rules/deprecated/Android/Android_Overlayer.yar",
+   "../yara-rules/deprecated/Android/Android_Pink_Locker.yar",
+   "../yara-rules/deprecated/Android/Android_Polish_Bankbot.yar",
+   "../yara-rules/deprecated/Android/Android_RuMMS.yar",
+   "../yara-rules/deprecated/Android/Android_SandroRat.yar",
+   "../yara-rules/deprecated/Android/Android_SpyAgent.yar",
+   "../yara-rules/deprecated/Android/Android_SpyNote.yar",
+   "../yara-rules/deprecated/Android/Android_Spywaller.yar",
+   "../yara-rules/deprecated/Android/Android_Switcher.yar",
+   "../yara-rules/deprecated/Android/Android_Tordow.yar",
+   "../yara-rules/deprecated/Android/Android_Triada_Banking.yar",
+   "../yara-rules/deprecated/Android/Android_Trojan_Droidjack.yar",
+   "../yara-rules/deprecated/Android/Android_VikingOrder.yar",
+   "../yara-rules/deprecated/Android/Android_VirusPolicia.yar",
+   "../yara-rules/deprecated/Android/Android_malware_Advertising.yar",
+   "../yara-rules/deprecated/Android/Android_malware_ChinesePorn.yar",
+   "../yara-rules/deprecated/Android/Android_malware_HackingTeam.yar",
+   "../yara-rules/deprecated/Android/Android_malware_SMSsender.yar",
+   "../yara-rules/deprecated/Android/Android_malware_banker.yar",
+   "../yara-rules/deprecated/Android/Android_pornClicker.yar",
+   "../yara-rules/deprecated/Android/Android_sk_bankTr.yar",
+   "../yara-rules/index.yar",
+   "../yara-rules/index_w_mobile.yar",
+   "../yara-rules/malware/MALW_AZORULT.yar",
+   "../yara-rules/malware/MALW_Httpsd_ELF.yar",
+   "../yara-rules/malware/MALW_Mirai_Okiru_ELF.yar",
+   "../yara-rules/malware/MALW_Mirai_Satori_ELF.yar",
+   "../yara-rules/malware/MALW_Rebirth_Vulcan_ELF.yar",
+   "../yara-rules/malware/MALW_TinyShell_Backdoor_gen.yar",
+   "../yara-rules/malware/MALW_Torte_ELF.yar",
+   "../yara-rules/malware/TOOLKIT_Mandibule.yar",
+   "../yara-rules/malware_index.yar"
+  ],
+  "invalid_files_overmatch_flags_any_rule_in": 15,
+  "invalid_files_overmatch_is_silent_about": 56
+ },
+ "corpora": [
+  "/tmp/yara-rules",
+  "/tmp/sigbase/yara"
+ ],
+ "other_warning_count": 26,
+ "other_warnings": [
+  {
+   "file": "/tmp/yara-rules/exploit_kits/EK_Blackhole.yar",
+   "rule": "blackhole_basic",
+   "warning": "$a contains .*, .+ or .{x,} consider using .{,N}, .{1,N} or {x,N} with a reasonable value for N"
+  },
+  {
+   "file": "/tmp/yara-rules/exploit_kits/EK_Blackhole.yar",
+   "rule": "blackhole2_css",
+   "warning": "expression always false - requesting 18 of 9."
+  },
+  {
+   "file": "/tmp/yara-rules/exploit_kits_index.yar",
+   "rule": "",
+   "warning": "$a contains .*, .+ or .{x,} consider using .{,N}, .{1,N} or {x,N} with a reasonable value for N"
+  },
+  {
+   "file": "/tmp/yara-rules/exploit_kits_index.yar",
+   "rule": "",
+   "warning": "expression always false - requesting 18 of 9."
+  },
+  {
+   "file": "/tmp/yara-rules/maldocs/Maldoc_APT19_CVE-2017-0199.yar",
+   "rule": "FE_LEGALSTRIKE_MACRO_2",
+   "warning": "$psregex1 contains .*, .+ or .{x,} consider using .{,N}, .{1,N} or {x,N} with a reasonable value for N"
+  },
+  {
+   "file": "/tmp/yara-rules/maldocs/Maldoc_Contains_VBE_File.yar",
+   "rule": "Contains_VBE_File",
+   "warning": "$vbe contains .*, .+ or .{x,} consider using .{,N}, .{1,N} or {x,N} with a reasonable value for N"
+  },
+  {
+   "file": "/tmp/yara-rules/maldocs/Maldoc_PDF.yar",
+   "rule": "multiple_filtering",
+   "warning": "$attrib contains .*, .+ or .{x,} consider using .{,N}, .{1,N} or {x,N} with a reasonable value for N"
+  },
+  {
+   "file": "/tmp/yara-rules/maldocs/Maldoc_PDF.yar",
+   "rule": "invalid_trailer_structure",
+   "warning": "$reg0 contains .*, .+ or .{x,} consider using .{,N}, .{1,N} or {x,N} with a reasonable value for N"
+  },
+  {
+   "file": "/tmp/yara-rules/maldocs/Maldoc_PDF.yar",
+   "rule": "invalid_trailer_structure",
+   "warning": "$reg1 contains .*, .+ or .{x,} consider using .{,N}, .{1,N} or {x,N} with a reasonable value for N"
+  },
+  {
+   "file": "/tmp/yara-rules/maldocs/Maldoc_PDF.yar",
+   "rule": "invalid_xref_numbers",
+   "warning": "$reg0 contains .*, .+ or .{x,} consider using .{,N}, .{1,N} or {x,N} with a reasonable value for N"
+  },
+  {
+   "file": "/tmp/yara-rules/maldocs/Maldoc_PDF.yar",
+   "rule": "invalid_xref_numbers",
+   "warning": "$reg1 contains .*, .+ or .{x,} consider using .{,N}, .{1,N} or {x,N} with a reasonable value for N"
+  },
+  {
+   "file": "/tmp/yara-rules/maldocs/Maldoc_Suspicious_OLE_target.yar",
+   "rule": "Maldoc_Suspicious_OLE_target",
+   "warning": "$env1 contains .*, .+ or .{x,} consider using .{,N}, .{1,N} or {x,N} with a reasonable value for N"
+  },
+  {
+   "file": "/tmp/yara-rules/maldocs/Maldoc_Suspicious_OLE_target.yar",
+   "rule": "Maldoc_Suspicious_OLE_target",
+   "warning": "$env2 contains .*, .+ or .{x,} consider using .{,N}, .{1,N} or {x,N} with a reasonable value for N"
+  },
+  {
+   "file": "/tmp/yara-rules/maldocs/Maldoc_Suspicious_OLE_target.yar",
+   "rule": "Maldoc_Suspicious_OLE_target",
+   "warning": "$env3 contains .*, .+ or .{x,} consider using .{,N}, .{1,N} or {x,N} with a reasonable value for N"
+  },
+  {
+   "file": "/tmp/yara-rules/maldocs_index.yar",
+   "rule": "",
+   "warning": "$psregex1 contains .*, .+ or .{x,} consider using .{,N}, .{1,N} or {x,N} with a reasonable value for N"
+  },
+  {
+   "file": "/tmp/yara-rules/maldocs_index.yar",
+   "rule": "",
+   "warning": "$vbe contains .*, .+ or .{x,} consider using .{,N}, .{1,N} or {x,N} with a reasonable value for N"
+  },
+  {
+   "file": "/tmp/yara-rules/maldocs_index.yar",
+   "rule": "",
+   "warning": "$attrib contains .*, .+ or .{x,} consider using .{,N}, .{1,N} or {x,N} with a reasonable value for N"
+  },
+  {
+   "file": "/tmp/yara-rules/maldocs_index.yar",
+   "rule": "",
+   "warning": "$reg0 contains .*, .+ or .{x,} consider using .{,N}, .{1,N} or {x,N} with a reasonable value for N"
+  },
+  {
+   "file": "/tmp/yara-rules/maldocs_index.yar",
+   "rule": "",
+   "warning": "$reg1 contains .*, .+ or .{x,} consider using .{,N}, .{1,N} or {x,N} with a reasonable value for N"
+  },
+  {
+   "file": "/tmp/yara-rules/maldocs_index.yar",
+   "rule": "",
+   "warning": "$reg0 contains .*, .+ or .{x,} consider using .{,N}, .{1,N} or {x,N} with a reasonable value for N"
+  },
+  {
+   "file": "/tmp/yara-rules/maldocs_index.yar",
+   "rule": "",
+   "warning": "$reg1 contains .*, .+ or .{x,} consider using .{,N}, .{1,N} or {x,N} with a reasonable value for N"
+  },
+  {
+   "file": "/tmp/yara-rules/maldocs_index.yar",
+   "rule": "",
+   "warning": "$env1 contains .*, .+ or .{x,} consider using .{,N}, .{1,N} or {x,N} with a reasonable value for N"
+  },
+  {
+   "file": "/tmp/yara-rules/maldocs_index.yar",
+   "rule": "",
+   "warning": "$env2 contains .*, .+ or .{x,} consider using .{,N}, .{1,N} or {x,N} with a reasonable value for N"
+  },
+  {
+   "file": "/tmp/yara-rules/maldocs_index.yar",
+   "rule": "",
+   "warning": "$env3 contains .*, .+ or .{x,} consider using .{,N}, .{1,N} or {x,N} with a reasonable value for N"
+  },
+  {
+   "file": "/tmp/yara-rules/malware/APT_eqgrp_apr17.yar",
+   "rule": "EquationGroup_elatedmonkey_1_0_1_1",
+   "warning": "expression always false - requesting 5 of 3."
+  },
+  {
+   "file": "/tmp/yara-rules/malware/RAT_DarkComet.yar",
+   "rule": "DarkComet_5",
+   "warning": "$data contains .*, .+ or .{x,} consider using .{,N}, .{1,N} or {x,N} with a reasonable value for N"
+  }
+ ],
+ "overmatch": {
+  "codes": [
+   "OM101",
+   "OM102",
+   "OM103",
+   "OM104",
+   "OM105",
+   "OM106",
+   "OM107",
+   "OM108",
+   "OM109",
+   "OM110",
+   "OM112"
+  ],
+  "flagged_in_files_that_compile": 9721,
+  "rules_flagged": 9737
+ },
+ "rule_files": 1322,
+ "slow_string_warnings": {
+  "examples_only_overmatch": [
+   "ACE_Containing_EXE",
+   "APT1_WARP",
+   "APT1_WEBC2_RAVE",
+   "APT1_aspnetreport",
+   "APT1_dbg_mess",
+   "APT_Backdoor_MacOS_GORAT_1",
+   "APT_Backdoor_Win_DShell_3",
+   "APT_Backdoor_Win_GORAT_2",
+   "APT_Backdoor_Win_GORAT_3",
+   "APT_DNSpionage_Karkoff_Malware_Apr19_1"
+  ],
+  "examples_only_yara": [
+   "ASPack_v104b",
+   "FE_LEGALSTRIKE_MACRO",
+   "FE_LEGALSTRIKE_MACRO_2",
+   "MEW_11_SE_12",
+   "MIME_MSO_ActiveMime_base64",
+   "MPEG_Layer_IIIII_music_file",
+   "Microsoft_Visual_Basic_v50",
+   "Microsoft_Visual_Cpp_8",
+   "Microsoft_Visual_Cpp_80_MFC",
+   "PE_Pack_v10"
+  ],
+  "rules_only_overmatch_flags_on_a_literal": 214,
+  "rules_only_yara_warns_about": 17,
+  "rules_overmatch_also_flags": 104,
+  "rules_yara_warns_about": 121
+ },
+ "yara_version": "yara-python 4.5.4"
+}

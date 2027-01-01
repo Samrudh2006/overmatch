@@ -86,6 +86,27 @@ def deployed_commit():
     return None, None
 
 
+def deploy_run_for(commit: str):
+    """The pages deployment run for this commit, or None.
+
+    Distinguishes the two reasons a checkout is not what is served: the deploy is on its way, or no
+    deploy was ever produced for this push. On 2027-01-01 the second happened - ad143b3 was pushed,
+    no pages-build-deployment run was created for it, and this check said only "unverified", which
+    reads the same as a lag and resolves itself never.
+    """
+    body, error = fetch(ACTIONS_RUNS + "&_=%d" % int(time.time()))
+    if error:
+        return None
+    try:
+        runs = json.loads(body).get("workflow_runs") or []
+    except ValueError:
+        return None
+    for run in runs:
+        if "pages build" in (run.get("name") or "") and (run.get("head_sha") or "").startswith(commit):
+            return run
+    return None
+
+
 def head_commit() -> str:
     out = subprocess.run(["git", "-C", ROOT, "rev-parse", "HEAD"], capture_output=True, text=True)
     return out.stdout.strip()[:7]
@@ -125,19 +146,52 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="compare the served page with this checkout")
     ap.add_argument("--deployed-commit", default=None,
                     help="pretend Pages built this commit (for testing the unverified path)")
+    ap.add_argument("--head", default=None,
+                    help="compare as if this were the checkout's commit (for testing the two "
+                         "refusals without needing a real one)")
+    ap.add_argument("--wait", type=int, default=15,
+                    help="minutes to wait for a deploy that is on its way before refusing")
     args = ap.parse_args(argv)
 
-    mine = head_commit()
-    deployed, error = (args.deployed_commit, None) if args.deployed_commit else deployed_commit()
-    if error:
-        print("unverified: could not ask which commit Pages deployed (%s)" % error)
-        return 3
-    if not deployed:
-        print("unverified: GitHub Pages reports no deployment")
-        return 3
-    if deployed != mine:
-        print("unverified: GitHub Pages last deployed %s and this checkout is %s" % (deployed, mine))
-        return 3
+    mine = args.head or head_commit()
+    # A deploy lag is normal and resolves itself; a push that produced no deploy does not. So wait
+    # for the first, and when the window closes say which one it was rather than "unverified".
+    deadline = time.time() + max(0, args.wait) * 60
+    attempt = 0
+    while True:
+        attempt += 1
+        deployed, error = (args.deployed_commit, None) if args.deployed_commit else deployed_commit()
+        if error:
+            print("unverified: could not ask which commit Pages deployed (%s)" % error)
+            return 3
+        if not deployed:
+            print("unverified: GitHub Pages reports no deployment")
+            return 3
+        if deployed == mine:
+            break
+        if time.time() >= deadline:
+            waited = max(0, args.wait)
+            run = deploy_run_for(mine)
+            if run is None:
+                print("no deploy: the push produced no deployment - no pages-build-deployment run "
+                      "exists for %s, and Pages last deployed %s. This is not a lag: nothing is "
+                      "on its way, so the push that made this commit did not trigger a build."
+                      % (mine, deployed))
+            else:
+                state = run.get("status") or "unknown"
+                if state == "completed" and run.get("conclusion") == "success":
+                    print("deploy mismatch: the deployment for %s completed successfully and Pages "
+                          "still reports %s after waiting %d minute(s). This is not a lag: the "
+                          "deployment record and the served commit disagree, and one of them is "
+                          "wrong" % (mine, deployed, waited))
+                else:
+                    print("deploy lag: Pages last deployed %s and this checkout is %s, after "
+                          "waiting %d minute(s). A deployment for this commit exists and its status "
+                          "is %s, so this resolves itself; the served pages were not compared with "
+                          "this checkout and this is not a pass"
+                          % (deployed, mine, waited, state))
+            return 3
+        time.sleep(min(30, max(1, deadline - time.time())))
 
     failures = 0
     unverified = 0

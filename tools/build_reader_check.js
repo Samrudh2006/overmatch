@@ -146,6 +146,13 @@ function judge() {
   if (short && !text.includes(short) && !text.toUpperCase().includes(short.toUpperCase())) {
     problems.push("build.json names commit " + short + " and the page never shows it");
   }
+  // The line's third fact: a hash a reader can compare, not a file count. A count says how
+  // many files the record covers; it does not say whether the app.js in the reader's tab is
+  // the one the record describes.
+  const toolHash = build.files && build.files["app.js"] ? String(build.files["app.js"]).slice(0, 7) : "";
+  if (toolHash && !text.includes(toolHash)) {
+    problems.push("the record hashes app.js at " + toolHash + " and the page does not show it");
+  }
   if (VERBOSE) console.log("rendered: " + text.slice(0, 2000));
   if (problems.length) {
     problems.forEach((p) => console.error("READER: " + p));

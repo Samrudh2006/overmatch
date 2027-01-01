@@ -854,7 +854,13 @@
         el.textContent = "build record is incomplete: no commit, time or file count to show";
         return;
       }
-      el.textContent = "build " + sha.slice(0, 7) + " generated " + when + ", " + files + " files hashed";
+      // The third thing a reader needs is a hash they can compare, not a count: "17 files
+      // hashed" says how many, and a reader who wants to know whether the app.js they are
+      // running is the one the record describes needs the hash itself. It comes from the
+      // record the page already fetches, never computed here, so there is one writer.
+      var tool = (b && b.files && b.files["app.js"]) ? String(b.files["app.js"]) : "";
+      el.textContent = "build " + sha.slice(0, 7) + " generated " + when + ", " + files + " files hashed"
+        + (tool ? " \u00b7 app.js " + tool.slice(0, 7) : "");
     }).catch(function () {
       el.textContent = "build record unavailable";
     });

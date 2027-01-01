@@ -15,6 +15,7 @@ copied here, so the two cannot disagree.
 from __future__ import annotations
 
 import glob
+import json
 import os
 import sys
 
@@ -44,6 +45,15 @@ def in_the_run() -> set[str]:
     return names
 
 
+def skip_floor():
+    try:
+        with open(os.path.join(ROOT, "scripts", "check_all.json"), encoding="utf-8") as fh:
+            value = json.load(fh).get("skip_floor")
+        return int(value) if value is not None else None
+    except (OSError, ValueError):
+        return None
+
+
 def on_disk() -> set[str]:
     return {os.path.basename(path)[:-3]
             for path in glob.glob(os.path.join(ROOT, "scripts", "check_*.py"))}
@@ -64,16 +74,37 @@ def main() -> int:
                         % name)
     for name in sorted(skip_names - disk):
         problems.append("SKIP names %s.py, which is not a check script on disk" % name)
-    for name, why in sorted(skip.items()):
-        if len(str(why).strip()) < MIN_REASON:
-            problems.append("SKIP's reason for %s does not say where it runs instead" % name)
+    for name, record in sorted(skip.items()):
+        if isinstance(record, str):
+            problems.append("SKIP's entry for %s is a bare reason; it needs a reason, where it "
+                            "runs instead, and who owns closing it" % name)
+            continue
+        for field, least in (("reason", MIN_REASON), ("runs_by", 10), ("owner", 3)):
+            if len(str(record.get(field, "")).strip()) < least:
+                problems.append("SKIP's %s for %s does not say %s" % (field, name, field))
+
+    # The skipped count is ratcheted, because it is the one number here that can only go wrong
+    # quietly: a guard added to SKIP with a plausible sentence stops running and every summary
+    # still reads green. It may fall freely; it may rise only with the floor raised in the same
+    # commit, which puts the decision in the diff.
+    floor = skip_floor()
+    if floor is None:
+        problems.append("no skip_floor in the runner's config, so a rise in skipped guards has "
+                        "nothing to be measured against")
+    elif len(skip) > floor:
+        problems.append("%d guard(s) are skipped and the recorded floor is %d: a rise needs the "
+                        "floor raised in the same commit, with the entry naming what closes it"
+                        % (len(skip), floor))
 
     if problems:
         for problem in problems:
             print("REGISTER: " + problem, file=sys.stderr)
         return 1
-    print("%d check script(s) on disk, %d in the run, %d skipped with a reason and a route, "
-          "none in neither" % (len(disk), len(disk & run), len(skip_names)))
+    note = "" if floor is None or len(skip) >= floor else \
+        " (the floor may be lowered to %d in this commit)" % len(skip)
+    print("%d check script(s) on disk, %d in the run, %d skipped with a reason, a route and an "
+          "owner (floor %s), none in neither%s"
+          % (len(disk), len(disk & run), len(skip_names), floor, note))
     return 0
 
 

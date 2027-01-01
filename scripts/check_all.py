@@ -72,9 +72,17 @@ def _supports(path: str, flag: str) -> bool:
 # Each name here says where it does run instead; check_guard_register.py fails on a guard in
 # neither this map nor the run, and on a name here that is not a guard at all.
 SKIP = {
-    "check_all.py": "the runner itself; a runner cannot run itself",
-    "check_staged.py": "runs from .githooks/pre-commit and commit.py, where the staged intent "
-                       "exists; check_worktree_matches_index.py covers the half that runs without one",
+    "check_all.py": {
+        "reason": "the runner itself; a runner cannot run itself",
+        "runs_by": "every other guard in this file runs from it, and CI runs it directly",
+        "owner": "this lane",
+    },
+    "check_staged.py": {
+        "reason": "it reads what a commit intends, and there is no intent until a commit exists",
+        "runs_by": ".githooks/pre-commit and commit.py; check_worktree_matches_index.py covers "
+                   "the half that runs without a commit",
+        "owner": "this lane",
+    },
 }
 
 
@@ -415,6 +423,15 @@ def self_test() -> int:
         print("%s %d of %d broken numbers rejected by a page guard (floor %d)"
               % ("ok  " if caught >= floor else "FAIL", caught, len(figures), floor))
         return 0 if caught >= floor else 1
+
+    # A failure below proves the planted number caused it only if nothing else was wrong with
+    # the tree: a dirty checkout fails check_worktree_matches_index.py for its own reason, so
+    # "caught" would be satisfied by dirt rather than by the mutation - a case that cannot fail,
+    # one level up. Dirty is a question, not a verdict.
+    if _tree_state().strip():
+        print("CANNOT DECIDE: this checkout differs from HEAD, so a guard failing here could be "
+              "the checkout rather than the planted number", file=sys.stderr)
+        return 3
 
     # No --page route: break the page in a copy of the tree and run every guard against
     # that copy. Nothing in this checkout is opened for writing.

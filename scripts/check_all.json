@@ -11,6 +11,8 @@
   }
  },
  "ci_exclusions_note": "Each entry names a guard, why it cannot run in the build, and what runs it instead. An entry naming a guard that does not exist fails the run, and so does one without a reason or a route. Empty is the goal: today CI runs every guard the runner defines.",
+ "skip_floor": 2,
+ "skip_floor_note": "How many check scripts may be skipped. It may fall freely and may rise only with this number raised in the same commit, because a guard added to SKIP stops running while every summary still reads green.",
  "failure_case_floor": 11,
  "failure_case_note": "How many of this runner's guards have a case in check_guards_can_fail.py that breaks the artefact and requires a non-zero exit. Raising it is welcome; lowering it is a red build."
 }

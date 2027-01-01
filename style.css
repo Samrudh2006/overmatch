@@ -142,12 +142,19 @@ footer{display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin-top:44px;p
 .scoreline span{display:block;margin-top:6px;font:var(--fs-12)/1.5 var(--mono);letter-spacing:.04em;color:var(--muted)}
 .scoreline i{display:block;margin-top:2px;font:var(--fs-12)/1.5 var(--mono);color:var(--fg);font-style:normal}
 main{counter-reset:period}
-section.bench{display:grid;grid-template-columns:96px minmax(0,1fr);gap:26px;padding:26px 0;border-top:1px solid var(--line2);counter-increment:period}
-section.bench:before{content:counter(period,decimal-leading-zero);font:800 var(--fs-26)/1 var(--sans);letter-spacing:-.04em;color:var(--line2)}
-section.bench h2{grid-column:2;margin:0}
-section.bench > *{grid-column:2}
+/* Twelve tracks here too, with the number in the first and the content from the second, so
+   the grid a reader's browser resolves is the same twelve the page's other sections resolve.
+   Prose stops at eight of them; tables and the tool take the full width. */
+main > section{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px}
+main > section > *{grid-column:1/-1;min-width:0}
+main > section > p, main > section > .sub{grid-column:1/span 8}
+section.bench{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;gap:26px 24px;padding:26px 0;border-top:1px solid var(--line2);counter-increment:period}
+section.bench:before{content:counter(period,decimal-leading-zero);grid-column:1;font:800 var(--fs-26)/1 var(--sans);letter-spacing:-.04em;color:var(--line2)}
+section.bench h2{grid-column:2/-1;margin:0}
+section.bench > *{grid-column:2/-1}
+section.bench > p, section.bench > .sub{grid-column:2/span 8}
 section.bench .rk{position:absolute}
-@media (max-width:820px){.scoreline{grid-template-columns:1fr}.scoreline div{border-right:none;border-bottom:1px solid var(--line);padding:14px 0}section.bench{grid-template-columns:minmax(0,1fr);gap:8px}section.bench:before{font-size:var(--fs-26)}section.bench > *,section.bench h2{grid-column:1}}
+@media (max-width:820px){.scoreline{grid-template-columns:1fr}.scoreline div{border-right:none;border-bottom:1px solid var(--line);padding:14px 0}main > section{grid-template-columns:1fr;column-gap:0}main > section > *,main > section > p,main > section > .sub{grid-column:1}section.bench{grid-template-columns:1fr;gap:8px}section.bench:before{font-size:var(--fs-26)}section.bench > *,section.bench h2,section.bench > p,section.bench > .sub{grid-column:1}}
 
 /* --- furniture: skip link, theme, search --- */
 .sys-skip{position:absolute;left:-9999px;top:8px;z-index:90;background:var(--panel);color:var(--fg);border:1px solid var(--line2);padding:10px 16px;font:600 var(--fs-12)/1 var(--mono)}
@@ -269,3 +276,15 @@ section.bench > .sub { max-width: none; }
   .chart-text-label { color: var(--fg); }
   .chart-text-value { color: var(--fg); font-family: var(--mono, monospace); font-weight: 600; }
 }
+/* Twelve columns at 1440 and one at 390. Every block names its span, so a table runs the
+   full width while prose stops at eight columns. The acceptance is read back from the
+   computed grid-template-columns in the browser, not from this rule: a declared grid that
+   resolves to two tracks is a declared grid that is not a grid. */
+main{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;row-gap:0}
+main > *{grid-column:1/-1;min-width:0}
+main > .lede, main > p{grid-column:1/span 8}
+@media (max-width:700px){
+  main{grid-template-columns:1fr;column-gap:0}
+  main > *, main > .lede, main > p{grid-column:1}
+}
+

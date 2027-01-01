@@ -14,6 +14,9 @@ Writes results/comparison.json.
 """
 import argparse, glob, json, os, re, subprocess, sys, tempfile
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import atomic_io  # noqa: E402  - one writer for the files a reader can see
+
 import yara
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -100,6 +103,7 @@ def main():
     cache = json.load(open(CACHE)) if os.path.exists(CACHE) else {}
     with tempfile.TemporaryDirectory() as tmpdir:
         dummy = os.path.join(tmpdir, "dummy.txt")
+        # atomic-io-exempt: a temporary directory made by tempfile and removed after the run
         open(dummy, "w").write("overmatch comparison corpus\n")
         compile_state, slow_by_file, other_warnings = {}, {}, []
         for i, path in enumerate(files):
@@ -117,9 +121,9 @@ def main():
                 slow_by_file[path] = slow
             other_warnings.extend(dict(w, file=path) for w in other)
             if (i + 1) % 100 == 0:
-                json.dump(cache, open(CACHE, "w"))
+                atomic_io.write_text(CACHE, json.dumps(cache))
                 print("  %d/%d" % (i + 1, len(files)), file=sys.stderr)
-        json.dump(cache, open(CACHE, "w"))
+        atomic_io.write_text(CACHE, json.dumps(cache))
         lint = overmatch(args.roots, tmpdir)
 
     # overmatch's output shape: keep this tolerant, it is the repo's own tool.
@@ -167,7 +171,7 @@ def main():
         "other_warnings": other_warnings[:50],
         "other_warning_count": len(other_warnings),
     }
-    json.dump(doc, open(OUT, "w"), indent=1, sort_keys=True)
+    atomic_io.write_text(OUT, json.dumps(doc, indent=1, sort_keys=True))
     print(json.dumps(doc["compile"], indent=1))
     print(json.dumps(doc["slow_string_warnings"], indent=1)[:900])
     print(json.dumps(doc["overmatch"], indent=1))

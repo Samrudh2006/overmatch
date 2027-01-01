@@ -41,6 +41,7 @@ OWNERS = {
     "docs/img/overmatch-header.template.svg": ["make_header.py"],
     "docs/img/overmatch-header.svg": ["make_header.py", "check_screenshots.py", "check_header_svg.py"],
     "docs/img/screenshots.json": ["check_screenshots.py"],
+    "docs/COMPARISON.md": ["check_comparison_doc.py"],
     "results/measurement.json": ["the measurement itself: this is the source"],
     "results/benign-strings.json": ["check_page.py", "attribute_benign.py"],
     "results/dead-strings.json": ["check_page.py", "dead_strings.py"],

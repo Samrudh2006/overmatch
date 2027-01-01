@@ -1,0 +1,57 @@
+name: live
+
+# The one guard a push cannot run at the moment it runs: scripts/check_live.py compares the
+# page GitHub Pages is serving with the copy in this checkout, and a push starts before the
+# deploy exists. It is excluded from the ci profile in scripts/check_all.json by name, with
+# this file as its route.
+#
+# The schedule alone did not do the job. Measured on this account over the seven days to
+# 2027-01-01T15:33:33Z: this route's cron (`17 2 * * *`) was due seven times and fired once -
+# six checks that were green because they never ran, which is the shape the rest of this
+# evening was spent removing. A clock this account does not keep cannot be a guard's only
+# route to being proved, so it runs on the push as well and waits for the deploy rather than
+# racing it. The schedule stays as a backstop for a deploy nobody pushed.
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The guard judges ancestry: is the commit the served page names behind this one?
+          # A shallow clone cannot answer that, so it gets the whole history rather than
+          # calling an older deploy a fault it cannot see.
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: the served page is this checkout's page
+        run: |
+          # `python3 ... || rc=$?` and not `python3 ...; rc=$?`: this shell runs with -e, so a
+          # bare failing command ends the step before its status can be read, and every
+          # unverified exit would arrive as a crash with no words from the check.
+          for attempt in $(seq 1 20); do
+            rc=0
+            python3 scripts/check_live.py || rc=$?
+            if [ "$rc" -eq 0 ]; then
+              echo "verified on attempt $attempt of 20"
+              exit 0
+            fi
+            if [ "$rc" -ne 3 ]; then
+              # 1 is a verdict: the deployment names this checkout and serves another page.
+              # A retry would only delay the same red.
+              echo "wrong, not undecided; failing at once rather than retrying"
+              exit "$rc"
+            fi
+            echo "attempt $attempt of 20: the deploy has not picked this commit up yet; it gets ten minutes"
+            sleep 30
+          done
+          echo "the deploy never picked this commit up; that is a red, not a pass"
+          exit 1

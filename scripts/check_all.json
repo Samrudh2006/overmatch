@@ -1,18 +1,18 @@
 {
- "guard_floor": 25,
- "note": "self_test_floor: broken figures the self-test proves; guard_floor: guards that must run. Raising either is welcome, lowering either is a red build.",
- "self_test_floor": 1,
- "ci_parity_exceptions": {},
- "ci_parity_note": "No declarations today: every check CI runs is already run by the runner, and this block exists so the next check added cannot be invisible. An entry here means a check CI runs that this runner cannot, and it has to carry the reason.",
- "ci_exclusions": {
-  "check_live": {
-   "why": "it compares the page GitHub Pages is serving with this checkout, and on a push the deploy has not happened yet, so it exits 3 (cannot decide) rather than reporting a stale page",
-   "runs_by": "nightly: .github/workflows/ci.yml runs it on a schedule against main, after the day's deploys have settled"
-  }
- },
- "ci_exclusions_note": "Each entry names a guard, why it cannot run in the build, and what runs it instead. An entry naming a guard that does not exist fails the run, and so does one without a reason or a route. Empty is the goal: today CI runs every guard the runner defines.",
- "skip_floor": 2,
- "skip_floor_note": "How many check scripts may be skipped. It may fall freely and may rise only with this number raised in the same commit, because a guard added to SKIP stops running while every summary still reads green.",
- "failure_case_floor": 11,
- "failure_case_note": "How many of this runner's guards have a case in check_guards_can_fail.py that breaks the artefact and requires a non-zero exit. Raising it is welcome; lowering it is a red build."
+  "guard_floor": 25,
+  "note": "self_test_floor: broken figures the self-test proves; guard_floor: guards that must run. Raising either is welcome, lowering either is a red build.",
+  "self_test_floor": 1,
+  "ci_parity_exceptions": {},
+  "ci_parity_note": "No declarations today: every check CI runs is already run by the runner, and this block exists so the next check added cannot be invisible. An entry here means a check CI runs that this runner cannot, and it has to carry the reason.",
+  "ci_exclusions": {
+    "check_live": {
+      "why": "it compares the page GitHub Pages is serving with this checkout, and on a push the deploy has not happened yet, so it exits 3 (cannot decide) rather than reporting a stale page",
+      "runs_by": "push and nightly: .github/workflows/live.yml runs it on every push to main, waiting up to ten minutes for the deploy to pick the commit up (a 3 is retried, a 1 fails at once), and on a schedule as a backstop for a deploy nobody pushed"
+    }
+  },
+  "ci_exclusions_note": "Each entry names a guard, why it cannot run in the build, and what runs it instead. An entry naming a guard that does not exist fails the run, and so does one without a reason or a route. Empty is the goal: today CI runs every guard the runner defines.",
+  "skip_floor": 2,
+  "skip_floor_note": "How many check scripts may be skipped. It may fall freely and may rise only with this number raised in the same commit, because a guard added to SKIP stops running while every summary still reads green.",
+  "failure_case_floor": 11,
+  "failure_case_note": "How many of this runner's guards have a case in check_guards_can_fail.py that breaks the artefact and requires a non-zero exit. Raising it is welcome; lowering it is a red build."
 }

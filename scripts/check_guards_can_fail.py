@@ -106,6 +106,11 @@ def rename_listed_page(text: str):
 
 # (label, file, mutation, the command that must reject it)
 CASES = [
+    # The index holding a blob that is not the bytes on disk: the fault the worktree guard exists
+    # for. It used to skip whatever git status reported, which is exactly this path.
+    ("scripts/check_worktree_matches_index.py: an index blob that is not the bytes on disk",
+     "README.md", "index_stale", [PY, "scripts/check_worktree_matches_index.py"], False,
+     ("drift:",)),
     ("index.html: the corpus rule count in the strip", "index.html", bump_comma_number,
      [PY, "scripts/check_page.py"]),
     ("index.html: the date under the strip", "index.html", bump(r"Scan run (\d{1,2}) "),
@@ -288,6 +293,38 @@ def _cases(scratch: str, extras: list[str], checked: int, failures: int, undecid
             continue
         with open(real, encoding="utf-8") as fh:
             original = fh.read()
+        if mutate == "index_stale":
+            # The fault the worktree guard exists for: the index holds a blob that is not the bytes
+            # on disk, so what a commit would carry is not what the worktree shows. The file on disk
+            # is untouched, which is the point; the fault is planted with hash-object and
+            # update-index, not `git add` (git add consults the stat cache per path).
+            empty = subprocess.run(["git", "-C", tree, "hash-object", "-t", "blob", "--stdin"],
+                                   input=b"", capture_output=True)
+            sha = empty.stdout.decode().strip()
+            planted = subprocess.run(["git", "-C", tree, "update-index", "--cacheinfo",
+                                      "100644,%s,%s" % (sha, rel)], capture_output=True, text=True)
+            listed = subprocess.run(["git", "-C", tree, "ls-files", "-s", "--", rel],
+                                    capture_output=True, text=True).stdout.split()
+            if planted.returncode != 0 or not listed or listed[1] != sha:
+                failures += 1
+                print("FAIL %s  the index does not name the stale blob after update-index"
+                      % label, file=sys.stderr)
+                continue
+            command = _scratch_command(tree, check)
+            result = subprocess.run(command, cwd=tree, capture_output=True, text=True)
+            good = subprocess.run(["git", "-C", tree, "rev-parse", "HEAD:%s" % rel],
+                                  capture_output=True, text=True).stdout.strip()
+            subprocess.run(["git", "-C", tree, "update-index", "--cacheinfo",
+                            "100644,%s,%s" % (good, rel)], capture_output=True, text=True)
+            if result.returncode == 1 and "drift:" in result.stdout + result.stderr:
+                checked += 1
+                print("ok   %s  %s rejected it  (%s)" % (label, " ".join(check[1:]),
+                                                         "index blob that is not the bytes on disk"))
+            else:
+                failures += 1
+                print("FAIL %s  %s exited %d on an index blob that is not the bytes on disk"
+                      % (label, " ".join(check[1:]), result.returncode), file=sys.stderr)
+            continue
         try:
             broken, note = mutate(original)
         except MutationNotFound as exc:

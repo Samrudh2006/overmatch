@@ -23,8 +23,11 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 def main() -> int:
     node = shutil.which("node")
     if not node:
-        print("SKIP: node is not installed, so the landing example's score is unproven here")
-        return 0
+        # The example's score was not measured, so this is cannot-decide: a 0 would report an
+        # unmeasured page as a checked one.
+        print("cannot decide: node is not installed, so the landing example's score is unproven "
+              "here", file=sys.stderr)
+        return 3
     result = subprocess.run(
         [node, os.path.join(ROOT, "scripts", "measure_landing_sample.mjs"), "--check"],
         cwd=ROOT, capture_output=True, text=True,

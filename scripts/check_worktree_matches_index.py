@@ -129,9 +129,12 @@ def main() -> int:
     for path in listed:
         full = os.path.join(ROOT, path)
         if not os.path.exists(full):
-            # A deletion is a different question and git reports it, but it is counted, so the
-            # population is accounted for rather than quietly smaller.
+            # The index lists this path and the worktree does not hold it, so a commit now would
+            # delete it and nothing here verified that is what was meant. It is still counted, so
+            # the population balances - but a population that balances is not a file that was
+            # verified, and this used to pass, which made "could not read it" read as "it is fine".
             deleted += 1
+            problems.append(path)
             continue
         want = blobs.get(path)
         if not want:

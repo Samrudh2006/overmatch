@@ -37,11 +37,24 @@ jobs:
           # `python3 ... || rc=$?` and not `python3 ...; rc=$?`: this shell runs with -e, so a
           # bare failing command ends the step before its status can be read, and every
           # unverified exit would arrive as a crash with no words from the check.
-          for attempt in $(seq 1 20); do
+          #
+          # A retry loop has to keep the reason it failed, not just the fact. Exhausting twenty
+          # attempts that all said "rate limited" is not the same finding as twenty attempts that
+          # all said "the deploy is stale": on 2027-01-02 20 of 20 attempts exited 3 with
+          # "could not ask which commit Pages deployed (HTTP Error 403: rate limit exceeded)" and
+          # this loop reported "the deploy never picked this commit up", a verdict about a deploy
+          # that was fine from a measurement that never happened. So the output is kept and
+          # classified, the counts are printed, and a run where every attempt was a question the
+          # instrument could not ask exits 3 rather than 1.
+          attempts=20
+          could_not_ask=0
+          real_answer=0
+          for attempt in $(seq 1 "$attempts"); do
             rc=0
-            python3 scripts/check_live.py || rc=$?
+            out=$(python3 scripts/check_live.py 2>&1) || rc=$?
+            echo "$out"
             if [ "$rc" -eq 0 ]; then
-              echo "verified on attempt $attempt of 20"
+              echo "verified on attempt $attempt of $attempts"
               exit 0
             fi
             if [ "$rc" -ne 3 ]; then
@@ -50,8 +63,21 @@ jobs:
               echo "wrong, not undecided; failing at once rather than retrying"
               exit "$rc"
             fi
-            echo "attempt $attempt of 20: the deploy has not picked this commit up yet; it gets ten minutes"
+            case "$out" in
+              *"unverified: could not "*)
+                could_not_ask=$((could_not_ask + 1))
+                why="could not ask" ;;
+              *)
+                real_answer=$((real_answer + 1))
+                why="the deploy has not picked this commit up yet" ;;
+            esac
+            echo "attempt $attempt of $attempts: $why; could-not-ask $could_not_ask, real answer $real_answer"
             sleep 30
           done
+          echo "$attempts attempts exhausted: could-not-ask $could_not_ask, real answer $real_answer"
+          if [ "$could_not_ask" -eq "$attempts" ]; then
+            echo "cannot decide: every attempt was a question the instrument could not ask (rate limit or API error), so nothing here is a verdict about the deploy"
+            exit 3
+          fi
           echo "the deploy never picked this commit up; that is a red, not a pass"
           exit 1
